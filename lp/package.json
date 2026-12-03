@@ -14,11 +14,11 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.163",
     "@astrojs/check": "^0.9.12",
-    "@astrojs/react": "^7.1.4",
+    "@astrojs/react": "^7.1.9",
     "@heroicons/react": "^2.2.0",
     "@nepp-chan/shared": "workspace:*",
     "ai": "^7.0.159",
-    "astro": "^7.4.8",
+    "astro": "^7.4.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
@@ -26,12 +26,12 @@
   },
   "devDependencies": {
     "@emnapi/runtime": "1.11.3",
-    "@tailwindcss/vite": "^4.3.4",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.4",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
-    "wrangler": "^4.159.0"
+    "wrangler": "^4.166.0"
   }
 }

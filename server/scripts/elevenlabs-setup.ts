@@ -23,8 +23,8 @@ import {
   turnConfig,
 } from "./elevenlabs-agent-config";
 import { buildElevenLabsPrompt } from "./elevenlabs-prompt";
+import { patchUntypedConversationConfig } from "./elevenlabs-raw-config";
 
-const REALTIME_MODEL = "eleven_realtime_v1_max";
 const DEFAULT_VOICE_ID = "8EkOjt4xTPGMclNlh1pk";
 const DEV_VARS_PATH = ".dev.vars";
 
@@ -92,18 +92,8 @@ const createAgent = (
       : {}),
   });
 
-// SDK 2.75 のリクエスト型に realtime_model が無く、未知キーは送信前に落とされるため生 API で設定する
 const enableRealtimeMode = async (apiKey: string, agentId: string) => {
-  const res = await fetch(
-    `https://api.elevenlabs.io/v1/convai/agents/${agentId}`,
-    {
-      method: "PATCH",
-      headers: { "xi-api-key": apiKey, "content-type": "application/json" },
-      body: JSON.stringify({
-        conversation_config: { realtime_model: REALTIME_MODEL },
-      }),
-    },
-  );
+  const res = await patchUntypedConversationConfig(apiKey, agentId);
   return res.ok ? "realtime" : `custom (${await res.text()})`;
 };
 
