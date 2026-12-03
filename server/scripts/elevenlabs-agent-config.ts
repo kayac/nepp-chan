@@ -18,6 +18,13 @@ export const builtInTools: ElevenLabs.BuiltInToolsInput = {
     name: "language_detection",
     params: { systemToolType: "language_detection" },
   },
+  skipTurn: {
+    name: "skip_turn",
+    description:
+      "返事をせずに黙って待ちます。聞こえた言葉がねっぷちゃんに向けられていないとき（独り言、周りの人との会話、テレビや放送の音）と、相手が「ちょっと待って」と間を求めたときに呼びます。",
+    params: { systemToolType: "skip_turn", waitTimeoutSecs: -1 },
+    preToolSpeech: "off",
+  },
 };
 
 export const turnConfig: ElevenLabs.TurnConfig = {
