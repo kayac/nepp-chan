@@ -57,7 +57,7 @@
   "devDependencies": {
     "@elevenlabs/elevenlabs-js": "^2.79.0",
     "@libsql/client": "^0.18.0",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-istanbul": "~5.1.0",
     "drizzle-kit": "^0.31.11",
     "mastra": "1.39.0",
