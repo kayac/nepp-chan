@@ -29,7 +29,7 @@ export const builtInTools: ElevenLabs.BuiltInToolsInput = {
 
 export const turnConfig: ElevenLabs.TurnConfig = {
   turnEagerness: "normal",
-  turnTimeout: 20,
+  turnTimeout: 30,
   speculativeTurn: true,
   transcribeOnDisabledInterruptions: true,
   interruptionIgnoreTermLanguages: ["ja"],
