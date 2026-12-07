@@ -55,7 +55,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "gray-matter": "^4.0.3",
     "tsx": "^4.23.15",
     "wrangler": "^4.166.0"
