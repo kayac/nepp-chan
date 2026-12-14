@@ -33,7 +33,7 @@
     "@ai-sdk/openai": "^4.0.106",
     "@ai-sdk/typesafe-ai": "^3.0.33",
     "@hono/swagger-ui": "^0.6.2",
-    "@hono/zod-openapi": "^1.6.3",
+    "@hono/zod-openapi": "^1.6.4",
     "@line/bot-sdk": "^11.4.0",
     "@mastra/ai-sdk": "^1.12.0",
     "@mastra/cloudflare-d1": "1.5.0",
