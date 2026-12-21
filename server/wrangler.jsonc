@@ -19,6 +19,13 @@
   "triggers": {
     "crons": ["*/5 * * * *", "0 18 * * *", "0 20 * * 1"]
   },
+  "ratelimits": [
+    {
+      "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    }
+  ],
   "env": {
     "local": {
       "name": "nepp-chan-server-local",
@@ -76,6 +83,13 @@
         "bindings": [{ "name": "CALL_BRIDGE", "class_name": "CallBridge" }]
       },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CallBridge"] }],
+      "ratelimits": [
+        {
+          "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 3, "period": 60 }
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "local",
         "WEB_URL": "http://localhost:5173",
@@ -136,6 +150,13 @@
         "bindings": [{ "name": "CALL_BRIDGE", "class_name": "CallBridge" }]
       },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CallBridge"] }],
+      "ratelimits": [
+        {
+          "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
+          "namespace_id": "1003",
+          "simple": { "limit": 3, "period": 60 }
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "development",
         "WEB_URL": "https://dev-web.nepp-chan.ai",
@@ -195,6 +216,13 @@
         "bindings": [{ "name": "CALL_BRIDGE", "class_name": "CallBridge" }]
       },
       "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CallBridge"] }],
+      "ratelimits": [
+        {
+          "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
+          "namespace_id": "1004",
+          "simple": { "limit": 3, "period": 60 }
+        }
+      ],
       "vars": {
         "ENVIRONMENT": "production",
         "WEB_URL": "https://web.nepp-chan.ai",

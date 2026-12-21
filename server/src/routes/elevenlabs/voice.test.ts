@@ -30,6 +30,9 @@ const { adminSessionRepository } = await import(
 const { adminUserRepository } = await import(
   "~/repository/admin-user-repository"
 );
+const { verifyAnonymousToken } = await import(
+  "~/services/auth/anonymous-session"
+);
 const { hmacSha256Hex } = await import("~/lib/crypto");
 const { elevenlabsVoiceRoutes } = await import("./voice");
 const { withResolvePrincipal } = await import("~/__tests__/helpers/test-app");
@@ -38,8 +41,11 @@ const parent = new OpenAPIHono<{ Bindings: CloudflareBindings }>();
 parent.route("/elevenlabs/voice", elevenlabsVoiceRoutes);
 const app = await withResolvePrincipal(parent);
 
+const limitMock = vi.fn();
 const env = {
   DB: {} as D1Database,
+  ELEVENLABS_SIGNED_URL_RATE_LIMITER: { limit: limitMock },
+  WEB_URL: "https://web.example.com",
   RESOURCE_ID_HASH_SECRET: "resource-secret",
   ELEVENLABS_API_KEY: "xi-key",
   ELEVENLABS_AGENT_ID: "agent_1",
@@ -49,6 +55,7 @@ const env = {
 
 const BASE = "http://api.example.com/elevenlabs/voice";
 const ADMIN_TOKEN = "a".repeat(64);
+const ANONYMOUS_TOKEN = "anonymous.jwt.token";
 
 const useAdminAuth = () => {
   vi.mocked(adminSessionRepository.findValid).mockResolvedValue({
@@ -73,10 +80,67 @@ beforeEach(() => {
   vi.mocked(adminUserRepository.findById).mockReset();
   runResearchMock.mockReset();
   handlePostCallEventMock.mockReset();
+  vi.mocked(verifyAnonymousToken).mockReset();
+  limitMock.mockReset();
+  limitMock.mockResolvedValue({ success: true });
   vi.unstubAllGlobals();
 });
 
 describe("POST /elevenlabs/voice/signed-url", () => {
+  const stubSignedUrlFetch = () => {
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ signed_url: "wss://el/x" }), {
+          status: 200,
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+  const postAsAnonymous = (
+    headers: Record<string, string> = {},
+    requestEnv = env,
+  ) => {
+    vi.mocked(verifyAnonymousToken).mockResolvedValue("anon-resource");
+    return app.request(
+      `${BASE}/signed-url`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${ANONYMOUS_TOKEN}`, ...headers },
+      },
+      requestEnv,
+    );
+  };
+
+  it("匿名セッションにも signed URL を返す", async () => {
+    stubSignedUrlFetch();
+    const res = await postAsAnonymous();
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ signedUrl: "wss://el/x" });
+  });
+
+  it("回数制限は WEB_URL と接続元 IP の組で数え、同じ IP でも WEB_URL が違えば別に数える", async () => {
+    stubSignedUrlFetch();
+    const sameIp = { "cf-connecting-ip": "203.0.113.7" };
+    await postAsAnonymous(sameIp);
+    await postAsAnonymous(sameIp, {
+      ...env,
+      WEB_URL: "https://demo.example.com",
+    } as unknown as CloudflareBindings);
+    expect(limitMock.mock.calls).toEqual([
+      [{ key: "https://web.example.com:203.0.113.7" }],
+      [{ key: "https://demo.example.com:203.0.113.7" }],
+    ]);
+  });
+
+  it("回数制限を超えたら 429 を返し、ElevenLabs に問い合わせない", async () => {
+    const fetchMock = stubSignedUrlFetch();
+    limitMock.mockResolvedValue({ success: false });
+    const res = await postAsAnonymous({ "cf-connecting-ip": "203.0.113.7" });
+    expect(res.status).toBe(429);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("未認証は 401", async () => {
     const res = await app.request(
       `${BASE}/signed-url`,
@@ -88,12 +152,7 @@ describe("POST /elevenlabs/voice/signed-url", () => {
 
   it("管理者には ElevenLabs から取得した signed URL を返す", async () => {
     useAdminAuth();
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ signed_url: "wss://el/x" }), {
-        status: 200,
-      }),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = stubSignedUrlFetch();
     const res = await app.request(
       `${BASE}/signed-url`,
       { method: "POST", headers: { Authorization: `Bearer ${ADMIN_TOKEN}` } },
