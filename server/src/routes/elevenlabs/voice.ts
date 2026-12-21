@@ -2,8 +2,8 @@ import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "~/lib/logger";
 import { errorResponse } from "~/lib/openapi-errors";
+import { requireAuth } from "~/middleware/auth";
 import { elevenlabsToolSecretVerify } from "~/middleware/elevenlabs-tool-secret";
-import { requireRole } from "~/middleware/require-role";
 import { researchInputSchema } from "~/services/research";
 import { handlePostCallEvent } from "~/services/voice/elevenlabs/post-call";
 import { runResearch } from "~/services/voice/elevenlabs/research";
@@ -16,9 +16,9 @@ export const elevenlabsVoiceRoutes = new OpenAPIHono<{
 const signedUrlRoute = createRoute({
   method: "post",
   path: "/signed-url",
-  summary: "【管理者専用】ElevenLabs 会話用の署名付き URL 発行",
+  summary: "ElevenLabs 会話用の署名付き URL 発行",
   tags: ["ElevenLabs"],
-  middleware: [requireRole("staff")] as const,
+  middleware: [requireAuth] as const,
   responses: {
     200: {
       description: "ブラウザから ElevenLabs Agent に接続するための signed URL",
@@ -29,12 +29,20 @@ const signedUrlRoute = createRoute({
       },
     },
     401: errorResponse(401),
-    403: errorResponse(403),
+    429: errorResponse(429),
     500: errorResponse(500),
   },
 });
 
 elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
+  const { success } = await c.env.ELEVENLABS_SIGNED_URL_RATE_LIMITER.limit({
+    key: c.req.header("cf-connecting-ip") ?? "unknown",
+  });
+  if (!success) {
+    throw new HTTPException(429, {
+      message: "混み合っています。少し待ってからお試しください",
+    });
+  }
   const url = new URL(
     "/v1/convai/conversation/get-signed-url",
     "https://api.elevenlabs.io",
