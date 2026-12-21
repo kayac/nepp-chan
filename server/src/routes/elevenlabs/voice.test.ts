@@ -45,6 +45,7 @@ const limitMock = vi.fn();
 const env = {
   DB: {} as D1Database,
   ELEVENLABS_SIGNED_URL_RATE_LIMITER: { limit: limitMock },
+  WEB_URL: "https://web.example.com",
   RESOURCE_ID_HASH_SECRET: "resource-secret",
   ELEVENLABS_API_KEY: "xi-key",
   ELEVENLABS_AGENT_ID: "agent_1",
@@ -87,15 +88,19 @@ beforeEach(() => {
 
 describe("POST /elevenlabs/voice/signed-url", () => {
   const stubSignedUrlFetch = () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ signed_url: "wss://el/x" }), {
-        status: 200,
-      }),
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ signed_url: "wss://el/x" }), {
+          status: 200,
+        }),
     );
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
   };
-  const postAsAnonymous = (headers: Record<string, string> = {}) => {
+  const postAsAnonymous = (
+    headers: Record<string, string> = {},
+    requestEnv = env,
+  ) => {
     vi.mocked(verifyAnonymousToken).mockResolvedValue("anon-resource");
     return app.request(
       `${BASE}/signed-url`,
@@ -103,7 +108,7 @@ describe("POST /elevenlabs/voice/signed-url", () => {
         method: "POST",
         headers: { Authorization: `Bearer ${ANONYMOUS_TOKEN}`, ...headers },
       },
-      env,
+      requestEnv,
     );
   };
 
@@ -114,10 +119,18 @@ describe("POST /elevenlabs/voice/signed-url", () => {
     expect(await res.json()).toEqual({ signedUrl: "wss://el/x" });
   });
 
-  it("回数制限は接続元 IP ごとに数える", async () => {
+  it("回数制限は WEB_URL と接続元 IP の組で数え、同じ IP でも WEB_URL が違えば別に数える", async () => {
     stubSignedUrlFetch();
-    await postAsAnonymous({ "cf-connecting-ip": "203.0.113.7" });
-    expect(limitMock).toHaveBeenCalledWith({ key: "203.0.113.7" });
+    const sameIp = { "cf-connecting-ip": "203.0.113.7" };
+    await postAsAnonymous(sameIp);
+    await postAsAnonymous(sameIp, {
+      ...env,
+      WEB_URL: "https://demo.example.com",
+    } as unknown as CloudflareBindings);
+    expect(limitMock.mock.calls).toEqual([
+      [{ key: "https://web.example.com:203.0.113.7" }],
+      [{ key: "https://demo.example.com:203.0.113.7" }],
+    ]);
   });
 
   it("回数制限を超えたら 429 を返し、ElevenLabs に問い合わせない", async () => {

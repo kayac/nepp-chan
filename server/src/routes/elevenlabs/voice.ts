@@ -35,8 +35,10 @@ const signedUrlRoute = createRoute({
 });
 
 elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
+  const ip = c.req.header("cf-connecting-ip") ?? "unknown";
   const { success } = await c.env.ELEVENLABS_SIGNED_URL_RATE_LIMITER.limit({
-    key: c.req.header("cf-connecting-ip") ?? "unknown",
+    // WEB_URL の前置を外すと、同じ namespace_id を使う同アカウントの別 Worker と回数を共有してしまう
+    key: `${c.env.WEB_URL}:${ip}`,
   });
   if (!success) {
     throw new HTTPException(429, {
