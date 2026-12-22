@@ -10,9 +10,14 @@ vi.mock("~/repository/admin-user-repository", () => ({
 vi.mock("~/services/auth/anonymous-session", () => ({
   verifyAnonymousToken: vi.fn(),
 }));
-const { runResearchMock, handlePostCallEventMock } = vi.hoisted(() => ({
-  runResearchMock: vi.fn(),
-  handlePostCallEventMock: vi.fn(),
+const { runResearchMock, handlePostCallEventMock, judgeEmotionMock } =
+  vi.hoisted(() => ({
+    runResearchMock: vi.fn(),
+    handlePostCallEventMock: vi.fn(),
+    judgeEmotionMock: vi.fn(),
+  }));
+vi.mock("~/services/voice/emotion", () => ({
+  judgeEmotion: judgeEmotionMock,
 }));
 vi.mock("~/services/voice/elevenlabs/research", () => ({
   runResearch: runResearchMock,
@@ -80,6 +85,7 @@ beforeEach(() => {
   vi.mocked(adminUserRepository.findById).mockReset();
   runResearchMock.mockReset();
   handlePostCallEventMock.mockReset();
+  judgeEmotionMock.mockReset();
   vi.mocked(verifyAnonymousToken).mockReset();
   limitMock.mockReset();
   limitMock.mockResolvedValue({ success: true });
@@ -274,5 +280,60 @@ describe("POST /elevenlabs/voice/post-call", () => {
     handlePostCallEventMock.mockRejectedValue(new Error("D1 down"));
     const res = await post(payload, await signed(payload));
     expect(res.status).toBe(500);
+  });
+});
+
+describe("POST /elevenlabs/voice/emotion", () => {
+  const judge = (body: unknown, headers: Record<string, string> = {}) =>
+    app.request(
+      `${BASE}/emotion`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      },
+      env,
+    );
+  const authorization = `Bearer ${ADMIN_TOKEN}`;
+
+  it("未認証は 401 で、判定を呼ばない", async () => {
+    const res = await judge({ reply: "やったー" });
+    expect(res.status).toBe(401);
+    expect(judgeEmotionMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["joy", null])("管理者には判定の結果 %s を返す", async (emotion) => {
+    useAdminAuth();
+    judgeEmotionMock.mockResolvedValue(emotion);
+    const res = await judge({ reply: "やったー" }, { authorization });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ emotion });
+  });
+
+  it.each([
+    ["相手のことばだけ", { caller: " ふざけんな " }, { caller: "ふざけんな" }],
+    ["せりふだけ", { reply: " ごめんね " }, { reply: "ごめんね" }],
+    [
+      "両方",
+      { caller: "ふざけんな", reply: "ごめんね" },
+      { caller: "ふざけんな", reply: "ごめんね" },
+    ],
+  ])("%sで判定できる", async (_, body, words) => {
+    useAdminAuth();
+    judgeEmotionMock.mockResolvedValue("apology");
+    const res = await judge(body, { authorization });
+    expect(res.status).toBe(200);
+    expect(judgeEmotionMock).toHaveBeenCalledWith({ env, words });
+  });
+
+  it.each([
+    ["どちらも無い", {}],
+    ["空白だけ", { caller: "  " }],
+    ["1001 字", { reply: "あ".repeat(1001) }],
+  ])("%s なら 400 で、判定を呼ばない", async (_, body) => {
+    useAdminAuth();
+    const res = await judge(body, { authorization });
+    expect(res.status).toBe(400);
+    expect(judgeEmotionMock).not.toHaveBeenCalled();
   });
 });

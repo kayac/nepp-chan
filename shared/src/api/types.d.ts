@@ -5892,6 +5892,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/elevenlabs/voice/emotion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 【管理者専用】ねっぷちゃんが話すときの感情の判定 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description 電話の相手のことば */
+                        caller?: string;
+                        /** @description ねっぷちゃんのせりふ */
+                        reply?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description ねっぷちゃんが話すときの感情。判定できなかったときは null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string|null} */
+                            emotion: "neutral" | "greeting" | "joy" | "fun" | "shy" | "cheer" | "guide" | "thinking" | "surprise" | "serious" | "pout" | "scolded" | "comfort" | "letdown" | "sad" | "apology" | "troubled" | null;
+                        };
+                    };
+                };
+                /** @description リクエストエラー */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: number;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description 認証エラー */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: number;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+                /** @description 権限エラー */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: {
+                                code: number;
+                                message: string;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {

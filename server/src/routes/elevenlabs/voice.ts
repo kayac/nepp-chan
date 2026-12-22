@@ -1,13 +1,16 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { EMOTIONS } from "@nepp-chan/shared/constants/emotions";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "~/lib/logger";
 import { errorResponse } from "~/lib/openapi-errors";
 import { requireAuth } from "~/middleware/auth";
 import { elevenlabsToolSecretVerify } from "~/middleware/elevenlabs-tool-secret";
+import { requireRole } from "~/middleware/require-role";
 import { researchInputSchema } from "~/services/research";
 import { handlePostCallEvent } from "~/services/voice/elevenlabs/post-call";
 import { runResearch } from "~/services/voice/elevenlabs/research";
 import { verifyWebhookSignature } from "~/services/voice/elevenlabs/webhook-signature";
+import { judgeEmotion } from "~/services/voice/emotion";
 
 export const elevenlabsVoiceRoutes = new OpenAPIHono<{
   Bindings: CloudflareBindings;
@@ -62,6 +65,52 @@ elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
   }
   const { signed_url } = (await res.json()) as { signed_url: string };
   return c.json({ signedUrl: signed_url }, 200);
+});
+
+const wordsSchema = z.string().trim().min(1).max(1000).optional();
+const callWordsSchema = z
+  .object({
+    caller: wordsSchema.describe("電話の相手のことば"),
+    reply: wordsSchema.describe("ねっぷちゃんのせりふ"),
+  })
+  .refine(({ caller, reply }) => caller || reply, {
+    message: "caller と reply のどちらかが必要です",
+  });
+
+const emotionRoute = createRoute({
+  method: "post",
+  path: "/emotion",
+  summary: "【管理者専用】ねっぷちゃんが話すときの感情の判定",
+  tags: ["ElevenLabs"],
+  middleware: [requireRole("staff")] as const,
+  request: {
+    body: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: callWordsSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "ねっぷちゃんが話すときの感情。判定できなかったときは null",
+      content: {
+        "application/json": {
+          schema: z.object({ emotion: z.enum(EMOTIONS).nullable() }),
+        },
+      },
+    },
+    400: errorResponse(400),
+    401: errorResponse(401),
+    403: errorResponse(403),
+  },
+});
+
+elevenlabsVoiceRoutes.openapi(emotionRoute, async (c) => {
+  const words = c.req.valid("json");
+  return c.json({ emotion: await judgeEmotion({ env: c.env, words }) }, 200);
 });
 
 const researchBodySchema = z.object({
