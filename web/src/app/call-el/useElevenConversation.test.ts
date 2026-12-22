@@ -78,8 +78,7 @@ describe("useElevenConversation", () => {
     async (outcome) => {
       const waiting = Promise.withResolvers<string>();
       fetchSignedUrl.mockReturnValue(waiting.promise);
-      const onError = vi.fn();
-      const { result } = renderHook(() => useElevenConversation({ onError }));
+      const { result } = renderHook(() => useElevenConversation());
       await act(async () => {
         const starting = result.current.start();
         result.current.stop();
@@ -89,21 +88,11 @@ describe("useElevenConversation", () => {
       });
       expect(startSession).not.toHaveBeenCalled();
       expect(result.current.error).toBeNull();
-      expect(onError).not.toHaveBeenCalled();
     },
   );
 
-  it("切ってかけ直すとき、次につなぐまでは前の通話の知らせを捨てる", async () => {
-    const events = {
-      onConnect: vi.fn(),
-      onModeChange: vi.fn(),
-      onMessage: vi.fn(),
-      onInterruption: vi.fn(),
-      onAgentResponseCorrection: vi.fn(),
-      onDisconnect: vi.fn(),
-      onError: vi.fn(),
-    };
-    const { result } = renderHook(() => useElevenConversation(events));
+  it("切ってかけ直すとき、次につなぐまでは前の通話の文とエラーを捨てる", async () => {
+    const { result } = renderHook(() => useElevenConversation());
     await act(() => result.current.start());
     const waiting = Promise.withResolvers<string>();
     fetchSignedUrl.mockReturnValue(waiting.promise);
@@ -114,15 +103,11 @@ describe("useElevenConversation", () => {
     });
 
     act(() => {
-      for (const name of Object.keys(events)) {
-        callbacks()[name]({ role: "agent", message: "前の通話" });
-      }
+      callbacks().onMessage({ role: "agent", message: "前の通話" });
+      callbacks().onError("前の通話");
     });
     expect(result.current.lines).toEqual([]);
     expect(result.current.error).toBeNull();
-    for (const handler of Object.values(events)) {
-      expect(handler).not.toHaveBeenCalled();
-    }
 
     await act(async () => {
       waiting.resolve("wss://el/y");
@@ -130,27 +115,5 @@ describe("useElevenConversation", () => {
     });
     act(() => callbacks().onMessage({ role: "agent", message: "やあ" }));
     expect(result.current.lines.map(({ text }) => text)).toEqual(["やあ"]);
-    expect(events.onMessage).toHaveBeenCalledTimes(1);
-  });
-
-  it("渡された受け手にも、SDK の知らせと URL の取得の失敗を伝える", async () => {
-    const events = {
-      onConnect: vi.fn(),
-      onMessage: vi.fn(),
-      onError: vi.fn(),
-    };
-    const { result } = renderHook(() => useElevenConversation(events));
-    const message = { role: "agent", message: "やあ" };
-    act(() => {
-      callbacks().onConnect();
-      callbacks().onMessage(message);
-      callbacks().onError("boom");
-    });
-    expect(events.onConnect).toHaveBeenCalledTimes(1);
-    expect(events.onMessage).toHaveBeenCalledWith(message);
-    expect(events.onError.mock.lastCall?.[0]).toBe("boom");
-    fetchSignedUrl.mockRejectedValue(new Error("混み合っています"));
-    await act(() => result.current.start());
-    expect(events.onError.mock.lastCall?.[0]).toBe("混み合っています");
   });
 });

@@ -93,4 +93,22 @@ describe("LiveCall", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("マイクを使えません");
     expect(endSession).toHaveBeenCalled();
   });
+
+  it("切ってすぐかけ直すと、前の通話の声と文は出ない", async () => {
+    render(<LiveCall />);
+    await call();
+    act(() => events().onConnect());
+    await userEvent.click(screen.getByRole("button", { name: "切る" }));
+    vi.mocked(fetchSignedUrl).mockReturnValue(new Promise(() => {}));
+    await userEvent.click(screen.getByRole("button", { name: "かけ直す" }));
+    const dialing = screen.getByRole("status").textContent ?? "";
+    act(() => {
+      events().onConnect();
+      events().onModeChange({ mode: "speaking" });
+      events().onMessage({ role: "agent", message: "前の通話" });
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(dialing);
+    expect(screen.queryByText(/前の通話/)).not.toBeInTheDocument();
+    expect(fetchEmotion).not.toHaveBeenCalled();
+  });
 });

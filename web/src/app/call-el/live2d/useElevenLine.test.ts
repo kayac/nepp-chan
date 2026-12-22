@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CallEvents } from "./callLine";
 import { useElevenLine } from "./useElevenLine";
 
-const { useElevenConversation } = vi.hoisted(() => ({
-  useElevenConversation: vi.fn(),
+const { useElevenSession } = vi.hoisted(() => ({
+  useElevenSession: vi.fn(),
 }));
 
-vi.mock("../useElevenConversation", () => ({ useElevenConversation }));
+vi.mock("../useElevenSession", () => ({ useElevenSession }));
 
 const events = { onDisconnect: vi.fn() } as unknown as CallEvents;
 const conversation = {
@@ -19,7 +19,7 @@ const setup = () => renderHook(() => useElevenLine(events)).result.current;
 
 beforeEach(() => {
   vi.resetAllMocks();
-  useElevenConversation.mockReturnValue(conversation);
+  useElevenSession.mockReturnValue(conversation);
 });
 
 describe("useElevenLine", () => {
@@ -32,7 +32,7 @@ describe("useElevenLine", () => {
 
   it("自分で切った知らせは伝えず、相手が切った知らせは伝える", () => {
     setup();
-    const { onDisconnect } = useElevenConversation.mock.calls[0][0];
+    const { onDisconnect } = useElevenSession.mock.calls[0][0];
     onDisconnect({ reason: "user" });
     expect(events.onDisconnect).not.toHaveBeenCalled();
     onDisconnect({ reason: "agent" });
