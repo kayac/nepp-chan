@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateTime, formatMonthDayTime } from "./format";
+import { formatClock, formatDateTime, formatMonthDayTime } from "./format";
 
 describe("formatDateTime", () => {
   it("ISO 文字列を ja-JP の年/月/日 時:分 形式に整形する", () => {
@@ -26,5 +26,11 @@ describe("formatMonthDayTime", () => {
     expect(result).toContain("7月27日");
     expect(result).toContain("18:00");
     expect(result).not.toContain("2026");
+  });
+});
+
+describe("formatClock", () => {
+  it("日付を付けずに、時と分だけを出す", () => {
+    expect(formatClock(Date.parse("2026-12-20T09:05:59+09:00"))).toBe("9:05");
   });
 });
