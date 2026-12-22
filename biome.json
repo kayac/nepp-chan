@@ -72,6 +72,23 @@
   },
   "overrides": [
     {
+      "includes": ["web/src/lib/live2d/rig/**"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "useMathMinMax": "off",
+            "useOptionalChain": "off"
+          },
+          "correctness": {
+            "noUnusedVariables": "off"
+          },
+          "suspicious": {
+            "useIterableCallbackReturn": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {
