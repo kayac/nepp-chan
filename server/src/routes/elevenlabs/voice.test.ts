@@ -16,7 +16,7 @@ const { runResearchMock, handlePostCallEventMock, judgeEmotionMock } =
     handlePostCallEventMock: vi.fn(),
     judgeEmotionMock: vi.fn(),
   }));
-vi.mock("~/services/voice/emotion", () => ({
+vi.mock("~/services/voice/elevenlabs/emotion", () => ({
   judgeEmotion: judgeEmotionMock,
 }));
 vi.mock("~/services/voice/elevenlabs/research", () => ({
