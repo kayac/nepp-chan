@@ -1,6 +1,5 @@
 import type { VoiceOutput } from "~/lib/live2d/outputVoice";
 
-/** ElevenLabs の SDK のコールバックと同じ形。作り物の会話も、同じ順番とくせで呼ぶ */
 export interface CallEvents {
   onConnect: () => void;
   /** speaking は音が届いたとき、listening は音が途切れたとき。話の途中でも listening になる */

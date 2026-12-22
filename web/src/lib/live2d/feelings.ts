@@ -1,36 +1,25 @@
 import { createMotionOutput, MOTION_BY_ID } from "./rig/motions";
 
-/** rig の動きには無い、描画に渡す値。0 なら元の絵のまま */
+// どれも 0 なら元の絵のまま。mouthNarrow・mouthSoft・mouthTremble は mouthFrown が 0 だと効かない
 const createFace = () => ({
-  /** 0 = いつもの口角の上がった口、0.5 = まっすぐ、1 = 口角の下がった口 */
+  // 0.5 でまっすぐ、1 で口角が下がりきる
   mouthFrown: 0,
-  /** mouthFrown と一緒に使う。大きいほど小さくすぼまる */
   mouthNarrow: 0,
-  /** mouthFrown と一緒に使う。への字をゆるめ、1 で口角がわずかに上がる */
   mouthSoft: 0,
-  /** mouthFrown と一緒に使う。くちびるが波打ってふるえる */
   mouthTremble: 0,
-  /** 眉の傾きの足しぶん（ラジアン）。プラスで八の字、マイナスで逆八の字 */
+  // プラスで八の字
   browTilt: 0,
-  /** 目を伏せる。1 で、まぶたの線が下向きの弧になり、黒目の下半分がのぞく */
   castDown: 0,
-  /** まぶたの下がり。1 で下まで */
   lid: 0,
-  /** まぶたの傾き（ラジアン）。プラスでたれ目、マイナスでつり目 */
+  // プラスでたれ目
   lidTilt: 0,
   wetEyes: 0,
-  /** 目じりにたまった涙の粒の濃さ */
   tears: 0,
-  /** ほおを落ちる涙の進み（0〜1） */
   tearFall: 0,
-  /** ため息の濃さ */
   sigh: 0,
-  /** ため息の進み（0〜1）。口から出て、広がって消える */
   sighRise: 0,
   sweat: 0,
-  /** 耳の倒れ（ラジアン） */
   earDroop: 0,
-  /** 頭がマフラーに沈む深さ（絵の座標） */
   headSink: 0,
 });
 
@@ -53,7 +42,6 @@ export const faceOf = (output: FeelingOutput) => {
 };
 
 interface Feeling {
-  /** 秒。null は止めるまで続く */
   duration: number | null;
   evaluate: (t: number, o: FeelingOutput) => void;
 }

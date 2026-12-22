@@ -1,5 +1,4 @@
 interface Piece {
-  /** 元のことばの何文字目から始まるか */
   start: number;
   text: string;
 }
@@ -16,13 +15,11 @@ const WIDTHS: [RegExp, number][] = [
   [/[A-Z@%&]/, 0.8],
   [/[\u0020-\u007E\uFF61-\uFF9F]/, 0.6],
 ];
-/** これより短い切れ端は、読点があっても切り出さない */
 const SHORTEST_PART = 0.25;
 
 const words = new Intl.Segmenter("ja", { granularity: "word" });
 const letters = new Intl.Segmenter("ja", { granularity: "grapheme" });
 
-/** 全角 1 文字を 1 とした幅 */
 export const widthOf = (text: string) =>
   [...text].reduce(
     (sum, letter) =>
@@ -71,7 +68,6 @@ const splitLong = ({ start, text }: Piece, limit: number): Piece[] => {
   ];
 };
 
-/** 1 文ずつに分ける。limit（全角の文字数）に入らない文は、読点、文節の頭、単語の境目、文字の順で切れ目を探す */
 export const splitWords = (text: string, limit: number) =>
   Array.from(text.matchAll(SENTENCE), (match) => ({
     start: match.index,

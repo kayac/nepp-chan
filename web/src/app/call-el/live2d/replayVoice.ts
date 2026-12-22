@@ -16,7 +16,6 @@ const BANDS = [
   [3, 4, 5],
   [6, 7, 8, 9, 10, 11],
 ];
-/** 母音ごとの、低・中・高の大きさ */
 const VOWEL_LEVELS: Record<string, readonly number[]> = {
   a: [0.02, 0.1, 0.01],
   i: [0.06, 0.0003, 0.04],
@@ -47,7 +46,6 @@ export interface ReplayVoice extends VoiceOutput {
   close: () => void;
 }
 
-/** かなの母音をなぞるだけの合成の声。外部を呼ばず、口パクへは本物の SDK と同じ形で渡す */
 export const openReplayVoice = (): ReplayVoice => {
   const context = new AudioContext();
   const analyser = context.createAnalyser();

@@ -29,7 +29,6 @@ export const lettersIn = ({ width, height }: Band, latestOnly: boolean) => {
   return Math.max(letters, 1) * Math.max(rows, 1);
 };
 
-/** 顔が沈むと帯が低くなるので、入る文字数は話の途中でも変わる。いつ変わったかごと覚えておく */
 export const useBalloonLimit = (
   list: RefObject<HTMLElement | null>,
   latestOnly: boolean,

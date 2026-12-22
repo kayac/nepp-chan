@@ -10,7 +10,6 @@ import {
 import type { TalkLine } from "./talkLines";
 
 const MAX_BALLOONS = 8;
-/** 長い通話で、始めのことばまで毎回分け直さない */
 const RECENT_LINES = 20;
 
 interface StagedBalloon {
@@ -18,10 +17,7 @@ interface StagedBalloon {
   stage: Stage;
 }
 
-/**
- * いま浮かべる分。上に残るものがあるあいだは、消えたものも gone のまま返す。
- * 抜くと、上のバルーンが下がってしまう
- */
+/** 途中の消えたものを抜くと、上のバルーンが下がってしまうので、gone のまま返す */
 const rising = (balloons: StagedBalloon[]) => {
   const oldest = balloons.findIndex(({ stage }) => stage !== "gone");
   return oldest < 0 ? [] : balloons.slice(oldest).slice(-MAX_BALLOONS);
@@ -52,7 +48,6 @@ export const useBalloons = (
       ),
     [lines, limitDuring, latestOnly],
   );
-  // タイマーを待たずに、いま届いたことばを出す
   const reached = Math.max(time, ...lines.slice(-1).map(({ at }) => at));
   const next = nextChangeAt(balloons, reached);
 

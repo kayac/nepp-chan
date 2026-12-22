@@ -1,10 +1,9 @@
 import { type Camera, cameraToPlace, type Size } from "~/lib/live2d/camera";
 import type { Motion } from "~/lib/live2d/createRig";
 
-// 丸の直径を 1 としたキャンバスの一辺。上と左右に、はみ出しと跳ねる動きのぶんの余白を取る
+// 丸の直径が 1。上と左右に、はみ出しと跳ねる動きのぶんの余白を取る
 const CANVAS_SIDE = 1.5;
 
-// 正方形のキャンバスに対する丸の位置と半径（キャンバスの一辺 = 1）。丸の下端はキャンバスの下端に付く
 const CIRCLE = {
   x: 0.5,
   y: 1 - 0.5 / CANVAS_SIDE,
@@ -19,12 +18,10 @@ const FRAMING = { x: 424, y: 394, radius: 262 };
 
 // 丸の上端から顎まで（丸の直径 = 1）。全部の表情を撮って、おじぎでいちばん下がったコマに合わせた
 const CHIN = 0.68;
-// しゅんとする動きだけは、顔がまるごと沈む
 const SUNKEN_CHINS: Record<string, number> = { shrink: 0.8 };
 
 export const LOWEST_CHIN = Math.max(CHIN, ...Object.values(SUNKEN_CHINS));
 
-/** ここより下なら、顔と口に重ならない */
 export const chinOf = (motion: Motion | null) =>
   SUNKEN_CHINS[motion?.id ?? ""] ?? CHIN;
 
@@ -56,7 +53,6 @@ export const popOutClipPath = () => {
   return `polygon(${points.map(([x, y]) => `${percent(x)} ${percent(y)}`).join(", ")})`;
 };
 
-/** 丸の要素を親にしたキャンバスの置き方 */
 export const CANVAS_BOX = {
   width: percent(CANVAS_SIDE),
   height: percent(CANVAS_SIDE),
@@ -64,7 +60,6 @@ export const CANVAS_BOX = {
   bottom: "0%",
 };
 
-/** キャンバスの箱を親にした、丸の位置 */
 export const CIRCLE_IN_CANVAS = {
   left: percent(CIRCLE.x - CIRCLE.r),
   top: percent(CIRCLE.y - CIRCLE.r),

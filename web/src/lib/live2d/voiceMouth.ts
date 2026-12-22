@@ -1,17 +1,14 @@
 import { LipSyncController } from "./rig/lipsync";
 
 export interface VoiceFrame {
-  /** 口の開き（0〜1）。音の大きさからの換算は、声の元ごとに行う */
   openness: number;
-  /** 母音を見分けるときの開き。口を大げさに開けても「う」が「あ」にならないよう、openness と分けて渡せる */
+  /** 母音を見分けるときの開き。口を大げさに開けても「う」が「あ」にならないよう、openness と分ける */
   plainOpenness?: number;
-  /** minHz から maxHz までを等分した、周波数ごとの強さ（0〜255） */
   spectrum: Uint8Array;
   minHz: number;
   maxHz: number;
 }
 
-/** 口を動かす声の元。毎フレーム呼ばれる */
 export type VoiceSource = () => VoiceFrame;
 
 const CLOSED = { vowel: "closed", open: 0, accent: 0 };
@@ -66,7 +63,6 @@ export class VoiceLipSync extends LipSyncController {
     this.talkTime = 0;
   }
 
-  /** 声の元があれば声に、無ければ決まったせりふに合わせて口を動かす */
   stepTalk(dt: number, talking: boolean) {
     this.micActive = talking && this.voice !== null;
     const mouth = this.step(dt, {

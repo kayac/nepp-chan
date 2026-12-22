@@ -17,7 +17,6 @@ interface Call {
   connected: boolean;
   replies: Reply[];
   lines: TalkLine[];
-  /** 音は届いたが、全文がまだの返事 */
   awaitingText?: Reply;
   pause?: { at: number; timer: ReturnType<typeof setTimeout> };
   caller: string;
@@ -307,7 +306,6 @@ export const useCall = (ask?: AskEmotion) => {
 
   return {
     state,
-    /** 相手が話し終わってから、声が出るまで */
     answering,
     motion,
     error,

@@ -1,7 +1,6 @@
 interface Call {
   name: string;
   args: unknown[];
-  /** 直前の save() より後に掛けた拡大率 */
   scale: [number, number];
   alpha: number;
 }

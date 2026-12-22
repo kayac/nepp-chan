@@ -13,7 +13,6 @@ interface Props {
   motion: Motion | null;
   talking: boolean;
   voice: VoiceSource | null;
-  /** 渡すと自分で視線を動かす。無ければポインターを追う */
   gaze?: Gaze;
   label: string;
   cameraFor: (size: Size) => Camera;

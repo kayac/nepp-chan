@@ -9,7 +9,6 @@ const ReplayCall = lazy(async () => ({
   default: (await import("./ReplayCall")).ReplayCall,
 }));
 
-/** ?call=replay は、外部につながない作り物の会話。画面を確かめるときに使う */
 export const CallLive2DPage = () => {
   const replay = getCurrentSearchParams().get("call") === "replay";
 

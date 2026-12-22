@@ -1,6 +1,5 @@
 import type { VoiceSource } from "./voiceMouth";
 
-/** ElevenLabs の SDK が返す、ねっぷちゃんの声の成分（0〜255） */
 export interface VoiceOutput {
   getOutputByteFrequencyData: () => Uint8Array;
 }

@@ -13,7 +13,6 @@ interface CallerLine {
 export interface ReplyLine {
   id: number;
   from: "reply";
-  /** 声が出たとき。声になる前は、全文が届いたとき */
   at: number;
   clock: number;
   /** 前の返事から音が途切れずに続くと、soundAt が無いまま声になる */
@@ -26,7 +25,6 @@ export interface ReplyLine {
   reply: ReplyTiming;
 }
 
-/** 会話のことば。画面の中だけに持つ */
 export type TalkLine = CallerLine | ReplyLine;
 
 export const endTagsOf = (line: TalkLine) => {
@@ -35,7 +33,6 @@ export const endTagsOf = (line: TalkLine) => {
   return line.reply.cut || line.original ? ["途中まで"] : [];
 };
 
-/** 実際に見せた顔だけ */
 export const faceTagsOf = (line: TalkLine) => {
   if (line.from === "caller") return [];
   const { face, shownAt } = line.reply;

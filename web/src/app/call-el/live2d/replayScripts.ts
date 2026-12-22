@@ -10,7 +10,6 @@ interface ScriptedReply {
   textAfter?: number;
   thinking?: number;
   judged: Emotion | "unknown" | "timeout" | "failed";
-  /** 音が始まってから、相手が割り込むまで */
   interruptedAfter?: number;
   corrected?: string;
 }
@@ -316,7 +315,6 @@ export const planReplay = ({ replies, agentHangsUp }: ReplayScript) => {
   return steps.sort((a, b) => a.at - b.at);
 };
 
-/** 判定の口の代わり。台本に書いた気持ちを、本物と同じくらいの間を置いて返す */
 export const answerFromScript =
   ({ replies }: ReplayScript): AskEmotion =>
   (words, signal) =>

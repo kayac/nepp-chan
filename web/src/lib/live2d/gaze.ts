@@ -1,13 +1,11 @@
 import type { Point } from "./camera";
 import { feelingAt } from "./feelings";
 
-/** front はだいたい相手を見る。thinking は答えを考えるあいだで、横へ逸らす */
 export type Gaze = "front" | "thinking";
 
 type Range = readonly [number, number];
 
 interface Aside {
-  /** 外すまでに、正面を見ている秒数 */
   after: Range;
   x: Range;
   y: Range;
@@ -104,7 +102,6 @@ export class OwnGaze {
     this.holdLeft = HOLD_SECONDS;
   }
 
-  /** busy は、表情が自分で目を動かしているあいだ */
   step(dt: number, gaze: Gaze, busy: boolean) {
     this.holdLeft = Math.max(0, this.holdLeft - dt);
     const pointing = this.pressed || this.holdLeft > 0;

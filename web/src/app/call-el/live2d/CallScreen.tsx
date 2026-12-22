@@ -30,7 +30,6 @@ interface Props {
 const ROUND_BUTTON =
   "grid size-18 place-items-center rounded-full shadow-(--shadow-float-md) transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-(--paper-0)";
 
-// 縦長の画面は顎の下から受話器の上まで、横向きは名前の下、広い画面は丸の両わき
 const BALLOON_BAND = [
   "pointer-events-none absolute inset-x-3 bottom-2 mx-auto [--band-chin:var(--chin)] h-[calc(50%-(var(--band-chin)-0.35)*var(--portrait)-0.5rem)] max-w-xl",
   // 幅 360px の画面で、左右 2 列の 1 行に 8 文字入る

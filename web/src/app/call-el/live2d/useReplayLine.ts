@@ -9,7 +9,6 @@ import { openReplayVoice, type ReplayVoice } from "./replayVoice";
 
 const SILENCE = new Uint8Array();
 
-/** 作り物の会話。台本の時刻どおりに、本物の SDK と同じ出来事を起こす */
 export const useReplayLine = (
   events: CallEvents,
   script: ReplayScript,

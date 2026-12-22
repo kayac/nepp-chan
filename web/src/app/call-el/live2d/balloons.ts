@@ -4,14 +4,12 @@ import type { ReplyLine, TalkLine } from "./talkLines";
 
 export type Stage = "shown" | "leaving" | "gone";
 
-/** from から until までに、1 つのバルーンに入った文字数。途中で変わったら、いちばん少ない数 */
 export type LimitDuring = (from: number, until: number) => number;
 
 export interface Balloon {
   /** 入る文字数が変わって分け直しても、同じ所から始まる文は同じ key になる */
   key: string;
   line: TalkLine;
-  /** 全文がまだなら undefined */
   words?: string;
   first: boolean;
   last: boolean;
@@ -48,7 +46,6 @@ const voiceMs = (text: string) =>
 const readingGap = (words: string) =>
   GAP_BASE_MS + words.trim().length * LETTER_MS;
 
-/** 話し終わってから遅れすぎた全文は、浮かべずに見返しにだけ出す */
 const floatingText = (line: TalkLine) => {
   if (line.from === "caller") return line.text;
   const { textAt, endedAt = Number.POSITIVE_INFINITY } = line.reply;
@@ -61,7 +58,6 @@ const floatingText = (line: TalkLine) => {
 const heardUntil = ({ reply }: ReplyLine) =>
   (reply.endedAt ?? Number.POSITIVE_INFINITY) + PAUSE_MS;
 
-/** これより後の文は出さない */
 const stoppedAt = (line: TalkLine) => {
   if (line.from === "caller") return Number.POSITIVE_INFINITY;
   const { cut, endedAt } = line.reply;
@@ -164,11 +160,7 @@ const queue = (
   });
 };
 
-/**
- * 声になった会話を、出す時刻の付いた 1 文ずつに広げる。
- * 左右とも最新の 1 つしか出さないとき（latestOnly）は、次の文が前の文を消すので、
- * 左右で待ち合わせず、どちらも読める間を空ける
- */
+/** latestOnly では次の文が前の文を消すので、左右で待ち合わせず、どちらも読める間を空ける */
 export const balloonsOf = (
   lines: TalkLine[],
   limitDuring: LimitDuring,
@@ -201,7 +193,6 @@ export const stageAt = (
   return time < leavesAt + LEAVING_MS ? "leaving" : "gone";
 };
 
-/** 見え方が次に変わる時刻。もう変わらなければ Infinity */
 export const nextChangeAt = (balloons: Balloon[], time: number) =>
   Math.min(
     ...balloons

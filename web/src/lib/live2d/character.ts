@@ -2,7 +2,6 @@ import { PARTS } from "./rig/rig-config";
 
 export interface Character {
   basePath: string;
-  /** 部品 id ごとの差し替え画像。無い部品は basePath の絵を使う */
   partOverrides?: Record<string, string>;
 }
 

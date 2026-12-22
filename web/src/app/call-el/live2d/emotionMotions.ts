@@ -1,7 +1,6 @@
 import { EMOTION_LABELS } from "@nepp-chan/shared/constants/emotions";
 import { motionDuration } from "~/lib/live2d/feelings";
 
-/** calm は判定では選ばれない。気持ちを読み取れなかったときに使う */
 export const FACE_LABELS = { calm: "おだやか", ...EMOTION_LABELS } as const;
 
 export type Face = keyof typeof FACE_LABELS;
@@ -11,7 +10,7 @@ interface Act {
   whileTalking: boolean;
 }
 
-/** null は状態ごとの動きのまま。笑っていない顔は、途中でいつもの笑った口に戻ると気持ちが逆に見えるので続ける */
+/** 笑っていない顔は、途中でいつもの笑った口に戻ると気持ちが逆に見えるので続ける */
 export const EMOTION_ACTS: Record<Face, Act | null> = {
   neutral: null,
   calm: { motion: "serene", whileTalking: true },
@@ -35,6 +34,5 @@ export const EMOTION_ACTS: Record<Face, Act | null> = {
 
 const LOOP_ONCE_SECONDS = 3;
 
-/** 終わりの無い動きを 1 回だけ見せるときは、決まった長さで切り上げる */
 export const onceSeconds = (motionId: string) =>
   motionDuration(motionId) ?? LOOP_ONCE_SECONDS;

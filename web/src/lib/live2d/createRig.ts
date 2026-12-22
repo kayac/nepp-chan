@@ -18,7 +18,6 @@ export const TALK_MOTION = "talk";
 
 export interface Motion {
   id: string;
-  /** 1 回で終わる動きを、次の動きが来るまでくり返す */
   repeat?: boolean;
 }
 

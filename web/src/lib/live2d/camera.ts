@@ -27,13 +27,10 @@ interface Placement {
   size: Size;
   /** 1024 四方の絵の座標 */
   model: Point;
-  /** キャンバス上の位置（px） */
   screen: Point;
-  /** 絵の 1 単位あたりの px */
   scale: number;
 }
 
-/** 絵の点 model が、キャンバスの screen に scale の大きさで出る camera を求める */
 export const cameraToPlace = ({
   size,
   model,

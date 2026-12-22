@@ -3,7 +3,6 @@ import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
 
 const SLIDE = { duration: 400, easing: "ease-out", composite: "add" } as const;
 
-/** 下に行が増えて押し上げられた行を、飛ばさずにすべらせる */
 export const useSlideUp = (list: RefObject<HTMLElement | null>) => {
   const reducedMotion = usePrefersReducedMotion();
   const heights = useRef(new Map<Element, number>());
