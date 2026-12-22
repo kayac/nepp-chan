@@ -28,7 +28,7 @@ export const builtInTools: ElevenLabs.BuiltInToolsInput = {
 };
 
 export const turnConfig: ElevenLabs.TurnConfig = {
-  turnEagerness: "normal",
+  turnEagerness: "eager",
   turnTimeout: 30,
   speculativeTurn: true,
   transcribeOnDisabledInterruptions: true,
