@@ -10,7 +10,6 @@ const PITCH_HZ = 250;
 const FADE_SECONDS = 0.02;
 const HARMONICS = 12;
 
-// 口の形は低・中・高の 3 つの帯域で見分けるので、帯域ごとに鳴らす。数は声の高さの何倍か
 const BANDS = [
   [1, 2],
   [3, 4, 5],
@@ -24,7 +23,6 @@ const VOWEL_LEVELS: Record<string, readonly number[]> = {
   o: [0.06, 0.06, 0.0005],
 };
 const SILENT = [0, 0, 0];
-// 下げないと、どの音でも口が開ききり、本物のような差が出ない
 const LOUDNESS = 0.5;
 
 export const voiceRange = (spectrum: Uint8Array, sampleRate: number) => {

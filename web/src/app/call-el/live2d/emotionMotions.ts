@@ -10,7 +10,6 @@ interface Act {
   whileTalking: boolean;
 }
 
-/** 笑っていない顔は、途中でいつもの笑った口に戻ると気持ちが逆に見えるので続ける */
 export const EMOTION_ACTS: Record<Face, Act | null> = {
   neutral: null,
   calm: { motion: "serene", whileTalking: true },

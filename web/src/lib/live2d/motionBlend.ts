@@ -9,7 +9,6 @@ import {
 import { RigPhysics } from "./rig/physics";
 
 const BLEND_SECONDS = 0.4;
-// 落ちる涙とため息の進み。ほかの値と同じにまぜると、0 へ戻るあいだ逆向きに動いて見える
 const PROGRESS_KEYS = ["tearFall", "sighRise"] as const;
 
 export const mixMotion = (
@@ -27,7 +26,6 @@ export const mixMotion = (
   return mixed;
 };
 
-// 通話では話す・聞くが何度も入れ替わる。リグの動きはその場で切り替わるので、つながないと頭の位置が 1 コマで飛ぶ
 export class BlendedPhysics extends RigPhysics {
   private last = createFeelingOutput();
   private from: FeelingOutput | null = null;
@@ -50,7 +48,6 @@ export class BlendedPhysics extends RigPhysics {
         ...pose.extra,
         ...faceOf(this.last),
         irisScale: pose.extra.irisScale * (1 + this.last.irisGrow),
-        // rig の動きは眉を濃くするが、電話画面では、どの動きでもふつうの薄さのままにする
         browVisible: state.extra.browVisible,
       },
     };

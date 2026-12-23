@@ -1,14 +1,6 @@
-// Live2D-style keyforms for the head outline. Each keyform is the offset of a coarse 7x7 control lattice at one head
-// angle; offsets in between are interpolated, first across the lattice (Catmull-Rom) and then across the angle keys.
-// The lattice spans the face warp's ellipse box. Its outer ring and the crown row stay put, so parts drawn outside
-// the warp (ear, back hair, beret, neck) keep meeting the head.
 export const FORM_BOX = { x: 191, y: 95, w: 430, h: 390 };
 const N = 7;
 
-// Interior control points only (rows y 160..420, columns x 263..549); [dx, dy] in model px.
-// Rows: crown 160, brow 225, eyes 290, lower cheek 355, jaw 420.
-// MIRRORED_RIGHT is the left turn mirrored. It suits the left turn, where its cheek bulge falls under the side hair,
-// but on the right turn the bulge shows on the bare left contour and the right half shrinks into the side hair.
 const MIRRORED_RIGHT = [
   [
     [0, 0],
@@ -46,8 +38,6 @@ const MIRRORED_RIGHT = [
     [-3, 0],
   ],
 ];
-// The painted face already looks a little to the left, so the right turn keeps the left contour still and carries the
-// right half (and the right side hair drawn over it) along with the eyes.
 const RIGHT = [
   [
     [0, 0],
@@ -85,7 +75,6 @@ const RIGHT = [
     [2, 0],
   ],
 ];
-// A lower chin lift, so the neck between chin and scarf does not stretch thin when looking up.
 const UP = [
   [
     [0, 0],
@@ -173,8 +162,6 @@ const add = (a, b) =>
 const ZERO = RIGHT.map((row) => row.map(() => [0, 0]));
 const LEFT = mirror(MIRRORED_RIGHT);
 
-// Keyform table [angleY key][angleX key], keys -1, 0, +1 (angleY +1 = looking up). The four corners are generated
-// from the edge keyforms, as Live2D's "generate the four corner forms" does.
 const KEYS = [
   [add(LEFT, DOWN), DOWN, add(RIGHT, DOWN)],
   [LEFT, ZERO, RIGHT],
@@ -186,7 +173,6 @@ const padRing = (inner) => {
   return [zeroRow, ...inner.map((row) => [[0, 0], ...row, [0, 0]]), zeroRow];
 };
 
-// Angle past the last key holds the last form, as Live2D does.
 function blendKeys(hx, hy) {
   const ax = Math.max(-1, Math.min(1, hx)) + 1;
   const ay = Math.max(-1, Math.min(1, hy)) + 1;
@@ -221,7 +207,6 @@ const catmullRom = (p0, p1, p2, p3, t) =>
     (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
     (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
 
-// Returns (x, y) => [dx, dy] for one head angle; the lattice blend is done once per frame.
 export function headFormAt(hx, hy) {
   if (Math.abs(hx) < 1e-4 && Math.abs(hy) < 1e-4) return () => [0, 0];
   const grid = padRing(blendKeys(hx, hy));

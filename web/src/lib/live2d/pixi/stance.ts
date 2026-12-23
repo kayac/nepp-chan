@@ -26,9 +26,7 @@ const WARP = {
   parallaxKeep: 0.5,
 };
 const FACING_FRONT = 0.004;
-// 右を向くとき、右の横髪は下の顔と一緒に動かす。動かさないと右目にかぶる
 const RIGHT_HAIR_FOLLOW = 8;
-// 描かれた顔は少し左を向いているので、右は Head X +20 で向き切る。その先は割合を落として回し続ける
 const X_KNEE = 20 / 30;
 const X_RATE_PAST_KNEE = 0.25;
 
@@ -55,7 +53,6 @@ const parallaxFor = (hx: number, hy: number, keep: number) => ({
   hairSideLeftX: hx * 12.5 * keep,
   hairSideRightX: hx * 13.5 * keep + RIGHT_HAIR_FOLLOW * Math.max(0, hx),
   hairSideY: -hy * 7.5 * keep,
-  // ベレー帽は曲げずに上から描くので、曲げた頭頂に乗るよう、ずれを減らさない
   beretX: hx * 11.5,
   beretY: -hy * 8.5,
 });
@@ -80,7 +77,6 @@ interface FaceAt {
   head: { x: number; y: number; rotate: number };
 }
 
-// かける順は、face.ts と rigScene.ts で顔を描く順に合わせる。ずれると、首の帯と顎の線が顔から外れる
 const faceToBody = ({ face, move, head }: FaceAt) => {
   const { head: centre, neck } = PIVOTS;
   const cos = Math.cos(head.rotate);

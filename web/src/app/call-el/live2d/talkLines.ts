@@ -5,7 +5,6 @@ interface CallerLine {
   id: number;
   from: "caller";
   at: number;
-  /** 見返しに出す時刻。performance.now は PC のスリープ中に止まることがあるので、別に持つ */
   clock: number;
   text: string;
 }
@@ -15,12 +14,9 @@ export interface ReplyLine {
   from: "reply";
   at: number;
   clock: number;
-  /** 前の返事から音が途切れずに続くと、soundAt が無いまま声になる */
   spoken: boolean;
   text?: string;
-  /** text が言えた所までに直されたときの、元の全文。音の途切れのあいだに割り込まれると、reply.cut は付かない */
   original?: string;
-  /** 相手が割り込んだとき。音の途切れのあいだなら、言い終えたのかは分からないので、札は付けない */
   interruptedAt?: number;
   reply: ReplyTiming;
 }

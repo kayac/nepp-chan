@@ -7,7 +7,6 @@ export type Stage = "shown" | "leaving" | "gone";
 export type LimitDuring = (from: number, until: number) => number;
 
 export interface Balloon {
-  /** 入る文字数が変わって分け直しても、同じ所から始まる文は同じ key になる */
   key: string;
   line: TalkLine;
   words?: string;
@@ -17,7 +16,6 @@ export interface Balloon {
   leavesAt: number;
 }
 
-/** index.css の balloon-out と同じ長さ */
 export const LEAVING_MS = 1200;
 const TEXT_WAIT_MS = 5000;
 const AFTER_REPLY_MS = 2000;
@@ -27,7 +25,6 @@ const LETTER_MS = 80;
 const CALLER_GAP_MS = 400;
 const NEXT_WAIT_MS = 1000;
 
-// 仮の値。本物の声では合わせていない。かなと記号は textToPhonemes の長さに寄せ、あちらが数えない漢字と数字は 2 音とみなす
 const VOICE_MS: [RegExp, number][] = [
   [/[ゃゅょぁぃぅぇぉャュョァィゥェォ]/, 0],
   [/[\p{Script=Han}\d０-９]/u, 250],
@@ -54,7 +51,6 @@ const floatingText = (line: TalkLine) => {
     : undefined;
 };
 
-/** 話し終わりが分かるのは、音が途切れてから PAUSE_MS たったとき */
 const heardUntil = ({ reply }: ReplyLine) =>
   (reply.endedAt ?? Number.POSITIVE_INFINITY) + PAUSE_MS;
 
@@ -68,7 +64,6 @@ const stoppedAt = (line: TalkLine) => {
   );
 };
 
-/** 待ち合わせる次の行。返事の最中の相づちは、返事を待たせず、返事も待たない */
 const nextOf = (lines: TalkLine[], i: number) => {
   const line = lines[i];
   const next = lines.findIndex(
@@ -81,10 +76,8 @@ const nextOf = (lines: TalkLine[], i: number) => {
 
 const piecesOf = (line: TalkLine, text: string, limit: number) => {
   const original = line.from === "reply" ? line.original : undefined;
-  // 直された文の後ろには「...」が付くことがある
   const said = text.replace(/[\s.…]+$/, "");
   if (!said || !original?.startsWith(said)) return splitWords(text, limit);
-  // 言えた所までに直されても、もう出した文の切れ目は動かさない
   return splitWords(original, limit)
     .map(({ start, text: part }) => ({
       start,
@@ -111,7 +104,6 @@ const queue = (
         : 0;
 
     const next = nextOf(lines, i);
-    // 最新だけのときは、急いで替えると前の文が読めない
     const deadline = latestOnly
       ? Number.POSITIVE_INFINITY
       : (lines[next]?.at ?? Number.POSITIVE_INFINITY) + NEXT_WAIT_MS;
@@ -160,13 +152,11 @@ const queue = (
   });
 };
 
-/** latestOnly では次の文が前の文を消すので、左右で待ち合わせず、どちらも読める間を空ける */
 export const balloonsOf = (
   lines: TalkLine[],
   limitDuring: LimitDuring,
   latestOnly: boolean,
 ) => {
-  // 帯の高さは返事の顔で変わる。次の返事が始まったら、もう出した文は分け直さない
   const limitOf = (line: TalkLine) =>
     limitDuring(
       line.at,

@@ -3,12 +3,10 @@ interface Piece {
   text: string;
 }
 
-// 閉じかっこが続く「！」などは、かっこの中の終わりなので、文の終わりにしない
 const SENTENCE =
   /.*?(?:[。！？!?♪]+(?![」』）)。！？!?♪])(?:[\s…〜☆★]|\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\u{FE0F}|\u{200D})*|\n|$)/gsu;
 const NO_LINE_START =
   /^[、。，．！？!?…ー〜」』）)ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
-// 漢字やカタカナに替わる所か、空白のあと。助詞の前で切らないための目安
 const PHRASE_START =
   /(?<=\p{Script=Hiragana})(?=[^\p{Script=Hiragana}\s])|(?<=\s)(?=\S)/gu;
 const WIDTHS: [RegExp, number][] = [

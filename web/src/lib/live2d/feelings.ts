@@ -1,17 +1,13 @@
 import { createMotionOutput, MOTION_BY_ID } from "./rig/motions";
 
-// どれも 0 なら元の絵のまま。mouthNarrow・mouthSoft・mouthTremble は mouthFrown が 0 だと効かない
 const createFace = () => ({
-  // 0.5 でまっすぐ、1 で口角が下がりきる
   mouthFrown: 0,
   mouthNarrow: 0,
   mouthSoft: 0,
   mouthTremble: 0,
-  // プラスで八の字
   browTilt: 0,
   castDown: 0,
   lid: 0,
-  // プラスでたれ目
   lidTilt: 0,
   wetEyes: 0,
   tears: 0,
@@ -57,16 +53,13 @@ const closeEyes = (o: FeelingOutput, amount: number) => {
   o.eyeCloseR = amount;
 };
 
-// 黒目だけ下げると半目でにらむ顔になる。まぶたの線ごと伏せ、looking のぶんだけ相手を見る
 const lowerEyes = (o: FeelingOutput, amount: number, looking = 0) => {
   o.castDown = amount * (1 - looking);
-  // 頭を下げたまま正面を見ると上目づかいになるので、見るときも少し下に残す
   o.gazeY = -amount * (1 - 0.6 * looking);
   o.lid = 0.3 * amount;
   o.lidTilt = 0.32 * amount;
 };
 
-// 伏し目から伏し目へ移るあいだに一度目が開かないよう、前の動きが抜ける 0.4 秒より先に伏せる
 const LOWER_SECONDS = 0.35;
 const BOW_CYCLE = 4.2;
 const TEAR_CYCLE = 3.4;
@@ -177,7 +170,6 @@ export const FEELINGS = {
       o.bodyX = -0.2 * e;
       o.bodyZ = -0.15 * e;
       o.castDown = nod * e;
-      // あごを引いたぶん、黒目を下げてやっと正面を見て見える
       o.gazeY = -e;
       o.lid = (0.15 + 0.15 * nod) * e;
       o.lidTilt = (0.2 + 0.12 * nod) * e;

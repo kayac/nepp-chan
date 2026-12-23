@@ -6,7 +6,6 @@ import { MODEL_SIZE } from "../web/src/lib/live2d/rig/rig-config.js";
 
 const PARTS_DIR = "web/public/live2d/neppchan";
 const OFFSETS_FILE = "web/src/lib/live2d/neppchanTrimOffsets.json";
-// 縁の画素が、拡大・回転したときに透明へなじむだけの余白を残す
 const MARGIN = 2;
 
 const run = promisify(execFile);
@@ -18,7 +17,6 @@ const sizeOf = async (path: string) =>
   numbersFrom(await magick(path, "-format", "%w %h", "info:"));
 
 const trim = async (path: string) => {
-  // -trim は四隅の色を背景とみなすので、黒い縁を足してから透明でない範囲を測る
   const [w, h, bx, by] = numbersFrom(
     await magick(
       path,

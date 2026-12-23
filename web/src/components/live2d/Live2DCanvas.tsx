@@ -9,7 +9,6 @@ import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 
 interface Props {
   character: Character;
-  /** 同じ動きをもう一度させるときは、新しいオブジェクトを渡す */
   motion: Motion | null;
   talking: boolean;
   voice: VoiceSource | null;

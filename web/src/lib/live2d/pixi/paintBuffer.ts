@@ -12,7 +12,6 @@ export class PaintBuffer {
     this.#width = width;
     this.#height = height;
     this.target = RenderTexture.create({ width, height, antialias: true });
-    // target の大きさは画素の整数倍に丸まる。そのまま貼ると絵が伸び縮みするので、決めた範囲だけを貼る
     this.image = new Texture({
       source: this.target.source,
       frame: new Rectangle(0, 0, width, height),

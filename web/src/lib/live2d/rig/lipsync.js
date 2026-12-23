@@ -380,9 +380,7 @@ export class LipSyncController {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
+      } catch {}
     }
   }
 

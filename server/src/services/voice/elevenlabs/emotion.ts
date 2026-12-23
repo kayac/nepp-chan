@@ -52,7 +52,6 @@ const buildState = ({ caller, reply }: CallWords) => [
   ...(reply ? [{ from: "ねっぷちゃん", text: reply }] : []),
 ];
 
-/** 判定できないときと、どの気持ちか自信が無いときは null。ふつうにすると、悲しい話を笑った顔で聞くことになる */
 export const judgeEmotion = async ({
   env,
   words,

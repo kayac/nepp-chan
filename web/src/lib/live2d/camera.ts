@@ -25,7 +25,6 @@ const FIT = {
 const fitScale = ({ width, height }: Size) =>
   Math.min(width / FIT.width, height / FIT.height) * FIT.margin;
 
-/** 絵の点 p は、画面の x + p.x * scale, y + p.y * scale に出る */
 export const frameOf = (size: Size, { zoom, panX, panY }: Camera) => {
   const scale = fitScale(size) * zoom;
   return {
@@ -37,7 +36,6 @@ export const frameOf = (size: Size, { zoom, panX, panY }: Camera) => {
 
 interface Placement {
   size: Size;
-  /** 1024 四方の絵の座標 */
   model: Point;
   screen: Point;
   scale: number;

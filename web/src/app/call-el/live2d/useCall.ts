@@ -129,7 +129,6 @@ export const useCall = (ask?: AskEmotion) => {
     const finishSpeaking = (call: Call) => {
       const reply = speakingReply(call);
       if (!reply) return;
-      // 途切れたまま終われば、話し終わったのは音が途切れたとき
       endReply(reply, call.pause?.at ?? now(), !call.pause);
       clearPause(call);
       relax();
@@ -141,7 +140,6 @@ export const useCall = (ask?: AskEmotion) => {
       const last = call.replies.at(-1);
       if (last?.phase !== "waiting") {
         finishSpeaking(call);
-        // 割り込んだことばは、割り込みの知らせより先に届くことがある
         setAnswering(!call.callerAnswered);
         return;
       }
@@ -183,7 +181,6 @@ export const useCall = (ask?: AskEmotion) => {
       if (call.pause) finishSpeaking(call);
       const speaking = speakingReply(call);
       if (!speaking) return addReply(call, "waiting");
-      // 音が途切れずに次の返事へ移ると境目の知らせが無く、次の返事の soundAt は分からない
       endReply(speaking, now(), false);
       const next = addReply(call, "speaking");
       show(next);
@@ -229,7 +226,6 @@ export const useCall = (ask?: AskEmotion) => {
       if (!call) return;
       cutReply(call);
       current.current = null;
-      // つながる前の失敗でも、つなぎかけの会話を残さない
       call.line.hangUp();
       if (message) setError(message);
       setAnswering(false);
@@ -284,7 +280,6 @@ export const useCall = (ask?: AskEmotion) => {
             ? `通話が切れました（${message ?? ""}）`
             : undefined,
         ),
-      // つながったあとのエラーでは、通話は切れずに続く
       onError: (message) =>
         during((call) => {
           if (call.connected) setError(message);

@@ -24,7 +24,6 @@ import { type Pose, SIDES, type Side, type Stance } from "./stance";
 
 type MouthShape = ReturnType<typeof mouthShape>;
 
-// 目の部品を描き込む範囲。目がいちばん大きく開いても収まる
 const EYE_BUF = 80;
 const EYES = {
   left: { sign: 1, pivot: PIVOTS.eyeLeft },
@@ -136,7 +135,6 @@ export class Face {
     painter.restore();
   }
 
-  // 黒目を白目の形で切り抜き、まぶたより上を消す。つぶすときは目ごとつぶすので、別のバッファに描く
   #paintOpenEye(side: Side, { pose, hx, hy }: Stance) {
     const { pivot } = EYES[side];
     const eye = this.#eyes[side].painter;
@@ -228,7 +226,6 @@ export class Face {
     const { pose, hx, parallax } = stance;
     const { extra, lipSync } = pose;
     const openness = Math.max(pose.mouthOpen, lipSync.open);
-    // とがらせた口と閉じた口は形が違う。重ねて切り替えると、口が 2 つに見える
     if (extra.poutMouth >= 0.5 && openness < 0.1) {
       this.#aroundMouth(painter, stance, 0.06, () =>
         painter.drawImage(this.#textures.mouth_pout),
@@ -283,7 +280,6 @@ export class Face {
     }
     painter.restore();
 
-    // 下唇をつぶすと線が細る。1px ずつずらして重ね、上唇と同じ太さに保つ
     const extra = Math.min(2, Math.round(LIP_LINE * (1 - drop) * 0.6));
     for (let k = 0; k <= extra; k++)
       around(painter, MOUTH_ANCHOR, { y: -k, ...stretch }, () =>

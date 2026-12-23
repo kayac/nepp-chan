@@ -1,28 +1,19 @@
-// Eyelids that come down over a round iris, and eyes wet with tears. The rig's own half-closed eye squashes the whole
-// eye, iris included. All coordinates are relative to the eye pivot.
 const OPENINGS = {
   left: { x: 0, y: -5, rx: 28, ry: 31, outer: -1 },
   right: { x: 1, y: -4, rx: 32, ry: 30, outer: 1 },
 };
 const DROP = 46;
 const FLATTEN = 0.55;
-// The closed-eye stroke sags. Its height at the eye's centre line, and how far up it sits when the eyes are cast down.
 const CLOSED_LINE = { left: 12, right: 13 };
 const SAG = 11;
 const RAISED = 12;
 const LOWERING = 24;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
-// 0 = the open eye's arched lash, 1 = the sagging stroke of lowered lids. The two swap within a few frames, at the
-// height where they meet: a slow crossfade shows two lashes.
 const sagging = ({ castDown = 0 }) => clamp01((castDown - 0.46) / 0.08);
 const raised = ({ castDown = 0 }) => RAISED + (1 - castDown) * LOWERING;
 const archedLid = ({ lid = 0, castDown = 0 }) => Math.max(lid, castDown * 0.9);
 
-/**
- * Moves the upper lash to the lid line. lid: 0 = open, 1 = down to the lower edge. lidTilt (radians): plus lowers the
- * outer corner, minus the inner one. A tilted lid also comes down, or its raised end would lift off the eye.
- */
 export function placeLid(ctx, side, extra) {
   const { lidTilt = 0 } = extra;
   const lid = archedLid(extra);
@@ -37,7 +28,6 @@ export function placeLid(ctx, side, extra) {
   ctx.scale(1, flat);
 }
 
-/** Cuts the eye away above the lid line. ctx holds the painted eye alone. */
 export function cutAboveLid(ctx, side, extra) {
   const { lidTilt = 0 } = extra;
   if (archedLid(extra) < 0.01 && Math.abs(lidTilt) < 0.01) return;
@@ -72,10 +62,8 @@ export function cutAboveLid(ctx, side, extra) {
   ctx.restore();
 }
 
-/** Fades the arched lash out as the lowered-lid stroke takes over. */
 export const lashAlpha = (extra) => 1 - sagging(extra);
 
-/** The closed-eye stroke, raised so that the lower half of the iris shows under it. It slides shut with a blink. */
 export function drawLoweredLid(ctx, side, closedImg, pivot, extra, open) {
   const alpha = sagging(extra) * clamp01(open / 0.28);
   if (alpha < 0.01) return;
@@ -87,7 +75,6 @@ export function drawLoweredLid(ctx, side, closedImg, pivot, extra, open) {
   ctx.restore();
 }
 
-/** Water along the lower lid and trembling highlights. The caller keeps them inside the painted eye. */
 export function wetEye(ctx, side, amount = 0, time = 0) {
   if (amount < 0.02) return;
   const { x, rx } = OPENINGS[side];

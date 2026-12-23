@@ -32,9 +32,7 @@ const ROUND_BUTTON =
 
 const BALLOON_BAND = [
   "pointer-events-none absolute inset-x-3 bottom-2 mx-auto [--band-chin:var(--chin)] h-[calc(50%-(var(--band-chin)-0.35)*var(--portrait)-0.5rem)] max-w-xl",
-  // 幅 360px の画面で、左右 2 列の 1 行に 8 文字入る
   "[@media(min-height:501px)_and_(max-height:840px)]:inset-x-2.5",
-  // 背の低い画面では、あとから顔が沈んでもバルーンの 1 行目が隠れないよう、はじめから沈んだ顔に合わせる。640px より低いと 1 行しか入らなくなるので合わせない
   "[@media(min-height:640px)_and_(max-height:840px)]:[--band-chin:var(--lowest-chin)]",
   "[@media(max-height:500px)]:right-auto [@media(max-height:500px)]:bottom-[max(0.75rem,env(safe-area-inset-bottom))] [@media(max-height:500px)]:left-[calc((100cqw-var(--portrait)-18rem)/8+0.75rem)] [@media(max-height:500px)]:h-[calc((100cqh-6.75rem)/2)] [@media(max-height:500px)]:w-70",
   "[@media(min-width:1152px)_and_(min-height:501px)]:h-[60cqh] [@media(min-width:1152px)_and_(min-height:501px)]:max-w-[calc(var(--portrait)+41rem)]",

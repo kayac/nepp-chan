@@ -21,7 +21,6 @@ const limitByIp = async (
   limiter: RateLimit,
 ) => {
   const ip = req.header("cf-connecting-ip") ?? "unknown";
-  // WEB_URL の前置を外すと、同じ namespace_id を使う同アカウントの別 Worker と回数を共有してしまう
   const { success } = await limiter.limit({ key: `${env.WEB_URL}:${ip}` });
   if (!success) {
     throw new HTTPException(429, {

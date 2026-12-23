@@ -34,9 +34,7 @@ import { type Pose, SIDES, type Side, type Stance, stanceOf } from "./stance";
 type Arm = ReturnType<typeof armOf>;
 
 const HEAD_GRID = { cols: 12, rows: 11 };
-// 頭の部品を描き込む範囲。髪がいちばん大きく揺れても、頭がいちばん傾いても収まる
 const HEAD_BUF = { x: 160, y: 60, w: 480, h: 430 };
-// followX < 1: 首の毛羽立った両脇が、顎の横の動きを全部受けるとマフラーの外へはみ出す
 const NECK_CHIN = { x: 406, y: 436, bottom: 476, followX: 0.3 };
 const SHADOW = { y: 1002, rx: 195, ry: 32 };
 const ARMS = {
@@ -85,7 +83,6 @@ const armOf = ({ pose, swing, breathLift }: Stance, side: Side) => {
     wrist: pose[`wrist${key}`],
     swing: swing[`arm${key}`],
     breath: sign * pose.breathAmt * 0.03,
-    // 下ろした腕と関節のある腕は、同じ点を中心に回す。入れ替わるときに肩が動かない
     shoulderAt: {
       x: pivot.x + pose.bodyZ * shift.twist + lift * shift.out,
       y: pivot.y + breathLift * 1.1 - lift * shift.up,
@@ -150,7 +147,6 @@ export class RigScene {
     return this.#painter.root;
   }
 
-  // root より先に、この順で target へ描く。頭の中に目を描くので、目が先に並ぶ
   get buffers() {
     return this.#buffers;
   }
@@ -189,7 +185,6 @@ export class RigScene {
     painter.end();
   }
 
-  // バッファの 1 単位あたりの画素を画面に合わせる。合わせないと、頭や目だけ体より粗く見える
   #setResolution(resolution: number) {
     if (resolution === this.#resolution) return;
     this.#resolution = resolution;
@@ -277,14 +272,12 @@ export class RigScene {
     };
     const leftRaised = arms.left.shown.alphaB > ARM_VISIBLE;
     const rightRaised = arms.right.shown.alphaB > ARM_VISIBLE;
-    // 右肩は手前にあるので、右腕だけを上げたときは体の前に描く。両腕を上げたときは、どちらも体の後ろ
     const rightInFront = rightRaised && !leftRaised;
 
     if (leftRaised) this.#drawRaisedArm("left", arms.left);
     if (rightRaised && !rightInFront) this.#drawRaisedArm("right", arms.right);
     this.#painter.drawImage(this.#textures.body_legs);
     this.#drawNeck(stance);
-    // 左右とも、マフラーの垂れの後ろ。前に描くと、手の先が垂れの端を隠す
     for (const side of SIDES) this.#drawLoweredArm(side, arms[side]);
     if (rightInFront) this.#drawRaisedArm("right", arms.right);
     this.#drawScarfTail(stance);
@@ -306,7 +299,6 @@ export class RigScene {
         Math.tanh(arm.swing * 0.14) * 0.14 +
         arm.breath,
     });
-    // 前腕は上腕の上。逆だと、曲げたひじを上腕の輪郭の線が横切る
     painter.drawImage(this.#textures[`armB_${side}_upper`]);
     place(painter, elbow, {
       rotate: sign * clamp(angles.elbow + arm.elbow, -0.4, 2.1),
@@ -337,7 +329,6 @@ export class RigScene {
     painter.restore();
   }
 
-  // 顎の線より上の首は顎と動き、下はマフラーの下の位置まで傾いて伸びる。そうしないと、ほとんど動かない首から顎が浮いて外れる
   #drawNeck({ hx, hy, move, neck }: Stance) {
     const painter = this.#painter;
     const { x, y, followX } = NECK_CHIN;

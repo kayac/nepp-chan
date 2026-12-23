@@ -1,7 +1,6 @@
 import { type RefObject, useCallback, useLayoutEffect, useState } from "react";
 import type { LimitDuring } from "./balloons";
 
-// TalkBubble と TalkBalloons の寸法。文字 15px、1 行 21.75px、余白と枠は横 30px・縦 18px（上の 4px は、はみ出しても字が欠けない）、列のすき間 8px
 const LETTER = 15;
 const ROW = 21.75;
 const SIDES = 30;
@@ -10,7 +9,6 @@ const MAX_WIDTH = 280;
 const COLUMN_GAP = 8;
 const MAX_ROWS = 3;
 const MAX_ROWS_LATEST_ONLY = 4;
-/** 行の頭に置けない記号は、前の文字ごと次の行に送られる */
 const SPARE_LETTERS = 1;
 
 interface Band {
@@ -40,7 +38,6 @@ export const useBalloonLimit = (
     let width = 0;
     let history: { at: number; limit: number }[] = [];
     const observer = new ResizeObserver(([{ contentRect }]) => {
-      // 画面を回したり並べ方が替わったりしたら、もう出した文も、いまの幅で分け直す
       if (contentRect.width !== width) history = [];
       width = contentRect.width;
       const limit = lettersIn(contentRect, latestOnly);

@@ -1,8 +1,3 @@
-// duration: seconds for a one-shot motion, null for a loop.
-// Above an arm raise of 0.58 the jointed arm replaces the resting arm and below 0.5 the resting arm comes back
-// (expression lift included); between the two, whichever arm is showing stays.
-// elbow / wrist bend the jointed arm in radians, positive = toward the head. armWave turns the whole arm at the shoulder.
-
 export const MOTION_CATEGORIES = [
   { id: "greet", label: "あいさつ" },
   { id: "listen", label: "相づち・聞く" },

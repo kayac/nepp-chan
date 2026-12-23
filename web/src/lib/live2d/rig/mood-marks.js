@@ -1,4 +1,3 @@
-// Marks the original art has no parts for, drawn with the same outline as the mouth: sweat, tears and a sigh.
 import { LIP_COLOR } from "./frown-mouth.js";
 import { LIP_LINE } from "./mouth-rig.js";
 import { PIVOTS } from "./rig-config.js";
@@ -32,7 +31,6 @@ function drop(ctx, x, y, scale, angle, alpha) {
   ctx.restore();
 }
 
-// progress 0..1: the breath leaves the mouth, swells and fades.
 function drawSigh(ctx, progress, alpha, headParallax) {
   const scale = 0.6 + progress * 0.9;
   ctx.save();

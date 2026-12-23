@@ -17,7 +17,6 @@ interface StagedBalloon {
   stage: Stage;
 }
 
-/** 途中の消えたものを抜くと、上のバルーンが下がってしまうので、gone のまま返す */
 const rising = (balloons: StagedBalloon[]) => {
   const oldest = balloons.findIndex(({ stage }) => stage !== "gone");
   return oldest < 0 ? [] : balloons.slice(oldest).slice(-MAX_BALLOONS);
@@ -53,7 +52,6 @@ export const useBalloons = (
 
   useEffect(() => {
     if (next === Number.POSITIVE_INFINITY) return;
-    // タイマーが少し早く鳴っても、次の時刻まで進める
     const timer = setTimeout(
       () => setTime(Math.max(next, performance.now())),
       next - performance.now(),

@@ -1,5 +1,3 @@
-// A mouth that does not smile, for the same parts as the mouth rig: the drawn lip lines are bent column by column
-// toward an arch whose corners hang down. It morphs from the drawn mouth, so a face change never shows two mouths.
 import { LIP_LINE, MOUTH_ANCHOR } from "./mouth-rig.js";
 import { PIVOTS } from "./rig-config.js";
 
@@ -10,16 +8,10 @@ const WIDTH = 0.72;
 const DEPTH = 42;
 const NARROWEST = 0.5;
 const RIPPLE = 4.5;
-// Lowest row of the drawn lower lip with the mouth wide open.
 const FULL_OPEN_BOTTOM = 427;
 
 const mix = (from, to, t) => from + (to - from) * t;
 
-/**
- * cols: [x, upper line, lower line] read from the drawn lips. shape: the vowel's { drop, width } from mouthShape().
- * mouthFrown: 0 = the drawn smile, 1 = corners fully down. mouthNarrow: 0..1 pulls the mouth in toward a small round
- * one. mouthSoft: 0..1 turns the corners from down to slightly up. mouthTremble: 0..1 ripples both lips.
- */
 export function frownLips(
   cols,
   { drop, width },
@@ -38,9 +30,7 @@ export function frownLips(
   const centre = (left + right) / 2;
   const squeeze = WIDTH * (1 - narrow * NARROWEST);
   const opened = Math.min(1, drop * 3);
-  // A wide-open mouth with rippled lips reads as a row of fangs.
   const sway = tremble * (1 - 0.85 * opened);
-  // An open mouth with raised corners reads as laughing.
   const lift = soft * (1 - 0.45 * opened);
   return cols.map(([x, upper, lower]) => {
     const u = (x - centre) / half;

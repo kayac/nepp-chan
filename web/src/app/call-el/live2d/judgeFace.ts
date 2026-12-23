@@ -4,7 +4,6 @@ const TIMEOUT_MS = 2500;
 
 export type AskEmotion = typeof fetchEmotion;
 
-/** 読み取れないときはおだやかな顔にする。何も渡さないと笑った口のまま話し、悲しい話でも笑って見える */
 export const judgeFace = async (
   words: CallWords,
   ask: AskEmotion = fetchEmotion,

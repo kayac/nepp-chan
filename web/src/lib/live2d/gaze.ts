@@ -26,7 +26,6 @@ const PONDER: Aside = {
   x: [0.65, 0.95],
   y: [0.1, 0.45],
   seconds: [0.9, 2.3],
-  // 聞く動き（listen_lean）の目と頭がもともと左を向いているぶん。左右で同じくらい逸れて見せる
   lean: 0.3,
 };
 const PONDER_LIMIT = 7;
@@ -156,7 +155,6 @@ export class OwnGaze {
 const MOVES_EYES_FROM = 0.35;
 const SAMPLE_SECONDS = Array.from({ length: 40 }, (_, i) => i * 0.2);
 
-/** 動きが自分で目を向けたり伏せたりするか。そこへ視線を足すと、表情が崩れる */
 export const movesEyes = (motionId: string | null) =>
   SAMPLE_SECONDS.some((t) => {
     const { gazeX, gazeY } = feelingAt(motionId, t);

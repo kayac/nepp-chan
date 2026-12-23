@@ -1,6 +1,5 @@
 import { PIVOTS } from "./rig-config.js";
 
-// 顎の輪郭の線の中心（face_base.webp の座標）。真ん中は、絵には線が無く、首の帯だけがある
 const JAW = [
   [256, 370],
   [266, 384],
@@ -38,7 +37,6 @@ const GAP = { from: 342, to: 468, bottom: 446 };
 const GAP_JAW = JAW.filter(([x]) => x >= GAP.from && x <= GAP.to);
 const CHIN = { x: 404, y: 428 };
 
-// 両端は、絵に残る先細りの線に重なる。太さをそろえて段差を出さない
 const LINE = { color: "#48382f", width: 4.8, tip: 2.2, taper: 0.22 };
 const SCARF_SHADE = "rgba(22, 84, 96, 0.42)";
 const NECK_SHADE = { color: "221, 207, 198", full: 432, none: 462 };
@@ -73,7 +71,6 @@ const shadeNeck = (ctx) => {
   const fade = ctx.createLinearGradient(0, full, 0, none);
   fade.addColorStop(0, `rgba(${color}, 1)`);
   fade.addColorStop(1, `rgba(${color}, 0)`);
-  // 輪郭の線の濃さは残す
   ctx.globalCompositeOperation = "darken";
   ctx.fillStyle = fade;
 };
@@ -92,7 +89,6 @@ const belowJaw = (offset) => [
   [GAP.from, GAP.bottom],
 ];
 
-// face_base.webp には、顎の下にのぞく首が焼き付いている。分けないと、頭と一緒にマフラーの上へ乗る
 export const splitNeckArt = ({ face_base, scarf_collar, neck }) => ({
   face_base: repaint(face_base, (ctx) => {
     ctx.globalCompositeOperation = "destination-out";
@@ -109,11 +105,9 @@ export const splitNeckArt = ({ face_base, scarf_collar, neck }) => ({
   scarf_shade: tint(scarf_collar, flat(SCARF_SHADE)),
 });
 
-// プラスが下。呼吸による体ごとの上下は含めない
 export const chinDrop = (toBody, breathLift) =>
   toBody([CHIN.x, CHIN.y])[1] - CHIN.y - breathLift;
 
-// 垂れは、首巻きが上がったときだけ付ける。付けないと付け根が離れて見える。下がったときは首巻きの下に隠れる
 export const scarfFollow = (drop, tiltRad) => {
   const y = drop * (drop > 0 ? FOLLOW.down : FOLLOW.up);
   const rotate = tiltRad * FOLLOW.tilt;
@@ -173,7 +167,6 @@ export const shadeShape = (toBody, drop) => {
 export const drawScarfShade = (ctx, toBody, drop, drawShade) =>
   drawInside(ctx, shadeShape(toBody, drop), drawShade);
 
-// canvas は線の形では切り抜けないので、線を輪郭の多角形にする
 export const lineShape = (points, { width, tip, taper }) => {
   const last = points.length - 1;
   const halfAt = (i) => {
@@ -191,6 +184,5 @@ export const lineShape = (points, { width, tip, taper }) => {
   return [...side(1), ...side(-1).reverse()];
 };
 
-// 元の絵の顎は、真ん中の線が開いて首につながる。離れているときは開いたままにし、マフラーに重なった所だけ線を足す
 export const drawJawLine = (ctx, toBody, drawLine) =>
   drawInside(ctx, lineShape(GAP_JAW.map(toBody), LINE), drawLine);

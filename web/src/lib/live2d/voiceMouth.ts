@@ -2,7 +2,6 @@ import { LipSyncController } from "./rig/lipsync";
 
 export interface VoiceFrame {
   openness: number;
-  /** 母音を見分けるときの開き。口を大げさに開けても「う」が「あ」にならないよう、openness と分ける */
   plainOpenness?: number;
   spectrum: Uint8Array;
   minHz: number;
@@ -27,7 +26,6 @@ const bandAverage = (
   return band.reduce((sum, value) => sum + value, 0) / Math.max(1, band.length);
 };
 
-// 帯域としきい値は rig/lipsync.js の sampleMic() と同じ
 const vowelOf = (frame: VoiceFrame) => {
   const { plainOpenness = frame.openness } = frame;
   const low = bandAverage(frame, 220, 560);

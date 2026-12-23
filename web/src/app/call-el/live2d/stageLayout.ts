@@ -1,7 +1,6 @@
 import { type Camera, cameraToPlace, type Size } from "~/lib/live2d/camera";
 import type { Motion } from "~/lib/live2d/createRig";
 
-// 丸の直径が 1。上と左右に、はみ出しと跳ねる動きのぶんの余白を取る
 const CANVAS_SIDE = 1.5;
 
 const CIRCLE = {
@@ -10,13 +9,10 @@ const CIRCLE = {
   r: 0.5 / CANVAS_SIDE,
 };
 
-// 丸の中心からこの高さ（半径 = 1）までは丸の外へはみ出せる。肩より下に置くので、振った手が途中で切れない
 const OVERFLOW_UNTIL = 0.6;
 
-// 丸の中心に置く絵の点と、丸の半径に当たる絵の長さ（1024 四方の絵の座標）
 const FRAMING = { x: 424, y: 394, radius: 262 };
 
-// 丸の上端から顎まで（丸の直径 = 1）。全部の表情を撮って、おじぎでいちばん下がったコマに合わせた
 const CHIN = 0.68;
 const SUNKEN_CHINS: Record<string, number> = { shrink: 0.8 };
 

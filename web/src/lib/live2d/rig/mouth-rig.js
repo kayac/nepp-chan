@@ -1,12 +1,8 @@
 import { MODEL_SIZE } from "./rig-config.js";
 
-// Live2D-style mouth: one upper lip line, one lower lip line, the mouth interior clipped between them, and a fang.
-// Vowels are shapes of the same parts (how far the lower lip drops, how wide the mouth gets), blended by the
-// vowel weights, so moving between vowels morphs one mouth instead of cross-fading two pictures.
 export const MOUTH_ANCHOR = { x: 370.5, y: 364 };
 const LIP_LINE = 4;
 
-// drop: lower lip height as a share of its drawn (widest-open) height. width: horizontal scale of the lips.
 const VOWEL_SHAPES = {
   a: { drop: 1, width: 1, fang: 1 },
   i: { drop: 0.34, width: 1.12, fang: 0.6 },
@@ -36,9 +32,7 @@ export function mouthShape(openW, weights) {
     width /= sum;
     fang /= sum;
   }
-  // A lower lip lying on the upper one reads as a doubled line, so a parting mouth starts as a small slit.
   const openness = Math.min(1, openW / 0.85);
-  // Near closed the lips keep the closed mouth's width, so the closed line hands over without a jump.
   const widen = Math.min(1, openW * 3);
   return {
     drop: Math.max(0.13, drop * openness),
@@ -67,7 +61,6 @@ const alphaReader = ({ image, at }) => {
   };
 };
 
-// Per-column lip lines read from the part images once: the upper line's middle and the lower line's bottom edge.
 export function lipProfiles(upperPart, lowerPart) {
   const upper = alphaReader(upperPart);
   const lower = alphaReader(lowerPart);

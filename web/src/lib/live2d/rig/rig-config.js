@@ -27,8 +27,6 @@ export const PIVOTS = {
   tail: { x: 562, y: 882 },
 };
 
-// Joint circle centres of the jointed arm as painted, straight out horizontally in the 1024 model space.
-// rigScene draws the shoulder at the resting arm's shoulder centre, not where it was painted.
 export const ARM_B_JOINTS = {
   left: {
     shoulder: { x: 305, y: 540 },

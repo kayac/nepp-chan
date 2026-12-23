@@ -15,7 +15,6 @@ export const useSlideUp = (list: RefObject<HTMLElement | null>) => {
       const height = clientHeight - row.offsetTop - row.offsetHeight;
       const rise = height - (heights.current.get(row) ?? height);
       next.set(row, height);
-      // 全体の CSS で止まるのは CSS の動きだけなので、ここで止める
       if (rise !== 0 && !reducedMotion)
         row.animate(
           [{ transform: `translateY(${rise}px)` }, { transform: "none" }],

@@ -4,9 +4,7 @@ import type { AskEmotion } from "./judgeFace";
 
 interface ScriptedReply {
   caller?: string;
-  /** 声は字から作るので、かなで書く。2 つ以上なら、あいだで音が途切れる */
   parts: [string, ...string[]];
-  /** 音が始まってから全文が届くまで。マイナスなら音より先 */
   textAfter?: number;
   thinking?: number;
   judged: Emotion | "unknown" | "timeout" | "failed";

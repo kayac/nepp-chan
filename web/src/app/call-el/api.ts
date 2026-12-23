@@ -6,7 +6,6 @@ export type CallWords = NonNullable<
   paths["/elevenlabs/voice/emotion"]["post"]["requestBody"]
 >["content"]["application/json"];
 
-/** server が受け取る文の長さ */
 export const MAX_WORDS_LENGTH = 1000;
 
 export const fetchSignedUrl = async () => {

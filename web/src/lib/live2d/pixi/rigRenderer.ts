@@ -22,7 +22,6 @@ export class RigRenderer {
     const renderer = new WebGLRenderer();
     await renderer.init({
       canvas,
-      // 自動の読み込みに任せると、使わない操作の部品が canvas に touch-action: none を付け、画面をスクロールできなくする
       skipExtensionImports: true,
       backgroundAlpha: 0,
       antialias: true,

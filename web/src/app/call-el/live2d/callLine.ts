@@ -2,12 +2,9 @@ import type { VoiceOutput } from "~/lib/live2d/outputVoice";
 
 export interface CallEvents {
   onConnect: () => void;
-  /** speaking は音が届いたとき、listening は音が途切れたとき。話の途中でも listening になる */
   onModeChange: (event: { mode: "speaking" | "listening" }) => void;
-  /** agent の全文は、ふつう音が流れ始めたあとに届く */
   onMessage: (event: { role: "user" | "agent"; message: string }) => void;
   onInterruption: () => void;
-  /** 割り込まれた返事を、言えた所までに直した文。届かないこともある */
   onAgentResponseCorrection: (event: {
     original_agent_response: string;
     corrected_agent_response: string;

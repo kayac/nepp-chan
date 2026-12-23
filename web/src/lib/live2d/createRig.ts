@@ -29,10 +29,8 @@ interface Options {
 
 const STILL_STEP = 1 / 60;
 const STILL_FRAMES = 96;
-// 120Hz の画面では 1 コマおきに描く。毎コマ描いても、電池と熱が増えるだけ
 const MIN_FRAME_MS = 10;
 
-// WebGL の renderer は、破棄するとき canvas の context を失わせる。作り直しで同じ canvas を使い回さない
 export const createRig = async ({ container, parts, cameraFor }: Options) => {
   const canvas = document.createElement("canvas");
   Object.assign(canvas.style, {
@@ -70,7 +68,6 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
   const advance = (dt: number) => {
     state.lipSync = lipSync.stepTalk(dt, talking);
     pose = physics.step(dt, state);
-    // 話しているあいだの口は口パクが持つ。rig は poutMouth だけ止めず、声の切れ目でちらつく
     if (talking) pose.extra = { ...pose.extra, poutMouth: 0 };
   };
 
@@ -158,7 +155,6 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
   const lookAt = (event: PointerEvent) => {
     const at = pointFrom(event);
     if (event.isPrimary) {
-      // 窓の外などで離すと、離した知らせが届かない
       if (event.buttons === 0) ownGaze.release();
       else ownGaze.drag(at);
     }
@@ -176,7 +172,6 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
   window.addEventListener("pointermove", lookAt);
   document.documentElement.addEventListener("pointerleave", lookAhead);
 
-  // 静止画のときは毎フレームの描画が無い。新しい大きさも、失って戻った WebGL の context も、描き直すまで映らない
   const redrawIfStill = () => {
     if (reducedMotion) draw();
   };

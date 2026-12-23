@@ -1,9 +1,5 @@
 import { createMotionOutput, MOTION_BY_ID } from "./motions.js";
 
-// Between about 0.06 and 0.3 the squashed open eye and the closed-eye stroke are drawn half-blended, which reads as
-// half-lidded. While a motion is closing the eyes, pass through that range quickly instead of holding in it.
-// Between about 0.05 and 0.2 the closed and open mouth images are drawn on top of each other, so a motion's mouth is
-// either shut or clearly open.
 export function motionMouthOverlay(open) {
   return open < 0.1 ? 0 : Math.max(open, 0.22);
 }
@@ -17,9 +13,6 @@ export function closeEyeOverlay(base, close) {
 
 export const ARM_B_SHOW_AT = 0.58;
 export const ARM_B_HIDE_BELOW = 0.5;
-// Live2D crossfades A/B arms over 0.5s because there the two overlap. Here they do not: both stick out over the dark
-// background, where a half-transparent white arm reads as a grey ghost, so they swap in one frame. The jointed arm
-// stays until the resting arm is fully back, so a non-zero fade only ever makes the resting arm see-through.
 const ARM_FADE_SEC = 0;
 
 function approach(value, target, sec, dt) {
@@ -30,7 +23,6 @@ function approach(value, target, sec, dt) {
     : Math.max(target, value - stepSize);
 }
 
-// The shoulder sits under the scarf, so turning it further than this puts the paw behind the head.
 export function armBAngles(lift) {
   const u = Math.max(
     0,
@@ -96,7 +88,7 @@ export class RigPhysics {
     this.armSwitchR = new ArmSwitch();
 
     this.blinkTimer = 2.4;
-    this.blinkPhase = -1; // -1 = idle, 0..1 = blinking
+    this.blinkPhase = -1;
     this.blinkDuration = 0.16;
 
     this.springs = {
@@ -113,8 +105,6 @@ export class RigPhysics {
       armL: new Spring1D(115, 11),
       armR: new Spring1D(110, 10.5),
     };
-    // Second link of each hair pendulum: it chases its root spring, softer, so the tips keep swinging after the root
-    // has settled (Live2D's multi-pendulum hair) instead of the whole strand bending as one stiff piece.
     this.hairTips = {
       hairFront: new Spring1D(62, 6.4),
       hairSideL: new Spring1D(48, 5.2),
@@ -285,7 +275,6 @@ export class RigPhysics {
     const headTiltRad = (headZ * Math.PI) / 180;
     const lateralImpulse =
       (-vHeadX * 0.032 - vHeadZ * 0.045 - vBodyX * 2.1) * phys;
-    // Hair hangs from the turning head, so a head turn swings it much harder than it nudges the ear or beret.
     const hairImpulse = lateralImpulse - vHeadX * HAIR_TURN_INERTIA * phys;
     const verticalImpulse = (-vHeadY * 0.032 - vHopY * 0.015) * phys;
 

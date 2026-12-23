@@ -17,7 +17,6 @@ export const useElevenSession = (events: Events) => {
   const attempt = useRef(0);
   const live = useRef(0);
 
-  // 切ったあとにつながった古い通話の知らせは、次の startSession まで SDK から届き続ける
   const whileLive =
     <Args extends unknown[]>(handler?: (...args: Args) => void) =>
     (...args: Args) => {

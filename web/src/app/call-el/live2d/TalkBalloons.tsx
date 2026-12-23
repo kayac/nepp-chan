@@ -13,7 +13,6 @@ interface Props {
   lines: TalkLine[];
 }
 
-/** 相手の 1 行の下に返事の 3 行が入らない高さ。顔が沈むと帯は低くなるので、話の途中で切り替わらないよう、帯ではなく画面で決める。境目は CallScreen の帯の置き方と合わせる */
 const LOW_SCREEN =
   "(max-height: 840px) and (max-width: 1151px), (max-height: 500px)";
 
@@ -29,7 +28,6 @@ const tagsOf = (
   lowScreen: boolean,
 ) => {
   const endTags = last ? endTagsOf(line) : [];
-  // 札が 2 つ並ぶと、細い列からはみ出して相手のバルーンに隠れる
   if (lowScreen && endTags.length > 0) return endTags;
   return [...endTags, ...(first || latestOnly ? faceTagsOf(line) : [])];
 };
@@ -67,7 +65,6 @@ export const TalkBalloons = ({ lines }: Props) => {
           <TalkBubble
             from={balloon.line.from}
             tags={tagsOf(balloon, latestOnly, lowScreen)}
-            // 長い英単語が丸ごと次の行へ送られると、見積もった行数に収まらない
             className={cn("max-w-70 break-all", STAGE_MOTIONS[stage])}
           >
             {balloon.words ?? "・・・"}
