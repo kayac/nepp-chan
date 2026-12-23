@@ -1,5 +1,6 @@
 import type { Camera, Size } from "./camera";
 import type { Parts } from "./character";
+import { clamp } from "./clamp";
 import {
   approachPoint,
   FOLLOW_RATE,
@@ -30,8 +31,6 @@ const STILL_STEP = 1 / 60;
 const STILL_FRAMES = 96;
 // 120Hz の画面では 1 コマおきに描く。毎コマ描いても、電池と熱が増えるだけ
 const MIN_FRAME_MS = 10;
-
-const clampUnit = (x: number) => Math.min(1, Math.max(-1, x));
 
 // WebGL の renderer は、破棄するとき canvas の context を失わせる。作り直しで同じ canvas を使い回さない
 export const createRig = async ({ container, parts, cameraFor }: Options) => {
@@ -84,7 +83,7 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
       frame = requestAnimationFrame(tick);
       return;
     }
-    const dt = Math.min(0.05, Math.max(0.001, (now - previous) / 1000));
+    const dt = clamp((now - previous) / 1000, 0.001, 0.05);
     previous = now;
     if (gaze) {
       const { pointed, offsets } = ownGaze.step(dt, gaze, motionMovesEyes);
@@ -146,8 +145,8 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
     const x = (event.clientX - rect.left) / Math.max(1, rect.width);
     const y = (event.clientY - rect.top) / Math.max(1, rect.height);
     return {
-      x: clampUnit((x - 0.5) * 2),
-      y: clampUnit(-(y - 0.42) * 2),
+      x: clamp((x - 0.5) * 2, -1, 1),
+      y: clamp(-(y - 0.42) * 2, -1, 1),
     };
   };
   const press = (event: PointerEvent) => {
