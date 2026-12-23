@@ -1,0 +1,174 @@
+{
+  "armB_left_fore.png": {
+    "x": 103,
+    "y": 498
+  },
+  "armB_left_hand.png": {
+    "x": 60,
+    "y": 500
+  },
+  "armB_left_upper.png": {
+    "x": 168,
+    "y": 490
+  },
+  "armB_right_fore.png": {
+    "x": 588,
+    "y": 498
+  },
+  "armB_right_hand.png": {
+    "x": 673,
+    "y": 500
+  },
+  "armB_right_upper.png": {
+    "x": 458,
+    "y": 490
+  },
+  "arm_left_seamless.png": {
+    "x": 267,
+    "y": 463
+  },
+  "arm_right_full.png": {
+    "x": 372,
+    "y": 473
+  },
+  "beret.png": {
+    "x": 260,
+    "y": 0
+  },
+  "body_legs.png": {
+    "x": 244,
+    "y": 414
+  },
+  "cheek_left.png": {
+    "x": 243,
+    "y": 323
+  },
+  "cheek_right.png": {
+    "x": 453,
+    "y": 328
+  },
+  "ear_left.png": {
+    "x": 219,
+    "y": 106
+  },
+  "ear_right.png": {
+    "x": 486,
+    "y": 108
+  },
+  "eye_left_closed.png": {
+    "x": 263,
+    "y": 307
+  },
+  "eye_left_happy.png": {
+    "x": 268,
+    "y": 270
+  },
+  "eye_left_iris.png": {
+    "x": 290,
+    "y": 276
+  },
+  "eye_left_lash.png": {
+    "x": 266,
+    "y": 267
+  },
+  "eye_left_sclera.png": {
+    "x": 280,
+    "y": 276
+  },
+  "eye_right_closed.png": {
+    "x": 417,
+    "y": 309
+  },
+  "eye_right_happy.png": {
+    "x": 425,
+    "y": 274
+  },
+  "eye_right_iris.png": {
+    "x": 427,
+    "y": 279
+  },
+  "eye_right_lash.png": {
+    "x": 425,
+    "y": 269
+  },
+  "eye_right_sclera.png": {
+    "x": 428,
+    "y": 279
+  },
+  "eyebrow_left.png": {
+    "x": 272,
+    "y": 240
+  },
+  "eyebrow_right.png": {
+    "x": 425,
+    "y": 243
+  },
+  "face_base.png": {
+    "x": 246,
+    "y": 130
+  },
+  "hair_back.png": {
+    "x": 519,
+    "y": 215
+  },
+  "hair_back_base.png": {
+    "x": 284,
+    "y": 124
+  },
+  "hair_crown_fill.png": {
+    "x": 237,
+    "y": 100
+  },
+  "hair_front_center_noline.png": {
+    "x": 338,
+    "y": 115
+  },
+  "hair_side_left.png": {
+    "x": 217,
+    "y": 138
+  },
+  "hair_side_right.png": {
+    "x": 464,
+    "y": 174
+  },
+  "mouth3_fang.png": {
+    "x": 382,
+    "y": 366
+  },
+  "mouth3_inside.png": {
+    "x": 316,
+    "y": 350
+  },
+  "mouth3_lower.png": {
+    "x": 333,
+    "y": 361
+  },
+  "mouth3_upper.png": {
+    "x": 328,
+    "y": 356
+  },
+  "mouth_pout.png": {
+    "x": 343,
+    "y": 358
+  },
+  "neck.png": {
+    "x": 319,
+    "y": 366
+  },
+  "nose.png": {
+    "x": 343,
+    "y": 335
+  },
+  "scarf_collar.png": {
+    "x": 306,
+    "y": 406
+  },
+  "scarf_tail.png": {
+    "x": 364,
+    "y": 486
+  },
+  "tail.png": {
+    "x": 546,
+    "y": 592
+  }
+}

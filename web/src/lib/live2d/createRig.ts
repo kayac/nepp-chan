@@ -9,9 +9,11 @@ import {
   OwnGaze,
 } from "./gaze";
 import { BlendedPhysics } from "./motionBlend";
+import { lipProfiles } from "./rig/mouth-rig";
 import { splitNeckArt } from "./rig/neck-seam";
 import { RigRenderer } from "./rig/renderer";
 import { createDefaultParams, EXPRESSIONS, PARTS } from "./rig/rig-config";
+import { drawTrimmedInPlace, toFullFrame } from "./trimmedParts";
 import { VoiceLipSync, type VoiceSource } from "./voiceMouth";
 
 export const TALK_MOTION = "talk";
@@ -35,8 +37,30 @@ const STILL_FRAMES = 96;
 const clampUnit = (x: number) => Math.min(1, Math.max(-1, x));
 
 export const createRig = ({ canvas, images, cameraFor }: Options) => {
-  const parts = splitNeckArt(images);
+  // splitNeckArt と lipProfiles は、全面の座標で画素を読む
+  const full = {
+    face_base: toFullFrame(images.face_base),
+    scarf_collar: toFullFrame(images.scarf_collar),
+    neck: toFullFrame(images.neck),
+    mouth3_upper: toFullFrame(images.mouth3_upper),
+    mouth3_lower: toFullFrame(images.mouth3_lower),
+  };
+  const parts = { ...images, ...splitNeckArt(full) };
   const renderer = new RigRenderer(canvas);
+  renderer.lipCols = lipProfiles(full.mouth3_upper, full.mouth3_lower);
+  // iOS Safari は、canvas の画素を GC されるまで抱えたままにする
+  for (const frame of Object.values(full)) {
+    frame.width = 0;
+    frame.height = 0;
+  }
+  for (const ctx of [
+    renderer.ctx,
+    renderer.eyeCtxL,
+    renderer.eyeCtxR,
+    renderer.headCtx,
+  ]) {
+    drawTrimmedInPlace(ctx);
+  }
   const lipSync = new VoiceLipSync();
   const visible = Object.fromEntries(PARTS.map((p) => [p.id, p.visible]));
   const state = {

@@ -18,3 +18,10 @@
 足した値がどれも 0 なら、眉の濃さと首のつなぎ目のほかは写し元と同じ絵になる。値を入れるのは `../motionBlend.ts`、顔ごとの強さは `../feelings.ts` に書く。
 
 画像は `rig-config.js` の `PARTS` のうち `visible: true` のものだけを `web/public/live2d/neppchan/` へ写す。一度も描かれない絵は `visible: false` にして、画像も置かない。前髪は `hair_front_center` に線なしの絵（`hair_front_center_noline.png`）を割り当てる。写し直すときは、この 2 つも入れ直す。
+
+画像を写したら、`pnpm live2d:trim` で透明な余白を切り詰める。ImageMagick（`magick`）が要る。スクリプトは 1024px 四方の画像だけを切り詰めて位置を `../neppchanTrimOffsets.json` に書き、それ以外の画像は一覧の位置を引き継ぐ。写し元の画像を 1 枚だけ置き直したときも、そのまま流せばよい。切り詰めた画像をほかから持ってくると位置がずれるので、置くのは写し元の画像だけにする。
+
+切り詰めた絵は、`../createRig.ts` が renderer の 4 つの context（`ctx`・`eyeCtxL`・`eyeCtxR`・`headCtx`）の `drawImage` を差し替えて、元の位置へずらして描く。renderer が別の context に部品の絵を描くようになったら、そこも差し替え対象に足す。`createRig.ts` は、ほかにも renderer の内部に次の前提を置いている。写し直したら確かめる。
+
+- 口の形を読む `lipProfiles` は、全面の絵を使って `createRig.ts` が先に計算し、`renderer.lipCols` に入れる。renderer は `lipCols` が空のときだけ自分で計算する
+- `neck` は全面の canvas のまま renderer に渡す。`drawNeckToChin` が絵の幅と高さで描く帯を切るので、切り詰めると首が欠ける

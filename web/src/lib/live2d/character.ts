@@ -1,19 +1,30 @@
+import type { Point } from "./camera";
+import neppchanTrimOffsets from "./neppchanTrimOffsets.json";
 import { PARTS } from "./rig/rig-config";
+import { placeTrimmed } from "./trimmedParts";
 
 export interface Character {
   basePath: string;
+  trimOffsets?: Record<string, Point>;
   partOverrides?: Record<string, string>;
 }
 
 export const NEPPCHAN: Character = {
   basePath: "/live2d/neppchan",
+  trimOffsets: neppchanTrimOffsets,
 };
 
-export const partSources = ({ basePath, partOverrides = {} }: Character) =>
-  PARTS.filter((part) => part.visible).map(({ id, file }) => ({
-    id,
-    src: partOverrides[id] ?? `${basePath}/${file}`,
-  }));
+export const partSources = ({
+  basePath,
+  trimOffsets = {},
+  partOverrides = {},
+}: Character) =>
+  PARTS.filter((part) => part.visible).map(({ id, file }) => {
+    const override = partOverrides[id];
+    return override
+      ? { id, src: override }
+      : { id, src: `${basePath}/${file}`, at: trimOffsets[file] };
+  });
 
 export type PartImages = Record<string, HTMLImageElement>;
 
@@ -30,8 +41,9 @@ export const loadPartImages = async (
 ): Promise<PartImages> =>
   Object.fromEntries(
     await Promise.all(
-      partSources(character).map(
-        async ({ id, src }) => [id, await loadImage(src)] as const,
-      ),
+      partSources(character).map(async ({ id, src, at }) => {
+        const image = await loadImage(src);
+        return [id, at ? placeTrimmed(image, at) : image] as const;
+      }),
     ),
   );

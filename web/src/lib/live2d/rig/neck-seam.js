@@ -92,25 +92,21 @@ const belowJaw = (offset) => [
 ];
 
 // face_base.png には、顎の下にのぞく首が焼き付いている。分けないと、頭と一緒にマフラーの上へ乗る
-export const splitNeckArt = (images) => {
-  const { face_base, scarf_collar, neck } = images;
-  return {
-    ...images,
-    face_base: repaint(face_base, (ctx) => {
-      ctx.globalCompositeOperation = "destination-out";
-      tracePath(ctx, belowJaw(2.5));
-      ctx.fill();
-    }),
-    neck_strip: repaint(face_base, (ctx) => {
-      ctx.globalCompositeOperation = "destination-in";
-      tracePath(ctx, belowJaw(-2));
-      ctx.fill();
-    }),
-    neck: tint(neck, shadeNeck),
-    scarf_line: tint(scarf_collar, flat(LINE.color)),
-    scarf_shade: tint(scarf_collar, flat(SCARF_SHADE)),
-  };
-};
+export const splitNeckArt = ({ face_base, scarf_collar, neck }) => ({
+  face_base: repaint(face_base, (ctx) => {
+    ctx.globalCompositeOperation = "destination-out";
+    tracePath(ctx, belowJaw(2.5));
+    ctx.fill();
+  }),
+  neck_strip: repaint(face_base, (ctx) => {
+    ctx.globalCompositeOperation = "destination-in";
+    tracePath(ctx, belowJaw(-2));
+    ctx.fill();
+  }),
+  neck: tint(neck, shadeNeck),
+  scarf_line: tint(scarf_collar, flat(LINE.color)),
+  scarf_shade: tint(scarf_collar, flat(SCARF_SHADE)),
+});
 
 // プラスが下。呼吸による体ごとの上下は含めない
 export const chinDrop = (toBody, breathLift) =>
