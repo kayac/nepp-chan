@@ -1,5 +1,5 @@
 import { PAUSE_MS } from "./replyTiming";
-import { splitWords } from "./splitWords";
+import { type Piece, splitWords } from "./splitWords";
 import type { ReplyLine, TalkLine } from "./talkLines";
 
 export type Stage = "shown" | "leaving" | "gone";
@@ -17,6 +17,7 @@ export interface Balloon {
 }
 
 export const LEAVING_MS = 1200;
+const NEVER = Number.POSITIVE_INFINITY;
 const TEXT_WAIT_MS = 5000;
 const AFTER_REPLY_MS = 2000;
 const READING_BASE_MS = 4000;
@@ -45,24 +46,30 @@ const readingGap = (words: string) =>
 
 const floatingText = (line: TalkLine) => {
   if (line.from === "caller") return line.text;
-  const { textAt, endedAt = Number.POSITIVE_INFINITY } = line.reply;
+  const { textAt, endedAt = NEVER } = line.reply;
   return textAt !== undefined && textAt <= endedAt + TEXT_WAIT_MS
     ? line.text
     : undefined;
 };
 
-const heardUntil = ({ reply }: ReplyLine) =>
-  (reply.endedAt ?? Number.POSITIVE_INFINITY) + PAUSE_MS;
+const textAtOf = (line: TalkLine) =>
+  line.from === "reply" ? (line.reply.textAt ?? 0) : 0;
+
+const endedAtOf = (line: TalkLine) =>
+  line.from === "reply" ? (line.reply.endedAt ?? NEVER) : 0;
+
+const heardUntil = (line: ReplyLine) => endedAtOf(line) + PAUSE_MS;
 
 const stoppedAt = (line: TalkLine) => {
-  if (line.from === "caller") return Number.POSITIVE_INFINITY;
+  if (line.from === "caller") return NEVER;
   const { cut, endedAt } = line.reply;
-  return (
-    line.interruptedAt ??
-    (cut ? endedAt : undefined) ??
-    Number.POSITIVE_INFINITY
-  );
+  return line.interruptedAt ?? (cut ? endedAt : undefined) ?? NEVER;
 };
+
+const voiceReaches = (line: TalkLine, saidBefore: string) =>
+  line.from === "reply"
+    ? Math.min(line.at + voiceMs(saidBefore), heardUntil(line))
+    : 0;
 
 const nextOf = (lines: TalkLine[], i: number) => {
   const line = lines[i];
@@ -71,7 +78,7 @@ const nextOf = (lines: TalkLine[], i: number) => {
       j > i &&
       !(line.from === "reply" && from === "caller" && at < heardUntil(line)),
   );
-  return next < 0 ? Number.POSITIVE_INFINITY : next;
+  return next < 0 ? lines.length : next;
 };
 
 const piecesOf = (line: TalkLine, text: string, limit: number) => {
@@ -86,6 +93,71 @@ const piecesOf = (line: TalkLine, text: string, limit: number) => {
     .filter((piece) => piece.text.trim());
 };
 
+interface Turn {
+  line: TalkLine;
+  text: string;
+  pieces: Piece[];
+  startsAt: number;
+  deadline: number;
+}
+
+const shownTimesOf = (
+  { line, text, pieces, startsAt, deadline }: Turn,
+  latestOnly: boolean,
+) => {
+  const times = [startsAt];
+  let shownAt = Math.max(startsAt, textAtOf(line));
+  for (const [j, { start }] of pieces.slice(1).entries()) {
+    const gap =
+      line.from === "reply" || latestOnly
+        ? readingGap(pieces[j].text)
+        : CALLER_GAP_MS;
+    const ready = Math.max(
+      voiceReaches(line, text.slice(0, start)),
+      shownAt + gap,
+    );
+    shownAt = Math.min(ready, deadline);
+    if (shownAt > stoppedAt(line)) break;
+    times.push(shownAt);
+  }
+  return times;
+};
+
+const readUntil = ({ line, pieces }: Turn, times: number[]) => {
+  const lastAt = times[times.length - 1];
+  const lastWords = pieces[times.length - 1]?.text;
+  return lastWords
+    ? Math.max(lastAt, textAtOf(line)) + readingGap(lastWords)
+    : lastAt;
+};
+
+const balloonsIn = ({ line, pieces }: Turn, times: number[]) => {
+  let leavesAt = 0;
+  return times.map((at, j): Balloon => {
+    const words = pieces[j]?.text.trim();
+    const last = j === times.length - 1;
+    leavesAt =
+      words === undefined
+        ? endedAtOf(line) + TEXT_WAIT_MS
+        : Math.max(
+            leavesAt,
+            Math.max(at, textAtOf(line)) +
+              READING_BASE_MS +
+              words.length * LETTER_MS,
+            last ? endedAtOf(line) + AFTER_REPLY_MS : times[j + 1],
+          );
+    return {
+      key: `${line.id}-${pieces[j]?.start ?? 0}`,
+      line,
+      words,
+      first: j === 0,
+      last,
+      at,
+      leavesAt,
+    };
+  });
+};
+
 const queue = (
   lines: TalkLine[],
   limitOf: (line: TalkLine) => number,
@@ -94,61 +166,21 @@ const queue = (
   const finished: { next: number; at: number }[] = [];
   return lines.flatMap((line, i) => {
     const text = floatingText(line) ?? "";
-    const pieces = piecesOf(line, text, limitOf(line));
-    const reply = line.from === "reply" ? line.reply : undefined;
-    const textAt = reply?.textAt ?? 0;
-    const endedAt = reply ? (reply.endedAt ?? Number.POSITIVE_INFINITY) : 0;
-    const voiceAt = (start: number) =>
-      line.from === "reply"
-        ? Math.min(line.at + voiceMs(text.slice(0, start)), heardUntil(line))
-        : 0;
-
     const next = nextOf(lines, i);
-    const deadline = latestOnly
-      ? Number.POSITIVE_INFINITY
-      : (lines[next]?.at ?? Number.POSITIVE_INFINITY) + NEXT_WAIT_MS;
-    const startsAt = Math.max(
-      line.at,
-      ...finished.filter((before) => before.next <= i).map(({ at }) => at),
-    );
-    const times = [startsAt];
-    let shownAt = Math.max(startsAt, textAt);
-    for (const [j, { start }] of pieces.slice(1).entries()) {
-      const gap =
-        reply || latestOnly ? readingGap(pieces[j].text) : CALLER_GAP_MS;
-      shownAt = Math.min(Math.max(voiceAt(start), shownAt + gap), deadline);
-      if (shownAt > stoppedAt(line)) break;
-      times.push(shownAt);
-    }
-    const lastAt = times[times.length - 1];
-    const lastWords = latestOnly && pieces[times.length - 1]?.text;
+    const waitedFor = finished.filter((before) => before.next <= i);
+    const turn: Turn = {
+      line,
+      text,
+      pieces: piecesOf(line, text, limitOf(line)),
+      startsAt: Math.max(line.at, ...waitedFor.map(({ at }) => at)),
+      deadline: latestOnly ? NEVER : (lines[next]?.at ?? NEVER) + NEXT_WAIT_MS,
+    };
+    const times = shownTimesOf(turn, latestOnly);
     finished.push({
       next,
-      at: lastWords ? Math.max(lastAt, textAt) + readingGap(lastWords) : lastAt,
+      at: latestOnly ? readUntil(turn, times) : times[times.length - 1],
     });
-
-    let leavesAt = 0;
-    return times.map((at, j): Balloon => {
-      const words = pieces[j]?.text.trim();
-      const last = j === times.length - 1;
-      leavesAt =
-        words === undefined
-          ? endedAt + TEXT_WAIT_MS
-          : Math.max(
-              leavesAt,
-              Math.max(at, textAt) + READING_BASE_MS + words.length * LETTER_MS,
-              last ? endedAt + AFTER_REPLY_MS : times[j + 1],
-            );
-      return {
-        key: `${line.id}-${pieces[j]?.start ?? 0}`,
-        line,
-        words,
-        first: j === 0,
-        last,
-        at,
-        leavesAt,
-      };
-    });
+    return balloonsIn(turn, times);
   });
 };
 
@@ -161,7 +193,7 @@ export const balloonsOf = (
     limitDuring(
       line.at,
       lines.find(({ from, at }) => from === "reply" && at > line.at)?.at ??
-        Number.POSITIVE_INFINITY,
+        NEVER,
     );
   if (!latestOnly)
     return queue(lines, limitOf, false).sort((a, b) => a.at - b.at);
