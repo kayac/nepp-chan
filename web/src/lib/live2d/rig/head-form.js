@@ -1,3 +1,5 @@
+import { clamp } from "./math.js";
+
 export const FORM_BOX = { x: 191, y: 95, w: 430, h: 390 };
 const N = 7;
 
@@ -174,8 +176,8 @@ const padRing = (inner) => {
 };
 
 function blendKeys(hx, hy) {
-  const ax = Math.max(-1, Math.min(1, hx)) + 1;
-  const ay = Math.max(-1, Math.min(1, hy)) + 1;
+  const ax = clamp(hx, -1, 1) + 1;
+  const ay = clamp(hy, -1, 1) + 1;
   const i = Math.min(1, Math.floor(ax));
   const j = Math.min(1, Math.floor(ay));
   const tx = ax - i;
@@ -210,8 +212,7 @@ const catmullRom = (p0, p1, p2, p3, t) =>
 export function headFormAt(hx, hy) {
   if (Math.abs(hx) < 1e-4 && Math.abs(hy) < 1e-4) return () => [0, 0];
   const grid = padRing(blendKeys(hx, hy));
-  const at = (r, c, k) =>
-    grid[Math.max(0, Math.min(N - 1, r))][Math.max(0, Math.min(N - 1, c))][k];
+  const at = (r, c, k) => grid[clamp(r, 0, N - 1)][clamp(c, 0, N - 1)][k];
   return (x, y) => {
     const gx = ((x - FORM_BOX.x) / FORM_BOX.w) * (N - 1);
     const gy = ((y - FORM_BOX.y) / FORM_BOX.h) * (N - 1);

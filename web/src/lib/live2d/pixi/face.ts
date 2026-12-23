@@ -1,5 +1,4 @@
 import type { Texture } from "pixi.js";
-import { clamp } from "../clamp";
 import {
   cutAboveLid,
   drawLoweredLid,
@@ -8,6 +7,7 @@ import {
   wetEye,
 } from "../rig/eye-mood";
 import { drawFrownMouth, frownLips } from "../rig/frown-mouth";
+import { clamp } from "../rig/math";
 import { drawMoodMarks } from "../rig/mood-marks";
 import {
   LIP_LINE,

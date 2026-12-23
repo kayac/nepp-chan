@@ -7,8 +7,8 @@ import {
 } from "pixi.js";
 import { type Camera, frameOf, type Point, type Size } from "../camera";
 import type { Parts } from "../character";
-import { clamp } from "../clamp";
 import { FORM_BOX } from "../rig/head-form";
+import { clamp } from "../rig/math";
 import { lipProfiles } from "../rig/mouth-rig";
 import {
   drawJawLine,

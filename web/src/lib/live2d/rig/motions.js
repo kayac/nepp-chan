@@ -1,3 +1,5 @@
+import { bump, smooth } from "./math.js";
+
 export const MOTION_CATEGORIES = [
   { id: "greet", label: "あいさつ" },
   { id: "listen", label: "相づち・聞く" },
@@ -44,15 +46,9 @@ export function createMotionOutput() {
   };
 }
 
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const smooth = (x) => {
-  const c = clamp01(x);
-  return c * c * (3 - 2 * c);
-};
 const env = (t, d, attack = 0.3, release = 0.4) =>
   smooth(t / attack) * smooth((d - t) / release);
-const bump = (t, center, width) => Math.exp(-(((t - center) / width) ** 2));
-const closeEyes = (o, amount) => {
+export const closeEyes = (o, amount) => {
   o.eyeCloseL = amount;
   o.eyeCloseR = amount;
 };

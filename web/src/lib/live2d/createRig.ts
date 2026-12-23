@@ -1,6 +1,5 @@
 import type { Camera, Size } from "./camera";
 import type { Parts } from "./character";
-import { clamp } from "./clamp";
 import {
   approachPoint,
   FOLLOW_RATE,
@@ -11,6 +10,7 @@ import {
 } from "./gaze";
 import { BlendedPhysics } from "./motionBlend";
 import { RigRenderer } from "./pixi/rigRenderer";
+import { clamp } from "./rig/math";
 import { createDefaultParams, EXPRESSIONS } from "./rig/rig-config";
 import { VoiceLipSync, type VoiceSource } from "./voiceMouth";
 

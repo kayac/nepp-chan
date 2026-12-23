@@ -1,4 +1,4 @@
-import { LipSyncController } from "./rig/lipsync";
+import { LipSyncController, vowelFromBands } from "./rig/lipsync";
 
 export interface VoiceFrame {
   openness: number;
@@ -26,21 +26,13 @@ const bandAverage = (
   return band.reduce((sum, value) => sum + value, 0) / Math.max(1, band.length);
 };
 
-const vowelOf = (frame: VoiceFrame) => {
-  const { plainOpenness = frame.openness } = frame;
-  const low = bandAverage(frame, 220, 560);
-  const mid = bandAverage(frame, 560, 1250);
-  const high = bandAverage(frame, 1250, 2900);
-  const total = low + mid + high + 1e-4;
-  const lowShare = low / total;
-  const midShare = mid / total;
-  const highShare = high / total;
-  if (highShare > 0.34 && midShare < 0.36) return "i";
-  if (highShare > 0.28 && midShare >= 0.32) return "e";
-  if (lowShare > 0.5 && plainOpenness < 0.55) return "u";
-  if (lowShare > 0.42 && midShare > 0.32) return "o";
-  return "a";
-};
+const vowelOf = (frame: VoiceFrame) =>
+  vowelFromBands(
+    bandAverage(frame, 220, 560),
+    bandAverage(frame, 560, 1250),
+    bandAverage(frame, 1250, 2900),
+    frame.plainOpenness ?? frame.openness,
+  );
 
 export const mouthFromVoice = (frame: VoiceFrame) => {
   if (frame.openness < QUIET_BELOW || frame.spectrum.length === 0)

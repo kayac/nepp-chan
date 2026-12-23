@@ -1,3 +1,4 @@
+import { clamp01 } from "./math.js";
 import { MODEL_SIZE } from "./rig-config.js";
 
 export const MOUTH_ANCHOR = { x: 370.5, y: 364 };
@@ -37,7 +38,7 @@ export function mouthShape(openW, weights) {
   return {
     drop: Math.max(0.13, drop * openness),
     width: 1 + (width - 1) * widen,
-    fang: fang * Math.min(1, Math.max(0, (drop * openness - 0.25) / 0.15)),
+    fang: fang * clamp01((drop * openness - 0.25) / 0.15),
   };
 }
 

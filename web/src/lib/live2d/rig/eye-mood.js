@@ -1,3 +1,5 @@
+import { clamp01 } from "./math.js";
+
 const OPENINGS = {
   left: { x: 0, y: -5, rx: 28, ry: 31, outer: -1 },
   right: { x: 1, y: -4, rx: 32, ry: 30, outer: 1 },
@@ -9,7 +11,6 @@ const SAG = 11;
 const RAISED = 12;
 const LOWERING = 24;
 
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const sagging = ({ castDown = 0 }) => clamp01((castDown - 0.46) / 0.08);
 const raised = ({ castDown = 0 }) => RAISED + (1 - castDown) * LOWERING;
 const archedLid = ({ lid = 0, castDown = 0 }) => Math.max(lid, castDown * 0.9);

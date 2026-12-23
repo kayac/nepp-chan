@@ -1,3 +1,4 @@
+import { clamp01 } from "./rig/math";
 import type { VoiceSource } from "./voiceMouth";
 
 export interface VoiceOutput {
@@ -27,7 +28,7 @@ const strengthOf = (spectrum: Uint8Array) =>
   Math.sqrt(spectrum.reduce((sum, byte) => sum + POWERS[byte], 0));
 
 const opennessOf = (strength: number, { floor, gain }: Scale) =>
-  Math.min(1, Math.max(0, (strength - floor) * gain));
+  clamp01((strength - floor) * gain);
 
 export const voiceFromOutput =
   ({ getOutputByteFrequencyData }: VoiceOutput): VoiceSource =>

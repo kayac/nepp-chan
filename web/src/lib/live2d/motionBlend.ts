@@ -4,8 +4,8 @@ import {
   faceOf,
   feelingAt,
   findMotion,
-  smooth,
 } from "./feelings";
+import { smooth } from "./rig/math";
 import { RigPhysics } from "./rig/physics";
 
 const BLEND_SECONDS = 0.4;

@@ -1,3 +1,4 @@
+import { clamp, clamp01, smooth } from "./math.js";
 import { createMotionOutput, MOTION_BY_ID } from "./motions.js";
 
 export function motionMouthOverlay(open) {
@@ -7,8 +8,7 @@ export function motionMouthOverlay(open) {
 export function closeEyeOverlay(base, close) {
   const open = base * (1 - close);
   if (close <= 0 || open >= 0.4) return open;
-  const t = Math.max(0, Math.min(1, (open - 0.25) / 0.15));
-  return 0.4 * t * t * (3 - 2 * t);
+  return 0.4 * smooth((open - 0.25) / 0.15);
 }
 
 export const ARM_B_SHOW_AT = 0.58;
@@ -24,10 +24,7 @@ function approach(value, target, sec, dt) {
 }
 
 export function armBAngles(lift) {
-  const u = Math.max(
-    0,
-    Math.min(1, (lift - ARM_B_HIDE_BELOW) / (1 - ARM_B_HIDE_BELOW)),
-  );
+  const u = clamp01((lift - ARM_B_HIDE_BELOW) / (1 - ARM_B_HIDE_BELOW));
   return { shoulder: -0.35 + u * 0.9, elbow: 0.1 + u * 0.35, wrist: u * 0.1 };
 }
 
@@ -138,7 +135,7 @@ export class RigPhysics {
   }
 
   step(dt, state) {
-    const safeDt = Math.min(Math.max(dt, 0.001), 0.04);
+    const safeDt = clamp(dt, 0.001, 0.04);
     this.time += safeDt;
     if (state.activeMotion) {
       this.motionTime += safeDt;
@@ -421,8 +418,4 @@ export class RigPhysics {
       physics: physOut,
     };
   }
-}
-
-function clamp(v, min, max) {
-  return Math.min(max, Math.max(min, v));
 }

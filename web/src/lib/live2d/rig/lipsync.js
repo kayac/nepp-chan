@@ -1,3 +1,5 @@
+import { clamp, clamp01 } from "./math.js";
+
 export const VOWELS = ["a", "i", "u", "e", "o"];
 
 export const TALK_PRESETS = [
@@ -174,7 +176,7 @@ function toHiragana(str) {
 
 export function textToPhonemes(rawText, speed = 1.0) {
   const text = toHiragana(String(rawText || "").trim());
-  const baseDur = 0.125 / Math.max(0.5, Math.min(2.0, speed));
+  const baseDur = 0.125 / clamp(speed, 0.5, 2.0);
   const items = [];
   let lastVowel = "a";
 
@@ -310,6 +312,18 @@ function sampleTimeline(timeline, timeSec, loop = false) {
   return { vowel: "closed", open: 0, accent: 0, finished: !loop };
 }
 
+export function vowelFromBands(low, mid, high, open) {
+  const total = low + mid + high + 1e-4;
+  const lowShare = low / total;
+  const midShare = mid / total;
+  const highShare = high / total;
+  if (highShare > 0.34 && midShare < 0.36) return "i";
+  if (highShare > 0.28 && midShare >= 0.32) return "e";
+  if (lowShare > 0.5 && open < 0.55) return "u";
+  if (lowShare > 0.42 && midShare > 0.32) return "o";
+  return "a";
+}
+
 export class LipSyncController {
   constructor() {
     this.weights = { a: 0, i: 0, u: 0, e: 0, o: 0 };
@@ -350,7 +364,7 @@ export class LipSyncController {
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(text);
         utt.lang = "ja-JP";
-        utt.rate = Math.max(0.7, Math.min(1.5, rate));
+        utt.rate = clamp(rate, 0.7, 1.5);
         utt.pitch = 1.25;
         const voices = window.speechSynthesis.getVoices();
         const jp =
@@ -431,7 +445,7 @@ export class LipSyncController {
       sumSq += this.timeBuf[i] * this.timeBuf[i];
     }
     const rms = Math.sqrt(sumSq / this.timeBuf.length);
-    const open = Math.max(0, Math.min(1, (rms - 0.015) * 9.5));
+    const open = clamp01((rms - 0.015) * 9.5);
     if (open < 0.08) {
       return { vowel: "closed", open: 0, accent: 0 };
     }
@@ -450,19 +464,11 @@ export class LipSyncController {
     const fLow = bandAvg(220, 560);
     const fMid = bandAvg(560, 1250);
     const fHigh = bandAvg(1250, 2900);
-    const total = fLow + fMid + fHigh + 1e-4;
-    const rLow = fLow / total;
-    const rMid = fMid / total;
-    const rHigh = fHigh / total;
-
-    let vowel = "a";
-    if (rHigh > 0.34 && rMid < 0.36) vowel = "i";
-    else if (rHigh > 0.28 && rMid >= 0.32) vowel = "e";
-    else if (rLow > 0.5 && open < 0.55) vowel = "u";
-    else if (rLow > 0.42 && rMid > 0.32) vowel = "o";
-    else vowel = "a";
-
-    return { vowel, open, accent: open };
+    return {
+      vowel: vowelFromBands(fLow, fMid, fHigh, open),
+      open,
+      accent: open,
+    };
   }
 
   step(

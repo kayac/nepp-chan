@@ -1,4 +1,5 @@
-import { createMotionOutput, MOTION_BY_ID } from "./rig/motions";
+import { bump, smooth } from "./rig/math";
+import { closeEyes, createMotionOutput, MOTION_BY_ID } from "./rig/motions";
 
 const createFace = () => ({
   mouthFrown: 0,
@@ -41,17 +42,6 @@ interface Feeling {
   duration: number | null;
   evaluate: (t: number, o: FeelingOutput) => void;
 }
-
-export const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x));
-  return t * t * (3 - 2 * t);
-};
-const bump = (t: number, center: number, width: number) =>
-  Math.exp(-(((t - center) / width) ** 2));
-const closeEyes = (o: FeelingOutput, amount: number) => {
-  o.eyeCloseL = amount;
-  o.eyeCloseR = amount;
-};
 
 const lowerEyes = (o: FeelingOutput, amount: number, looking = 0) => {
   o.castDown = amount * (1 - looking);
