@@ -85,45 +85,8 @@ const RIGHT = [
     [2, 0],
   ],
 ];
-const UP = [
-  [
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-  ],
-  [
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-  ],
-  [
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-    [0, 0],
-  ],
-  [
-    [2, -3],
-    [0, -2],
-    [0, -2],
-    [0, -2],
-    [-2, -3],
-  ],
-  [
-    [2, -5],
-    [1, -7],
-    [0, -10],
-    [-1, -7],
-    [-2, -5],
-  ],
-];
 // A lower chin lift, so the neck between chin and scarf does not stretch thin when looking up.
-const UP_SOFT = [
+const UP = [
   [
     [0, 0],
     [0, 0],
@@ -212,21 +175,11 @@ const LEFT = mirror(MIRRORED_RIGHT);
 
 // Keyform table [angleY key][angleX key], keys -1, 0, +1 (angleY +1 = looking up). The four corners are generated
 // from the edge keyforms, as Live2D's "generate the four corner forms" does.
-const keyTable = (right, up) => [
-  [add(LEFT, DOWN), DOWN, add(right, DOWN)],
-  [LEFT, ZERO, right],
-  [add(LEFT, up), up, add(right, up)],
+const KEYS = [
+  [add(LEFT, DOWN), DOWN, add(RIGHT, DOWN)],
+  [LEFT, ZERO, RIGHT],
+  [add(LEFT, UP), UP, add(RIGHT, UP)],
 ];
-const TABLES = new Map();
-const keysFor = ({ xTurn, softChin }) => {
-  const id = `${xTurn}${softChin}`;
-  if (!TABLES.has(id))
-    TABLES.set(
-      id,
-      keyTable(xTurn ? RIGHT : MIRRORED_RIGHT, softChin ? UP_SOFT : UP),
-    );
-  return TABLES.get(id);
-};
 
 const padRing = (inner) => {
   const zeroRow = Array.from({ length: N }, () => [0, 0]);
@@ -234,7 +187,7 @@ const padRing = (inner) => {
 };
 
 // Angle past the last key holds the last form, as Live2D does.
-function blendKeys(keys, hx, hy) {
+function blendKeys(hx, hy) {
   const ax = Math.max(-1, Math.min(1, hx)) + 1;
   const ay = Math.max(-1, Math.min(1, hy)) + 1;
   const i = Math.min(1, Math.floor(ax));
@@ -253,8 +206,8 @@ function blendKeys(keys, hx, hy) {
       let dy = 0;
       for (const [wt, kj, ki] of w) {
         if (wt === 0) continue;
-        dx += wt * keys[kj][ki][r][c][0];
-        dy += wt * keys[kj][ki][r][c][1];
+        dx += wt * KEYS[kj][ki][r][c][0];
+        dy += wt * KEYS[kj][ki][r][c][1];
       }
       return [dx, dy];
     }),
@@ -269,9 +222,9 @@ const catmullRom = (p0, p1, p2, p3, t) =>
     (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
 
 // Returns (x, y) => [dx, dy] for one head angle; the lattice blend is done once per frame.
-export function headFormAt(hx, hy, { xTurn = true, softChin = true } = {}) {
+export function headFormAt(hx, hy) {
   if (Math.abs(hx) < 1e-4 && Math.abs(hy) < 1e-4) return () => [0, 0];
-  const grid = padRing(blendKeys(keysFor({ xTurn, softChin }), hx, hy));
+  const grid = padRing(blendKeys(hx, hy));
   const at = (r, c, k) =>
     grid[Math.max(0, Math.min(N - 1, r))][Math.max(0, Math.min(N - 1, c))][k];
   return (x, y) => {
