@@ -7,11 +7,7 @@ const ElevenConversation = () => {
   const call = useCall();
   const line = useElevenLine(call.events);
 
-  return (
-    <Conversation call={call} line={line}>
-      <p className="px-2">本物の会話です。電話をかけると料金がかかります</p>
-    </Conversation>
-  );
+  return <Conversation call={call} line={line} />;
 };
 
 export const LiveCall = () => (

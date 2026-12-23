@@ -1,39 +1,25 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { NEPPCHAN } from "~/lib/live2d/character";
 import { voiceFromOutput } from "~/lib/live2d/outputVoice";
 import { CallScreen } from "./CallScreen";
 import type { CallLine } from "./callLine";
 import { TalkBalloons } from "./TalkBalloons";
 import { TalkReview } from "./TalkReview";
-import { TRIAL_HIDE, TRIAL_ROW } from "./trialStyles";
+import { TRIAL_ROW } from "./trialStyles";
 import type { useCall } from "./useCall";
 
 interface Props {
   call: ReturnType<typeof useCall>;
   line: CallLine;
-  children: ReactNode;
 }
 
-export const Conversation = ({ call, line, children }: Props) => {
-  const [panelVisible, setPanelVisible] = useState(true);
+export const Conversation = ({ call, line }: Props) => {
   const [reviewing, setReviewing] = useState(false);
   const voice = useMemo(() => voiceFromOutput(line.output), [line.output]);
   const worded = call.lines.filter(({ text }) => text);
 
   return (
     <>
-      {panelVisible && (
-        <div className={TRIAL_ROW}>
-          {children}
-          <button
-            type="button"
-            onClick={() => setPanelVisible(false)}
-            className={TRIAL_HIDE}
-          >
-            隠す
-          </button>
-        </div>
-      )}
       {call.error && (
         <p role="alert" className={TRIAL_ROW}>
           {call.error}
