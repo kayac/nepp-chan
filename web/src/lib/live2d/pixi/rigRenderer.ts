@@ -2,7 +2,8 @@ import { WebGLRenderer } from "pixi.js";
 import "pixi.js/filters";
 import type { Camera, Size } from "../camera";
 import type { Parts } from "../character";
-import { type Pose, RigScene } from "./rigScene";
+import { RigScene } from "./rigScene";
+import type { Pose } from "./stance";
 
 const MAX_DPR = 2;
 

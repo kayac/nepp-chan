@@ -1,3 +1,4 @@
+import type { Texture } from "pixi.js";
 import type { Point } from "../camera";
 
 export interface Rect {
@@ -14,6 +15,13 @@ export interface Mesh {
 }
 
 export type Move = (x: number, y: number) => [number, number];
+
+export const rectOf = ({ trim }: Texture) => ({
+  x: trim.x,
+  y: trim.y,
+  w: trim.width,
+  h: trim.height,
+});
 
 const gridIndices = (across: number, down: number) => {
   const indices = new Uint32Array((across - 1) * (down - 1) * 6);

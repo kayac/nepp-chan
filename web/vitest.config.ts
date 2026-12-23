@@ -36,7 +36,7 @@ export default defineConfig({
         // ElevenLabs ブラウザ会話の検証ページ。SDK 配線と rendering のみ、hook は単体テスト済み
         "src/app/call-el/CallElPage.tsx",
         // Live2D リグの毎フレーム描画。canvas・WebGL と requestAnimationFrame が中心で E2E 領域。
-        // 動きのつなぎ（motionBlend）・視線（gaze）・絵の組み立て（rigScene / painter / meshes）は抽出して単体テスト済み
+        // 動きのつなぎ（motionBlend）・視線（gaze）・絵の組み立て（rigScene / face / stance / painter / meshes）は抽出して単体テスト済み
         "src/lib/live2d/createRig.ts",
         "src/lib/live2d/pixi/rigRenderer.ts",
         // 完全に form の rendering のみ。ロジックは useLoginForm / useRegisterForm 側でテスト済み
