@@ -1,25 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
-import { EMOTION_ACTS } from "./emotionMotions";
-import { cameraFor, chinOf, popOutClipPath } from "./stageLayout";
-
-vi.mock("~/lib/live2d/camera", () => ({
-  cameraToPlace: (placement: object) => placement,
-}));
-
-const placementFor = (side: number) =>
-  cameraFor({ width: side, height: side }) as unknown as {
-    model: { x: number; y: number };
-    screen: { x: number; y: number };
-    scale: number;
-  };
+import { describe, expect, it } from "vitest";
+import { frameOf } from "~/lib/live2d/camera";
+import {
+  CIRCLE_IN_CANVAS,
+  cameraFor,
+  chinOf,
+  popOutClipPath,
+} from "./stageLayout";
 
 const project = (side: number, point: { x: number; y: number }) => {
-  const { model, screen, scale } = placementFor(side);
-  return {
-    x: screen.x + (point.x - model.x) * scale,
-    y: screen.y + (point.y - model.y) * scale,
-  };
+  const size = { width: side, height: side };
+  const { x, y, scale } = frameOf(size, cameraFor(size));
+  return { x: x + point.x * scale, y: y + point.y * scale };
 };
+
+const share = (percent: string) => Number.parseFloat(percent) / 100;
+const circleTop = share(CIRCLE_IN_CANVAS.top);
+const radius = share(CIRCLE_IN_CANVAS.width) / 2;
 
 const clipPoints = () =>
   [...popOutClipPath().matchAll(/([\d.]+)% ([\d.]+)%/g)].map(([, x, y]) => ({
@@ -39,7 +35,6 @@ describe("cameraFor", () => {
   });
 
   it("帽子は丸の上へはみ出し、キャンバスの中に収まる", () => {
-    const circleTop = 1 / 3;
     const top = project(600, BERET_TOP).y / 600;
     expect(top).toBeLessThan(circleTop);
     expect(top).toBeGreaterThan(0);
@@ -55,8 +50,10 @@ describe("cameraFor", () => {
 });
 
 describe("popOutClipPath", () => {
-  const center = { x: 0.5, y: 2 / 3 };
-  const radius = 1 / 3;
+  const center = {
+    x: share(CIRCLE_IN_CANVAS.left) + radius,
+    y: circleTop + radius,
+  };
 
   it("上は全幅を残す", () => {
     expect(clipPoints().slice(0, 2)).toEqual([
@@ -78,11 +75,7 @@ describe("popOutClipPath", () => {
 describe("chinOf", () => {
   it("しゅんとするあいだだけ、顎を低く見積もる", () => {
     const usual = chinOf(null);
-    expect(chinOf(EMOTION_ACTS.joy && { id: EMOTION_ACTS.joy.motion })).toBe(
-      usual,
-    );
-    expect(
-      chinOf(EMOTION_ACTS.scolded && { id: EMOTION_ACTS.scolded.motion }),
-    ).toBeGreaterThan(usual);
+    expect(chinOf({ id: "joy_bounce" })).toBe(usual);
+    expect(chinOf({ id: "shrink" })).toBeGreaterThan(usual);
   });
 });

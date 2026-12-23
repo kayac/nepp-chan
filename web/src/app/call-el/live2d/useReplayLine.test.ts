@@ -74,7 +74,7 @@ describe("useReplayLine", () => {
     expect(voice.speak).toHaveBeenCalledTimes(2);
   });
 
-  it("話しているあいだ、声を出す", () => {
+  it("話しているあいだだけ、声の成分を返す", () => {
     const line = setup();
     const { result } = line;
     expect(spectrumOf(line)).toHaveLength(0);

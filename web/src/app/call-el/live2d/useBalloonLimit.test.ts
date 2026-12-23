@@ -73,7 +73,8 @@ describe("useBalloonLimit", () => {
     act(() => resize({ width: 366, height: 160 }));
     vi.advanceTimersByTime(1000);
     rerender(true);
-    act(() => resize({ width: 280, height: 95 }));
-    expect(result.current(start, start + 500)).toBe(18);
+    const band = { width: 366, height: 95 };
+    act(() => resize(band));
+    expect(result.current(start, start + 500)).toBe(lettersIn(band, true));
   });
 });

@@ -53,11 +53,12 @@ describe("verticalBend", () => {
   });
 
   it("強く曲げても、先のずれは頭打ちになる", () => {
-    const bend = verticalBend(RECT, 210, 310, 4);
-    bend.update({ ...STILL, bendX: 10_000 });
-
-    const [[tipX]] = rows(bend.vertices).at(-1) ?? [];
-    expect(tipX - 100).toBeCloseTo(44);
+    const tipAt = (bendX: number) => {
+      const bend = verticalBend(RECT, 210, 310, 4);
+      bend.update({ ...STILL, bendX });
+      return rows(bend.vertices).at(-1)?.[0][0];
+    };
+    expect(tipAt(10_000)).toBe(tipAt(1_000));
   });
 });
 
@@ -148,23 +149,17 @@ describe("headWarpMesh", () => {
     const head = headWarpMesh(BUFFER, BOX, 3, 3);
     head.update((x, y) => [x + 5, y]);
 
-    const moved = points(head.vertices).map(([x, y], i) => {
-      const [u, v] = points(head.uvs)[i];
-      return [round(x - u * 100), round(y - v * 80)];
-    });
-    const inside = points(head.uvs).map(
-      ([u, v]) =>
-        u * 100 >= 20 && u * 100 <= 80 && v * 80 >= 10 && v * 80 <= 70,
-    );
-    moved.forEach((shift, i) => {
-      expect(shift).toEqual(inside[i] ? [5, 0] : [0, 0]);
-    });
-  });
-
-  it("箱の中は格子に分け、ます目ごとに 2 枚の三角形で埋める", () => {
-    const head = headWarpMesh(BUFFER, BOX, 3, 3);
-    const cells = (3 + 2) * (3 + 2);
-    expect(head.indices.length).toBe(cells * 2 * 3);
-    expect(points(head.vertices)).toHaveLength((3 + 3) * (3 + 3));
+    const originals = points(head.uvs).map(([u, v]) => [
+      round(u * 100),
+      round(v * 80),
+    ]);
+    const shiftAt = (x: number, y: number) => {
+      const i = originals.findIndex(([ox, oy]) => ox === x && oy === y);
+      const [movedX, movedY] = points(head.vertices)[i];
+      return [round(movedX - x), round(movedY - y)];
+    };
+    expect(shiftAt(40, 30)).toEqual([5, 0]);
+    expect(shiftAt(0, 0)).toEqual([0, 0]);
+    expect(shiftAt(100, 30)).toEqual([0, 0]);
   });
 });

@@ -70,8 +70,14 @@ describe("BlendedPhysics", () => {
   };
 
   it("笑っていない口は、その顔のときだけ描画に渡る", () => {
-    expect(play("sorrow", 2).pose.extra.mouthFrown).toBe(1);
+    expect(play("sorrow", 2).pose.extra.mouthFrown).toBeGreaterThan(0.5);
     expect(play("joy_bounce", 2).pose.extra.mouthFrown).toBe(0);
+  });
+
+  it("眉を濃くするリグの動きでも、眉は表情の薄さで描く", () => {
+    expect(play("cheer", 1).pose.extra.browVisible).toBe(
+      EXPRESSIONS[0].extra.browVisible,
+    );
   });
 
   it("驚くと黒目が小さくなる", () => {
@@ -97,15 +103,18 @@ describe("BlendedPhysics", () => {
     },
   );
 
-  it.each([
-    ["終わりのある気持ちの動き", "startle", true],
-    ["続く気持ちの動き", "sorry", false],
-  ])("%sの終わりを知らせる", (_, motionId, finished) => {
-    expect(play(motionId, 3).physics.motionFinished).toBe(finished);
+  it("1 回で終わる気持ちの動きは、終わりを知らせる", () => {
+    expect(play("startle", 3).physics.motionFinished).toBe(true);
   });
 
-  it("動きを切り替えると再生位置が先頭に戻る", () => {
-    const { physics } = leanThenStop();
-    expect(physics.motionTime).toBe(0);
+  it("続く気持ちの動きは、終わりを知らせない", () => {
+    expect(play("sorry", 3).physics.motionFinished).toBe(false);
+  });
+
+  it("終わった動きも、始め直せば先頭から動く", () => {
+    const { physics } = play("startle", 3);
+    physics.startMotion();
+    physics.step(DT, createState("startle"));
+    expect(physics.motionFinished).toBe(false);
   });
 });

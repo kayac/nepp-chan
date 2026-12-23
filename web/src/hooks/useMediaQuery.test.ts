@@ -33,6 +33,7 @@ describe("useMediaQuery", () => {
   it("画面を離れると監視をやめる", () => {
     const media = stubMedia(true);
     const { unmount } = renderHook(() => useMediaQuery("(max-height: 840px)"));
+    expect(media.listeners.size).toBe(1);
     unmount();
     expect(media.listeners.size).toBe(0);
   });

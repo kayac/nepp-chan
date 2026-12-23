@@ -26,10 +26,12 @@ describe("EMOTION_ACTS", () => {
 });
 
 describe("onceSeconds", () => {
-  it.each([
-    ["終わりのある動きは、その動きの長さ", "wave_hello", 2.8],
-    ["くり返す動きは 3 秒", "joy_bounce", 3],
-  ])("%s", (_, motionId, seconds) => {
-    expect(onceSeconds(motionId)).toBe(seconds);
+  it("終わりのある動きは、その動きの長さだけ続ける", () => {
+    expect(onceSeconds("wave_hello")).toBe(motionDuration("wave_hello"));
+  });
+
+  it("くり返す動きにも、やめるまでの長さがある", () => {
+    expect(motionDuration("joy_bounce")).toBeNull();
+    expect(onceSeconds("joy_bounce")).toBeGreaterThan(0);
   });
 });

@@ -106,12 +106,20 @@ describe("TalkBalloons", () => {
   });
 
   it.each([
-    ["ふつう", "なし", ["うん。うれしい", "そうだよ。途中まで"]],
-    ["視差効果を減らす", "reduced-motion", ["そうだよ。途中までうれしい"]],
-    ["背の低い画面", "max-height", ["そうだよ。途中まで"]],
-  ])("割り込まれた返事の札（%s）", async (_, media, expected) => {
+    [
+      "初めの文に顔、終わりの文に途中まで",
+      [],
+      ["うん。うれしい", "そうだよ。途中まで"],
+    ],
+    [
+      "「視差効果を減らす」では、最後の文に両方",
+      ["reduced-motion"],
+      ["そうだよ。途中までうれしい"],
+    ],
+    ["背の低い画面では、途中までだけ", ["max-height"], ["そうだよ。途中まで"]],
+  ])("割り込まれた返事には、%sの札を付ける", async (_, media, expected) => {
     vi.useFakeTimers();
-    stubMediaQuery((query) => query.includes(media));
+    stubMediaQuery((query) => media.some((name) => query.includes(name)));
     show([cutReply(performance.now())]);
     await act(() => vi.advanceTimersByTimeAsync(2000));
     expect(texts()).toEqual(expected);

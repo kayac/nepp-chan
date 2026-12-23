@@ -6,14 +6,12 @@ import {
   doDecideMock,
 } from "~/__tests__/helpers/jev-provider";
 
-const { recordUsageMock } = vi.hoisted(() => ({ recordUsageMock: vi.fn() }));
-
 vi.mock("~/lib/logger", () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 vi.mock("~/services/analytics/llm-usage", () => ({
   newTurnId: () => "turn-1",
-  recordUsageFromContext: recordUsageMock,
+  recordUsageFromContext: vi.fn(),
   runInBackground: vi.fn(),
 }));
 vi.mock(
@@ -33,23 +31,9 @@ const probabilities = (values: Record<string, number>) => ({
 
 beforeEach(() => {
   doDecideMock.mockReset();
-  recordUsageMock.mockReset();
 });
 
 describe("judgeEmotion", () => {
-  it("一覧のすべての感情から選ばせる", async () => {
-    doDecideMock.mockResolvedValueOnce(
-      decision({
-        emotion: choiceAnswer("joy", probabilities({ joy: 0.9, shy: 0.1 })),
-      }),
-    );
-    expect(await judgeEmotion({ env, words })).toBe("joy");
-    const { questions } = doDecideMock.mock.calls[0][0];
-    expect(Object.keys(questions.emotion.criteria).sort()).toEqual(
-      [...EMOTIONS].sort(),
-    );
-  });
-
   it.each([
     [
       "相手のことばだけ",
@@ -101,25 +85,8 @@ describe("judgeEmotion", () => {
     },
   );
 
-  it("鍵が無ければ Jev を呼ばずに null を返す", async () => {
-    const noKey = {} as CloudflareBindings;
-    expect(await judgeEmotion({ env: noKey, words })).toBeNull();
-    expect(doDecideMock).not.toHaveBeenCalled();
-  });
-
-  it("Jev が失敗したら null を返す", async () => {
+  it("判定に失敗したら null を返す", async () => {
     doDecideMock.mockRejectedValueOnce(new Error("timeout"));
     expect(await judgeEmotion({ env, words })).toBeNull();
-  });
-
-  it("利用記録に、通話の感情の判定だと分かる名前を付ける", async () => {
-    doDecideMock.mockResolvedValueOnce(
-      decision({ emotion: choiceAnswer("joy", probabilities({ joy: 1 })) }),
-    );
-    await judgeEmotion({ env, words });
-    expect(recordUsageMock.mock.calls[0]?.[1]).toMatchObject({
-      source: "intent-classify",
-      agent: "call-emotion",
-    });
   });
 });

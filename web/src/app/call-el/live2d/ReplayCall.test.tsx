@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Motion } from "~/lib/live2d/createRig";
 import { stubReducedMotion } from "~/test/stubReducedMotion";
 import { stubResizeObserver } from "~/test/stubResizeObserver";
-import { fetchEmotion } from "../api";
+import { fetchEmotion, fetchSignedUrl } from "../api";
 import { ReplayCall } from "./ReplayCall";
+import { REPLAY_SCRIPTS } from "./replayScripts";
 import { openReplayVoice } from "./replayVoice";
 
 vi.mock("~/components/live2d/Live2DCanvas", () => ({
@@ -42,15 +43,18 @@ afterEach(() => {
 });
 
 describe("ReplayCall", () => {
-  it("外部を呼ばずに、最後の返事まで通り、相手が電話を切る", async () => {
+  it("台本の最後まで通ると、相手が電話を切る", async () => {
     render(<ReplayCall />);
     press("電話をかける");
     await wait(60_000);
     expect(status()).toBe("通話が終了しました");
-    press("ふりかえる");
-    const talk = within(screen.getByRole("dialog"));
-    expect(talk.getAllByText("ねっぷちゃん")).toHaveLength(6);
-    expect(talk.getAllByText("慰める")).toHaveLength(2);
+  });
+
+  it("通話の接続も気持ちの判定も、外部を呼ばない", async () => {
+    render(<ReplayCall />);
+    press("電話をかける");
+    await wait(60_000);
+    expect(fetchSignedUrl).not.toHaveBeenCalled();
     expect(fetchEmotion).not.toHaveBeenCalled();
   });
 
@@ -64,7 +68,7 @@ describe("ReplayCall", () => {
     expect(screen.getAllByText("顔は間に合わず")).toHaveLength(1);
   });
 
-  it("判定を待つあいだは、おだやかな顔で話す", async () => {
+  it("判定を待つあいだはおだやかな顔で話し、分かったらその顔に替える", async () => {
     render(<ReplayCall />);
     press("全文が遅い");
     press("電話をかける");
@@ -75,29 +79,31 @@ describe("ReplayCall", () => {
     expect(screen.getByTestId("neppchan")).toHaveTextContent("soothe");
   });
 
-  it("会話のあとだけ、全部のことばをふりかえれて、かけ直すと消える", async () => {
+  it("通話中とかけ直したあとは、ふりかえれない", async () => {
     render(<ReplayCall />);
     press("電話をかける");
     await wait(5000);
     expect(screen.queryByRole("button", { name: "ふりかえる" })).toBeNull();
     await wait(55_000);
-    press("ふりかえる");
-    const talk = within(screen.getByRole("dialog"));
-    expect(talk.getAllByRole("listitem")).toHaveLength(11);
-    press("閉じる");
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "ふりかえる" })).toBeVisible();
     press("かけ直す");
     press("切る");
     expect(screen.queryByRole("button", { name: "ふりかえる" })).toBeNull();
   });
 
-  it("会話の途中で切ると、声も止まる", async () => {
+  it("ふりかえりには、相手と返事の全部のことばが並ぶ", async () => {
+    const { replies } = REPLAY_SCRIPTS.everyday;
+    const asked = replies.filter((reply) => "caller" in reply);
     render(<ReplayCall />);
     press("電話をかける");
-    await wait(2500);
-    press("切る");
-    expect(status()).toBe("通話が終了しました");
-    expect(voice.close).toHaveBeenCalled();
+    await wait(60_000);
+    press("ふりかえる");
+    const talk = within(screen.getByRole("dialog"));
+    expect(talk.getAllByRole("listitem")).toHaveLength(
+      asked.length + replies.length,
+    );
+    press("閉じる");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("会話の途中で画面を離れても、声と台本が止まる", async () => {

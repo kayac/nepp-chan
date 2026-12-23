@@ -52,10 +52,22 @@ describe("splitWords", () => {
     ]);
   });
 
-  it("読点が文の頭にしか無ければ、単語の境目で分ける", () => {
+  it("読点が文の頭にしか無ければ、そこではなく文節の頭で分ける", () => {
     const text = `ね、${"音威子府村の駅前で美味しいお蕎麦を食べた".repeat(3)}。`;
-    const [first] = texts(text);
-    expect(widthOf(first)).toBeGreaterThan(LIMIT / 4);
+    expect(texts(text)).toEqual([
+      "ね、音威子府村の駅前で美味しいお蕎麦を食べた音威子府村の駅前で",
+      "美味しいお蕎麦を食べた音威子府村の駅前で美味しいお蕎麦を食べた。",
+    ]);
+  });
+
+  it("ひらがなだけの文は、単語の境目で分ける", () => {
+    const text =
+      "あしたはともだちとゆきだるまをつくってからあたたかいおちゃをのむよ。";
+    expect(texts(text, 18)).toEqual([
+      "あしたはともだちとゆきだるまを",
+      "つくってからあたたかい",
+      "おちゃをのむよ。",
+    ]);
   });
 
   const LONG_TEXTS = [
@@ -82,6 +94,7 @@ describe("splitWords", () => {
 
   it("英大文字は、小文字や数字より広く見積もる", () => {
     expect(widthOf("WIFI")).toBeGreaterThan(widthOf("wifi"));
+    expect(widthOf("WIFI")).toBeGreaterThan(widthOf("2026"));
     expect(widthOf("WIFI")).toBeLessThan(widthOf("ワイファ"));
   });
 

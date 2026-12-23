@@ -25,7 +25,6 @@ type Looks = ReturnType<typeof watch>;
 const eyesX = (looks: Looks) => looks.map(({ offsets }) => offsets.gazeX);
 const widest = (looks: Looks) => Math.max(...eyesX(looks).map(Math.abs));
 
-/** 目を外していた区間ごとの、始まりのコマと向き */
 const glancesIn = (looks: Looks) => {
   const found: { at: number; side: number }[] = [];
   let away = false;
@@ -47,10 +46,19 @@ describe("ふだんの視線", () => {
     expect(widest(looks)).toBeLessThan(0.45);
   });
 
-  it("外す間隔はそろわず、同じ側は 2 回までしか続かない", () => {
+  it("始めは正面を見ている", () => {
+    const [first] = watch(new OwnGaze(seeded(3)), FRAME);
+    expect(first.offsets).toEqual(NO_OFFSETS);
+  });
+
+  it("外す間隔はそろわない", () => {
     const glances = glancesIn(watch(new OwnGaze(seeded(3)), 300));
     const gaps = glances.slice(1).map(({ at }, i) => at - glances[i].at);
     expect(Math.max(...gaps) - Math.min(...gaps)).toBeGreaterThan(120);
+  });
+
+  it("同じ側へ外すのは、続けて 2 回まで", () => {
+    const glances = glancesIn(watch(new OwnGaze(seeded(3)), 300));
     const sides = glances.map(({ side }) => (side > 0 ? "右" : "左")).join("");
     expect(sides).toMatch(/左/);
     expect(sides).not.toMatch(/右右右|左左左/);
@@ -89,7 +97,9 @@ describe("考えるあいだの視線", () => {
   it("返事が来ないまま長く待つときは、ふだんの視線に戻る", () => {
     const own = new OwnGaze(seeded(3));
     watch(own, 8, { gaze: "thinking" });
-    expect(widest(watch(own, 30, { gaze: "thinking" }))).toBeLessThan(0.45);
+    const looks = watch(own, 30, { gaze: "thinking" });
+    expect(glancesIn(looks).length).toBeGreaterThan(0);
+    expect(widest(looks)).toBeLessThan(0.45);
   });
 });
 
@@ -133,11 +143,5 @@ describe("movesEyes", () => {
   it.each(["talk", "listen_lean", "breeze", "joy_bounce", null, "unknown"])(
     "%s は視線を足してよい",
     (id) => expect(movesEyes(id)).toBe(false),
-  );
-});
-
-it("始めは正面を見ている", () => {
-  expect(new OwnGaze(seeded(3)).step(FRAME, "front", false).offsets).toEqual(
-    NO_OFFSETS,
   );
 });

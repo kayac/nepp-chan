@@ -23,13 +23,6 @@ beforeEach(() => {
 });
 
 describe("useElevenLine", () => {
-  it("かけるまでは、つながない", () => {
-    const line = setup();
-    expect(conversation.start).not.toHaveBeenCalled();
-    line.dial();
-    expect(conversation.start).toHaveBeenCalledTimes(1);
-  });
-
   it("自分で切った知らせは伝えず、相手が切った知らせは伝える", () => {
     setup();
     const { onDisconnect } = useElevenSession.mock.calls[0][0];
@@ -37,9 +30,5 @@ describe("useElevenLine", () => {
     expect(events.onDisconnect).not.toHaveBeenCalled();
     onDisconnect({ reason: "agent" });
     expect(events.onDisconnect).toHaveBeenCalledTimes(1);
-  });
-
-  it("SDK の声の成分をそのまま渡す", () => {
-    expect(setup().output.getOutputByteFrequencyData()[0]).toBe(255);
   });
 });

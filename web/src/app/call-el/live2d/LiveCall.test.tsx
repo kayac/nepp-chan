@@ -55,7 +55,7 @@ describe("LiveCall", () => {
     expect(startSession).not.toHaveBeenCalled();
   });
 
-  it("返事の全文を、相手のことばと一緒に判定の口へ送る", async () => {
+  it("返事の全文を相手のことばと一緒に判定し、分かった気持ちの動きをする", async () => {
     vi.mocked(fetchEmotion).mockResolvedValue("joy");
     render(<LiveCall />);
     await call();

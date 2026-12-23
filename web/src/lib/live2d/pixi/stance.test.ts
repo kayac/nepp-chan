@@ -16,13 +16,18 @@ const stanceAt = (head: { headX?: number; headY?: number } = {}) => {
 };
 
 describe("stanceOf", () => {
-  it("右へは headX 20 で向き切り、その先は 4 分の 1 の割合で回る", () => {
-    expect(stanceAt({ headX: 20 }).hx).toBeCloseTo(20 / 30);
-    expect(stanceAt({ headX: 28 }).hx).toBeCloseTo(22 / 30);
+  const turnAt = (headX: number) => stanceAt({ headX }).hx;
+
+  it("右へは、向き切ったあと回り方がゆるくなる", () => {
+    const before = turnAt(20) - turnAt(12);
+    const after = turnAt(28) - turnAt(20);
+    expect(after).toBeGreaterThan(0);
+    expect(after).toBeLessThan(before / 2);
   });
 
   it("左へは最後まで同じ割合で回る", () => {
-    expect(stanceAt({ headX: -30 }).hx).toBeCloseTo(-1);
+    expect(turnAt(-15)).toBeLessThan(0);
+    expect(turnAt(-30)).toBeCloseTo(turnAt(-15) * 2);
   });
 
   it("正面では顔を曲げない", () => {

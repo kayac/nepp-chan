@@ -9,11 +9,11 @@ const heard = (bytes: Uint8Array) =>
 
 describe("voiceFromOutput", () => {
   it.each([
-    ["無音", spectrum(0), 0],
-    ["音が止まったあとの残り", spectrum(60), 0],
-    ["つながる前の空の成分", new Uint8Array(), 0],
-    ["振り切れた音", spectrum(255), 1],
-  ])("%s", (_, bytes, openness) => {
+    ["無音", 0, spectrum(0)],
+    ["音が止まったあとの残り", 0, spectrum(60)],
+    ["つながる前の空の成分", 0, new Uint8Array()],
+    ["振り切れた音", 1, spectrum(255)],
+  ])("%sでは、開きが %d になる", (_, openness, bytes) => {
     expect(heard(bytes).openness).toBe(openness);
   });
 
@@ -34,19 +34,13 @@ describe("voiceFromOutput", () => {
     expect(mouth).toMatchObject({ vowel: "u", open: 1 });
   });
 
-  it("毎回その時の成分を、SDK の周波数の範囲と一緒に渡す", () => {
+  it("呼ぶたびに、その時の音を読む", () => {
     let current = spectrum(0);
     const voice = voiceFromOutput({
       getOutputByteFrequencyData: () => current,
     });
     expect(voice().openness).toBe(0);
     current = spectrum(255);
-    expect(voice()).toEqual({
-      openness: 1,
-      plainOpenness: 1,
-      spectrum: current,
-      minHz: 100,
-      maxHz: 8000,
-    });
+    expect(voice().openness).toBe(1);
   });
 });

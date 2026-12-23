@@ -56,17 +56,21 @@ describe("useElevenSession", () => {
     expect(startSession).not.toHaveBeenCalled();
   });
 
-  it.each(["つながる", "失敗する"])(
-    "URL を待つあいだに切ったら、あとで URL の取得が%s場合も何もしない",
-    async (outcome) => {
+  type Waiting = PromiseWithResolvers<string>;
+
+  it.each<[string, (waiting: Waiting) => void]>([
+    ["成功しても", ({ resolve }) => resolve("wss://el/x")],
+    ["失敗しても", ({ reject }) => reject(new Error("429"))],
+  ])(
+    "URL を待つあいだに切ったら、あとで取得が%s何もしない",
+    async (_, settle) => {
       const waiting = Promise.withResolvers<string>();
       fetchSignedUrl.mockReturnValue(waiting.promise);
       const session = setup();
       await act(async () => {
         const starting = session.current.start();
         session.current.stop();
-        if (outcome === "つながる") waiting.resolve("wss://el/x");
-        else waiting.reject(new Error("429"));
+        settle(waiting);
         await starting;
       });
       expect(startSession).not.toHaveBeenCalled();

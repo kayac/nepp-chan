@@ -30,11 +30,11 @@ const reply = (
 
 describe("札", () => {
   it.each([
-    ["見せた顔", { face: "joy", shownAt: 1 }, ["うれしい"]],
+    ["見せた顔を付ける", { face: "joy", shownAt: 1 }, ["うれしい"]],
     ["ふつうの顔には付けない", { face: "neutral", shownAt: 1 }, []],
     ["見せていない顔には付けない", { face: "joy" }, []],
     [
-      "途中まで",
+      "割り込まれたら、途中までだったことも付ける",
       { face: "sad", shownAt: 1, cut: true },
       ["途中まで", "悲しい"],
     ],

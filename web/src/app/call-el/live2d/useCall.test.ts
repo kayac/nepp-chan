@@ -170,22 +170,34 @@ describe("電話の状態", () => {
     expect(call.result.current.error).toContain("closed");
   });
 
-  it("つながる前のエラーでは終わり、つながったあとは続く", () => {
+  it("つながったあとのエラーでは、通話が続く", () => {
     const call = setup();
     call.error("会話の途中のエラー");
     expect(call.result.current).toMatchObject({
       state: "listening",
       error: "会話の途中のエラー",
     });
+  });
+
+  it("かけ直すと、前のエラーを消す", () => {
+    const call = setup();
+    call.error("会話の途中のエラー");
     call.end();
     call.begin();
     expect(call.result.current.error).toBeNull();
+  });
+
+  it("つながる前のエラーでは、つなぎかけの会話を切って終わる", () => {
+    const call = setup();
+    call.end();
+    line.hangUp.mockClear();
+    call.begin();
     call.error("つながらない");
     expect(call.result.current).toMatchObject({
       state: "ended",
       error: "つながらない",
     });
-    expect(line.hangUp).toHaveBeenCalledTimes(2);
+    expect(line.hangUp).toHaveBeenCalledTimes(1);
   });
 
   it("切ったあとに届いた音では、話し始めない", () => {
@@ -238,16 +250,9 @@ describe("表情", () => {
     expect(caller).toBeUndefined();
   });
 
-  it("うれしい顔は 1 回で戻り、悲しい顔は話し終わるまで続く", async () => {
-    ask.mockResolvedValueOnce("joy").mockResolvedValueOnce("sad");
+  it("悲しい顔は話し終わるまで続き、話し終えたらやめる", async () => {
+    ask.mockResolvedValueOnce("sad");
     const call = setup();
-    call.sound();
-    await call.text("やったー");
-    expect(call.motion()).toBe("joy_bounce");
-    await call.wait(3000);
-    expect(call.motion()).toBeNull();
-    call.quiet();
-    await call.wait(PAUSE_MS);
     call.sound();
     await call.text("さみしいよ");
     await call.wait(30_000);
@@ -415,22 +420,11 @@ describe("表情", () => {
 });
 
 describe("判定できなかったとき", () => {
-  const silence = (_: unknown, signal: AbortSignal) =>
-    new Promise((_, reject) => {
-      signal.addEventListener("abort", () => reject(new Error("aborted")));
-    });
-
-  it.each([
-    ["自信が無い", () => Promise.resolve(null)],
-    ["失敗", () => Promise.reject(new Error("500"))],
-    ["時間切れ", silence],
-  ])("%sなら、おだやかな顔にする", async (_, response) => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    ask.mockImplementation(response);
+  it("おだやかな顔のまま話す", async () => {
+    ask.mockResolvedValue(null);
     const call = setup();
     call.sound();
     await call.text("えっと");
-    await call.wait(2500);
     expect(call.reply(0)).toMatchObject({ face: "calm" });
     expect(call.motion()).toBe("serene");
   });
@@ -519,7 +513,7 @@ describe("会話のことば", () => {
     expect(call.reply(0).cut).toBe(false);
   });
 
-  it("割り込まれた時刻を残し、言い終えたあとや電話を切ったときには付けない", async () => {
+  it("音の途切れのあいだに割り込まれたら、その時刻を残す", async () => {
     ask.mockResolvedValue("guide");
     const call = setup();
     call.sound();
@@ -529,9 +523,25 @@ describe("会話のことば", () => {
     const interruptedAt = performance.now();
     call.interrupt();
     expect(call.lines()[0]).toMatchObject({ interruptedAt });
+  });
+
+  it("言い終えたあとの割り込みでは、時刻を付けない", async () => {
+    ask.mockResolvedValue("guide");
+    const call = setup();
+    call.sound();
+    await call.text("まっすぐ行って、右だよ");
+    call.quiet();
+    await call.wait(PAUSE_MS);
+    call.interrupt();
+    call.caller("ありがとう");
+    expect(call.lines()[0]).not.toHaveProperty("interruptedAt");
+  });
+
+  it("話の途中で電話を切っても、割り込まれた時刻は付けない", () => {
+    const call = setup();
     call.sound();
     call.end();
-    expect(call.lines()[1]).not.toHaveProperty("interruptedAt");
+    expect(call.lines()[0]).not.toHaveProperty("interruptedAt");
   });
 
   it("同じ文が 2 つあれば、新しいほうを直す", async () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   answerFromScript,
   planReplay,
@@ -91,6 +91,9 @@ describe("planReplay", () => {
 });
 
 describe("answerFromScript", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   const script: ReplayScript = {
     replies: [
       { parts: ["やったー", "すごい"], judged: "joy" },
@@ -99,19 +102,39 @@ describe("answerFromScript", () => {
       { parts: ["うーん"], judged: "timeout" },
     ],
   };
-  const answer = (reply: string, signal = new AbortController().signal) =>
-    answerFromScript(script)({ reply }, signal);
+  const ask = (reply: string) => {
+    const request = new AbortController();
+    const answered = vi.fn();
+    const failed = vi.fn();
+    void answerFromScript(script)({ reply }, request.signal).then(
+      answered,
+      failed,
+    );
+    return { answered, failed, giveUp: () => request.abort() };
+  };
 
-  it("台本の気持ちを返す", async () => {
-    await expect(answer("やったーすごい")).resolves.toBe("joy");
-    await expect(answer("えっと")).resolves.toBeNull();
-    await expect(answer("あれ")).rejects.toThrow();
+  it.each([
+    ["やったーすごい", "joy"],
+    ["えっと", null],
+  ])("「%s」には、台本に書いた気持ち %s を返す", async (reply, emotion) => {
+    const { answered } = ask(reply);
+    await vi.runAllTimersAsync();
+    expect(answered).toHaveBeenCalledWith(emotion);
+  });
+
+  it("失敗と書いた返事では、判定が失敗する", async () => {
+    const { failed } = ask("あれ");
+    await vi.runAllTimersAsync();
+    expect(failed).toHaveBeenCalledTimes(1);
   });
 
   it("時間切れの返事は、あきらめるまで返らない", async () => {
-    const request = new AbortController();
-    const waiting = answer("うーん", request.signal);
-    request.abort();
-    await expect(waiting).rejects.toThrow("aborted");
+    const { answered, failed, giveUp } = ask("うーん");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(answered).not.toHaveBeenCalled();
+    expect(failed).not.toHaveBeenCalled();
+    giveUp();
+    await vi.runAllTimersAsync();
+    expect(failed).toHaveBeenCalledTimes(1);
   });
 });

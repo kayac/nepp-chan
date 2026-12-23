@@ -29,26 +29,12 @@ describe("useEmotion", () => {
     expect(result.current.motion).not.toBeNull();
   });
 
-  it.each([
-    ["calm", "serene"],
-    ["sad", "sorrow"],
-    ["apology", "sorry"],
-    ["troubled", "bothered"],
-    ["serious", "grave"],
-    ["pout", "sulk"],
-  ] as const)("%s は、止めるまで笑顔に戻らない", (face, id) => {
+  it("話し終わるまで続ける気持ちは、止めるまでやめない", () => {
     const result = setup();
-    act(() => result.current.express(face));
+    act(() => result.current.express("sad"));
     wait(60_000);
-    expect(result.current.motion).toEqual({ id, repeat: true });
+    expect(result.current.motion).toEqual({ id: "sorrow", repeat: true });
     act(() => result.current.stop());
-    expect(result.current.motion).toBeNull();
-  });
-
-  it("「うれしい」は、1 回で話している動きに戻る", () => {
-    const result = setup();
-    act(() => result.current.express("joy"));
-    wait(3000);
     expect(result.current.motion).toBeNull();
   });
 

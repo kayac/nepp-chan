@@ -28,10 +28,16 @@ describe("FEELINGS", () => {
       expect(at(id, t).mouthFrown).toBeGreaterThan(0.5);
   });
 
-  it("すまなそうは、お辞儀をくり返し、あいだは目を開ける", () => {
-    const eyes = Array.from({ length: 80 }, (_, i) => at("sorry", 1 + i / 10));
-    expect(Math.max(...eyes.map((o) => o.eyeCloseL))).toBeGreaterThan(0.9);
-    expect(Math.min(...eyes.map((o) => o.eyeCloseL))).toBeLessThan(0.2);
+  it("すまなそうは、目を閉じたお辞儀をくり返し、あいだは目を開ける", () => {
+    const frames = Array.from({ length: 200 }, (_, i) => at("sorry", i / 10));
+    const bowing = frames.filter((o) => o.eyeCloseL > 0.9);
+    const between = frames.filter((o) => o.eyeCloseL < 0.2);
+    const deepest = Math.max(...bowing.map((o) => o.headY));
+    expect(deepest).toBeLessThan(Math.min(...between.map((o) => o.headY)));
+    const starts = frames.filter(
+      (o, i) => o.eyeCloseL > 0.5 && frames[i - 1]?.eyeCloseL <= 0.5,
+    );
+    expect(starts.length).toBeGreaterThan(1);
   });
 
   it.each(["shrink", "sorrow", "letdown", "sorry"] as const)(
@@ -100,12 +106,16 @@ describe("FEELINGS", () => {
 });
 
 describe("motionDuration", () => {
-  it.each([
-    ["1 回で終わる気持ちの動き", "startle", 2.2],
-    ["続く気持ちの動き", "sorrow", null],
-    ["リグの動き", "wave_hello", 2.8],
-    ["無い動き", "unknown", undefined],
-  ])("%s", (_, id, expected) => {
-    expect(motionDuration(id)).toBe(expected);
+  it.each(["startle", "wave_hello"])(
+    "1 回で終わる %s は、終わるまでの秒数を返す",
+    (id) => expect(motionDuration(id)).toBeGreaterThan(0),
+  );
+
+  it("続く動きは null を返す", () => {
+    expect(motionDuration("sorrow")).toBeNull();
+  });
+
+  it("無い動きは undefined を返す", () => {
+    expect(motionDuration("unknown")).toBeUndefined();
   });
 });

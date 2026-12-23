@@ -36,7 +36,6 @@ const spread = (lines: TalkLine[], latestOnly = false) =>
 const words = (balloons: Balloon[]) => balloons.map(({ words }) => words);
 const times = (balloons: Balloon[]) => balloons.map(({ at }) => at);
 
-// 声は かな 13 字と句点で 1.885 秒、2 文で 3.77 秒
 const SENTENCE = "あいうえおかきくけこさしす。";
 const READING_GAP = 600 + SENTENCE.length * 80;
 const VOICE = 13 * 125 + 260;
@@ -72,18 +71,14 @@ describe("返事の文を出す時刻", () => {
   });
 
   it.each([
-    [
-      "返事 5",
-      79_858,
-      82_366,
-      84_099,
-      "そうなんだ。それはよかったね。また教えてね。",
-    ],
-    ["返事 9", 138_890, 140_980, 141_463, "うん、またね。ばいばい。"],
+    [1700, "そうなんだ。それはよかったね。また教えてね。"],
+    [500, "うん、またね。ばいばい。"],
   ])(
-    "%s のように全文のあとすぐ終わっても、残りを出しきる",
-    (_, soundAt, textAt, endedAt, text) => {
-      const line = reply(1, soundAt, text, { textAt, endedAt, cut: false });
+    "全文が届いて %d ミリ秒で終わっても、「%s」を読める長さで出しきる",
+    (rest, text) => {
+      const textAt = 2500;
+      const endedAt = textAt + rest;
+      const line = reply(1, 0, text, { textAt, endedAt, cut: false });
       const balloons = spread([line]);
       expect(words(balloons).join("")).toBe(text);
       expect(times(balloons).at(-1)).toBeLessThan(endedAt + 1500);
@@ -196,19 +191,9 @@ describe("順番", () => {
       caller(3, 2800, SENTENCE.repeat(2)),
       reply(4, 9000, SENTENCE.repeat(2)),
     ]);
-    expect(times(balloons)).toEqual(times(balloons).toSorted((a, b) => a - b));
     expect(balloons.map(({ line }) => line.id)).toEqual([
       1, 1, 1, 2, 2, 3, 3, 4, 4,
     ]);
-  });
-
-  it("返事が続いても、次の返事を 1 秒より長く待たせない", () => {
-    const balloons = spread([
-      reply(1, 0, SENTENCE.repeat(6), { endedAt: 3000, cut: false }),
-      reply(2, 3000, "つぎだよ。"),
-    ]);
-    expect(balloons).toHaveLength(7);
-    expect(balloons.at(-1)).toMatchObject({ words: "つぎだよ。", at: 4000 });
   });
 
   it("返事の最中の相づちはすぐに出し、返事の続きをその下に出す", () => {

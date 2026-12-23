@@ -54,7 +54,10 @@ beforeEach(() => {
   }));
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("Live2DCanvas", () => {
   it("読み込みが終わると、動きを減らす設定と最初の動きを渡す", async () => {
@@ -88,7 +91,7 @@ describe("Live2DCanvas", () => {
     expect(rig.setMotion).toHaveBeenCalledTimes(1);
   });
 
-  it("視線を渡さなければポインターを追わせ、渡せば自分で動かす", async () => {
+  it("視線は、動きと別に渡す", async () => {
     const { rerender } = render(canvas(BREEZE));
     await waitFor(() => expect(rig.setGaze).toHaveBeenCalledWith(undefined));
     rerender(canvas(BREEZE, { gaze: "thinking" }));
@@ -148,7 +151,7 @@ describe("Live2DCanvas", () => {
     const { unmount } = render(canvas(BREEZE));
     unmount();
     finish({});
-    await Promise.resolve();
+    await vi.dynamicImportSettled();
     expect(createRig).not.toHaveBeenCalled();
   });
 });

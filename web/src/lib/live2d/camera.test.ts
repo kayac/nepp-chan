@@ -2,14 +2,38 @@ import { describe, expect, it } from "vitest";
 import { cameraToPlace, frameOf } from "./camera";
 
 describe("frameOf", () => {
-  it("ふつうのカメラでは、画面のまん中に、画面へ収まる大きさで置く", () => {
-    const { scale, x, y } = frameOf(
-      { width: 940, height: 2080 },
-      { zoom: 1, panX: 0, panY: 0 },
-    );
-    expect(scale).toBeCloseTo(0.94);
-    expect(x + 465 * scale).toBeCloseTo(470);
-    expect(y + 515 * scale).toBeCloseTo(1040);
+  const SIZE = { width: 400, height: 600 };
+  const CAMERA = { zoom: 1, panX: 0, panY: 0 };
+  const centreOf = ({ scale, x, y }: ReturnType<typeof frameOf>) => [
+    (SIZE.width / 2 - x) / scale,
+    (SIZE.height / 2 - y) / scale,
+  ];
+
+  it("画面が 2 倍になると、絵も 2 倍の大きさで同じ場所に出る", () => {
+    const small = frameOf(SIZE, CAMERA);
+    const large = frameOf({ width: 800, height: 1200 }, CAMERA);
+    expect(large.scale).toBeCloseTo(small.scale * 2);
+    expect(large.x).toBeCloseTo(small.x * 2);
+    expect(large.y).toBeCloseTo(small.y * 2);
+  });
+
+  it("縦に長い画面では、幅に合わせた大きさのまま広がらない", () => {
+    const tall = frameOf({ ...SIZE, height: 6000 }, CAMERA);
+    expect(tall.scale).toBeCloseTo(frameOf(SIZE, CAMERA).scale);
+  });
+
+  it("拡大しても、画面のまん中に映る絵の点は動かない", () => {
+    const near = frameOf(SIZE, { ...CAMERA, zoom: 3 });
+    const [x, y] = centreOf(frameOf(SIZE, CAMERA));
+    expect(centreOf(near)[0]).toBeCloseTo(x);
+    expect(centreOf(near)[1]).toBeCloseTo(y);
+  });
+
+  it("画面をずらした分だけ、絵がずれる", () => {
+    const still = frameOf(SIZE, CAMERA);
+    const moved = frameOf(SIZE, { ...CAMERA, panX: 30, panY: -20 });
+    expect(moved.x - still.x).toBeCloseTo(30);
+    expect(moved.y - still.y).toBeCloseTo(-20);
   });
 });
 

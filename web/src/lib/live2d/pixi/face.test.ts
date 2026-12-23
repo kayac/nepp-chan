@@ -58,7 +58,7 @@ describe("Face", () => {
 
   it("とがらせていても、口を開けば開いた口だけを描く", () => {
     const { labels } = drawFace({ mouthOpen: 0.8 }, { poutMouth: 1 });
-    expect(labels).toContain("mouth3_upper");
+    expect(labels).toContain("mouth3_lower");
     expect(labels).not.toContain("mouth_pout");
   });
 

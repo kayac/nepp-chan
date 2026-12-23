@@ -26,7 +26,7 @@ describe("useCallDuration", () => {
     });
   const pass = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-  it("接続中は数えず、つながってから数える", () => {
+  it("呼び出し中は数えず、つながってから数える", () => {
     const { result, rerender } = setup("connecting");
     pass(5000);
     expect(result.current).toBe(0);
