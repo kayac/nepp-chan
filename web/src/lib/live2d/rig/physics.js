@@ -71,18 +71,54 @@ class Spring1D {
   }
 }
 
+const STILL = { headX: 0, headY: 0, headZ: 0, bodyX: 0, hopY: 0 };
+
+const lipOf = ({ lipSync, params: { mouthOpen } }) =>
+  lipSync || {
+    vowel: "closed",
+    open: mouthOpen,
+    energy: 0,
+    weights: { a: mouthOpen > 0.04 ? 1 : 0, i: 0, u: 0, e: 0, o: 0 },
+    isSpeaking: false,
+  };
+
+const aimOf = ({ params, mouse, mouseTrack }, motion, speechSway) => {
+  const { x, y } = mouseTrack ? mouse : { x: 0, y: 0 };
+  return {
+    headX: clamp(params.headX + x * 16 + motion.headX, -35, 35),
+    headY: clamp(params.headY + y * 12 + motion.headY + speechSway.y, -35, 35),
+    headZ: clamp(params.headZ - x * 5 + motion.headZ + speechSway.z, -35, 35),
+    bodyX: clamp(params.bodyX + motion.bodyX + x * 0.1, -1.2, 1.2),
+    bodyZ: clamp(params.bodyZ + motion.bodyZ + x * 0.14, -1.2, 1.2),
+    gazeX: clamp(params.gazeX + x * 0.72 + motion.gazeX, -1, 1),
+    gazeY: clamp(params.gazeY + y * 0.58 + motion.gazeY, -1, 1),
+  };
+};
+
+const mouthOpenOf = (params, motion, lip) => {
+  const motionMouth = lip.isSpeaking ? 0 : motionMouthOverlay(motion.mouthOpen);
+  return clamp(Math.max(params.mouthOpen, motionMouth, lip.open), 0, 1);
+};
+
+const eyeOpenOf = (open, close) => clamp(closeEyeOverlay(open, close), 0, 1.25);
+
+const extraOf = (extra, motion) => ({
+  ...extra,
+  smileEye: Math.max(extra.smileEye, motion.smileEye),
+  browVisible: Math.max(extra.browVisible, motion.browVisible),
+  poutMouth: Math.max(extra.poutMouth, motion.poutMouth),
+});
+
+const movesArms = ({ armRaiseAdd, armRaiseLAdd, armRaiseRAdd }) =>
+  armRaiseAdd !== 0 || armRaiseLAdd !== 0 || armRaiseRAdd !== 0;
+
+const clampArmRaise = (lift) => clamp(lift, -0.2, 1.2);
+
 export class RigPhysics {
   constructor() {
     this.time = 0;
     this.motionTime = 0;
-    this.prevHeadX = 0;
-    this.prevHeadY = 0;
-    this.prevHeadZ = 0;
-    this.prevBodyX = 0;
-    this.prevHopY = 0;
     this.motionFinished = false;
-    this.armSwitchL = new ArmSwitch();
-    this.armSwitchR = new ArmSwitch();
 
     this.blinkTimer = 2.4;
     this.blinkPhase = -1;
@@ -108,17 +144,14 @@ export class RigPhysics {
       hairSideR: new Spring1D(44, 4.9),
       hairBack: new Spring1D(42, 5.0),
     };
+    this.reset();
   }
 
   reset() {
     this.motionTime = 0;
     this.armSwitchL = new ArmSwitch();
     this.armSwitchR = new ArmSwitch();
-    this.prevHeadX = 0;
-    this.prevHeadY = 0;
-    this.prevHeadZ = 0;
-    this.prevBodyX = 0;
-    this.prevHopY = 0;
+    this.previousPose = STILL;
     for (const s of Object.values(this.springs)) {
       s.reset();
     }
@@ -135,287 +168,169 @@ export class RigPhysics {
   }
 
   step(dt, state) {
+    const { params, activeMotion } = state;
     const safeDt = clamp(dt, 0.001, 0.04);
     this.time += safeDt;
-    if (state.activeMotion) {
-      this.motionTime += safeDt;
-    }
+    if (activeMotion) this.motionTime += safeDt;
 
-    const motion = this.evaluateMotion(state.activeMotion, this.motionTime);
-    const motionDef = state.activeMotion
-      ? MOTION_BY_ID.get(state.activeMotion)
-      : null;
-    this.motionFinished = Boolean(
-      motionDef?.duration && this.motionTime >= motionDef.duration,
-    );
+    const motion = this.evaluateMotion(activeMotion, this.motionTime);
+    const duration = MOTION_BY_ID.get(activeMotion)?.duration;
+    this.motionFinished = Boolean(duration && this.motionTime >= duration);
 
-    const breathSpeed = state.extra.sleepZzz > 0.5 ? 1.35 : 2.15;
-    const breathWave = 0.5 - 0.5 * Math.cos(this.time * breathSpeed);
-    const breathAmt = state.params.breath * breathWave;
-
-    let blinkMult = 1.0;
-    if (state.autoBlink && state.extra.sleepZzz < 0.5) {
-      if (this.blinkPhase < 0) {
-        this.blinkTimer -= safeDt;
-        if (this.blinkTimer <= 0) {
-          this.blinkPhase = 0;
-          this.blinkTimer = 2.6 + Math.random() * 3.4;
-        }
-      } else {
-        this.blinkPhase += safeDt / this.blinkDuration;
-        if (this.blinkPhase >= 1) {
-          this.blinkPhase = -1;
-        } else {
-          const c = Math.sin(this.blinkPhase * Math.PI);
-          blinkMult = 1 - c ** 0.75;
-        }
-      }
-    }
-
-    const mouseHeadX = state.mouseTrack ? state.mouse.x * 16 : 0;
-    const mouseHeadY = state.mouseTrack ? state.mouse.y * 12 : 0;
-    const mouseHeadZ = state.mouseTrack ? -state.mouse.x * 5 : 0;
-    const mouseGazeX = state.mouseTrack ? state.mouse.x * 0.72 : 0;
-    const mouseGazeY = state.mouseTrack ? state.mouse.y * 0.58 : 0;
-
-    const lip = state.lipSync || {
-      vowel: "closed",
-      open: state.params.mouthOpen,
-      energy: 0,
-      weights: {
-        a: state.params.mouthOpen > 0.04 ? 1 : 0,
-        i: 0,
-        u: 0,
-        e: 0,
-        o: 0,
-      },
-      isSpeaking: false,
-    };
-
+    const lip = lipOf(state);
     const speakPulse =
-      lip.isSpeaking && state.activeMotion !== "talk" ? lip.energy : 0;
-    const speakHeadY = speakPulse * Math.sin(this.time * 8.5) * 3.2;
-    const speakHeadZ = speakPulse * Math.sin(this.time * 3.7) * 3.0;
-    const motionMovesArms =
-      motion.armRaiseAdd !== 0 ||
-      motion.armRaiseLAdd !== 0 ||
-      motion.armRaiseRAdd !== 0;
-    const speakArm = motionMovesArms ? 0 : speakPulse * 0.1;
+      lip.isSpeaking && activeMotion !== "talk" ? lip.energy : 0;
+    const aim = aimOf(state, motion, {
+      y: speakPulse * Math.sin(this.time * 8.5) * 3.2,
+      z: speakPulse * Math.sin(this.time * 3.7) * 3.0,
+    });
+    const wind = clamp(params.wind + motion.windAdd, -1.4, 1.4);
+    const blinkOpen = this.stepBlink(safeDt, state);
 
-    const headX = clamp(
-      state.params.headX + mouseHeadX + motion.headX,
-      -35,
-      35,
-    );
-    const headY = clamp(
-      state.params.headY + mouseHeadY + motion.headY + speakHeadY,
-      -35,
-      35,
-    );
-    const headZ = clamp(
-      state.params.headZ + mouseHeadZ + motion.headZ + speakHeadZ,
-      -35,
-      35,
-    );
-    const bodyX = clamp(
-      state.params.bodyX +
-        motion.bodyX +
-        (state.mouseTrack ? state.mouse.x * 0.1 : 0),
-      -1.2,
-      1.2,
-    );
-    const bodyZ = clamp(
-      state.params.bodyZ +
-        motion.bodyZ +
-        (state.mouseTrack ? state.mouse.x * 0.14 : 0),
-      -1.2,
-      1.2,
-    );
-    const gazeX = clamp(state.params.gazeX + mouseGazeX + motion.gazeX, -1, 1);
-    const gazeY = clamp(state.params.gazeY + mouseGazeY + motion.gazeY, -1, 1);
-    const motionMouth = lip.isSpeaking
-      ? 0
-      : motionMouthOverlay(motion.mouthOpen);
-    const mouthOpen = clamp(
-      Math.max(state.params.mouthOpen, motionMouth, lip.open),
-      0,
-      1,
-    );
-    const wind = clamp(state.params.wind + motion.windAdd, -1.4, 1.4);
-
-    const vHeadX = (headX - this.prevHeadX) / safeDt;
-    const vHeadY = (headY - this.prevHeadY) / safeDt;
-    const vHeadZ = (headZ - this.prevHeadZ) / safeDt;
-    const vBodyX = (bodyX - this.prevBodyX) / safeDt;
-    const vHopY = (motion.hopY - this.prevHopY) / safeDt;
-
-    this.prevHeadX = headX;
-    this.prevHeadY = headY;
-    this.prevHeadZ = headZ;
-    this.prevBodyX = bodyX;
-    this.prevHopY = motion.hopY;
-
-    const phys = state.params.physicsStrength;
-    const swayMult = state.params.hairTailSway;
-
-    const windFlutter =
-      wind *
-      (0.85 +
-        0.25 * Math.sin(this.time * 5.3) +
-        0.15 * Math.sin(this.time * 8.9 + 1.2));
-    const idleTailWag =
-      (Math.sin(this.time * 2.15) * 0.24 +
-        Math.sin(this.time * 4.3 + 0.7) * 0.06) *
-      swayMult *
-      (0.35 + 0.65 * Math.min(1, phys + 0.25));
-
-    const headTiltRad = (headZ * Math.PI) / 180;
-    const lateralImpulse =
-      (-vHeadX * 0.032 - vHeadZ * 0.045 - vBodyX * 2.1) * phys;
-    const hairImpulse = lateralImpulse - vHeadX * HAIR_TURN_INERTIA * phys;
-    const verticalImpulse = (-vHeadY * 0.032 - vHopY * 0.015) * phys;
-
-    const hairFrontTarget =
-      (-headTiltRad * 0.55 + windFlutter * 0.58) * swayMult;
-    const hairSideLTarget =
-      (-headTiltRad * 0.75 + windFlutter * 0.78) * swayMult;
-    const hairSideRTarget =
-      (-headTiltRad * 0.85 + windFlutter * 0.92) * swayMult;
-    const hairBackTarget = (-headTiltRad * 0.6 + windFlutter * 0.65) * swayMult;
-    const scarfTarget =
-      (windFlutter * 0.95 - bodyX * 0.35) * (0.45 + 0.55 * swayMult);
-    const tailTarget =
-      (idleTailWag + motion.tailWagAdd + windFlutter * 0.72 - bodyZ * 0.38) *
-      swayMult;
-
-    const s = this.springs;
-    const physOut = {
-      hairFront:
-        s.hairFront.step(
-          hairFrontTarget,
-          hairImpulse * 0.7 * swayMult,
-          safeDt,
-        ) * phys,
-      hairSideL:
-        s.hairSideL.step(
-          hairSideLTarget,
-          hairImpulse * 0.95 * swayMult,
-          safeDt,
-        ) * phys,
-      hairSideR:
-        s.hairSideR.step(
-          hairSideRTarget,
-          hairImpulse * 1.1 * swayMult,
-          safeDt,
-        ) * phys,
-      hairBack:
-        s.hairBack.step(hairBackTarget, hairImpulse * 0.8 * swayMult, safeDt) *
-        phys,
-      ear:
-        s.ear.step(
-          windFlutter * 0.28 + Math.sin(this.time * 1.7) * 0.03,
-          lateralImpulse * 0.5 + verticalImpulse * 0.45,
-          safeDt,
-        ) * phys,
-      beret:
-        s.beret.step(
-          windFlutter * 0.22 - headTiltRad * 0.14,
-          lateralImpulse * 0.45,
-          safeDt,
-        ) * phys,
-      beretBounce: s.beretBounce.step(0, verticalImpulse * 0.85, safeDt) * phys,
-      scarfTail:
-        s.scarfTail.step(
-          scarfTarget,
-          lateralImpulse * 0.85 - vBodyX * 2.5 * phys,
-          safeDt,
-        ) *
-        (0.3 + 0.7 * phys),
-      tail: s.tail.step(
-        tailTarget,
-        (-vBodyX * 3.0 + verticalImpulse * 0.35) * phys * swayMult,
-        safeDt,
-      ),
-      tailWave: s.tailWave.step(
-        Math.sin(this.time * 3.6) * 0.2 * swayMult + windFlutter * 0.45,
-        -vBodyX * 2.2 * phys * swayMult,
-        safeDt,
-      ),
-      armL:
-        s.armL.step(0, verticalImpulse * 0.65 + lateralImpulse * 0.3, safeDt) *
-        phys,
-      armR:
-        s.armR.step(0, verticalImpulse * 0.65 - lateralImpulse * 0.3, safeDt) *
-        phys,
-    };
-    for (const [key, tip] of Object.entries(this.hairTips)) {
-      physOut[`${key}Tip`] = (tip.step(s[key].x, 0, safeDt) - s[key].x) * phys;
-    }
-
-    const eyeLeftOpen = clamp(
-      closeEyeOverlay(state.params.eyeLeftOpen * blinkMult, motion.eyeCloseL),
-      0,
-      1.25,
-    );
-    const eyeRightOpen = clamp(
-      closeEyeOverlay(state.params.eyeRightOpen * blinkMult, motion.eyeCloseR),
-      0,
-      1.25,
-    );
-    const hasFaceOverlay =
-      motion.smileEye > 0 || motion.browVisible > 0 || motion.poutMouth > 0;
-    const extra = hasFaceOverlay
-      ? {
-          ...state.extra,
-          smileEye: Math.max(state.extra.smileEye, motion.smileEye),
-          browVisible: Math.max(state.extra.browVisible, motion.browVisible),
-          poutMouth: Math.max(state.extra.poutMouth, motion.poutMouth),
-        }
-      : state.extra;
-    const armBase = state.extra.armRaise + motion.armRaiseAdd + speakArm;
+    const speechArm = movesArms(motion) ? 0 : speakPulse * 0.1;
+    const armLift = state.extra.armRaise + motion.armRaiseAdd + speechArm;
+    const armRaiseL = clampArmRaise(armLift + motion.armRaiseLAdd);
+    const armRaiseR = clampArmRaise(armLift + motion.armRaiseRAdd);
 
     return {
       time: this.time,
-      headX,
-      headY,
-      headZ,
-      bodyX,
-      bodyZ,
-      gazeX,
-      gazeY,
-      brow: motion.browAdd
-        ? clamp(state.params.brow + motion.browAdd, -1, 1)
-        : state.params.brow,
-      mouthOpen,
-      cheek: motion.cheekAdd
-        ? clamp(state.params.cheek + motion.cheekAdd, 0, 1)
-        : state.params.cheek,
-      eyeLeftOpen,
-      eyeRightOpen,
-      breathAmt,
+      ...aim,
+      brow: clamp(params.brow + motion.browAdd, -1, 1),
+      mouthOpen: mouthOpenOf(params, motion, lip),
+      cheek: clamp(params.cheek + motion.cheekAdd, 0, 1),
+      eyeLeftOpen: eyeOpenOf(params.eyeLeftOpen * blinkOpen, motion.eyeCloseL),
+      eyeRightOpen: eyeOpenOf(
+        params.eyeRightOpen * blinkOpen,
+        motion.eyeCloseR,
+      ),
+      breathAmt: this.breathAt(state),
       wind,
       hopY: motion.hopY,
       squash: motion.squash,
-      armRaise: clamp(armBase, -0.2, 1.2),
-      armRaiseL: clamp(armBase + motion.armRaiseLAdd, -0.2, 1.2),
-      armRaiseR: clamp(armBase + motion.armRaiseRAdd, -0.2, 1.2),
+      armRaise: clampArmRaise(armLift),
+      armRaiseL,
+      armRaiseR,
       armWaveL: motion.armWaveL,
       armWaveR: motion.armWaveR,
-      armSwitchL: this.armSwitchL.step(
-        clamp(armBase + motion.armRaiseLAdd, -0.2, 1.2),
-        safeDt,
-      ),
-      armSwitchR: this.armSwitchR.step(
-        clamp(armBase + motion.armRaiseRAdd, -0.2, 1.2),
-        safeDt,
-      ),
+      armSwitchL: this.armSwitchL.step(armRaiseL, safeDt),
+      armSwitchR: this.armSwitchR.step(armRaiseR, safeDt),
       elbowL: motion.elbowL,
       elbowR: motion.elbowR,
       wristL: motion.wristL,
       wristR: motion.wristR,
-      extra,
+      extra: extraOf(state.extra, motion),
       lipSync: lip,
-      physics: physOut,
+      physics: this.stepSprings(safeDt, params, motion, aim, wind),
+    };
+  }
+
+  breathAt({ params, extra }) {
+    const speed = extra.sleepZzz > 0.5 ? 1.35 : 2.15;
+    return params.breath * (0.5 - 0.5 * Math.cos(this.time * speed));
+  }
+
+  stepBlink(dt, { autoBlink, extra }) {
+    if (!autoBlink || extra.sleepZzz >= 0.5) return 1;
+    if (this.blinkPhase < 0) {
+      this.blinkTimer -= dt;
+      if (this.blinkTimer <= 0) {
+        this.blinkPhase = 0;
+        this.blinkTimer = 2.6 + Math.random() * 3.4;
+      }
+      return 1;
+    }
+    this.blinkPhase += dt / this.blinkDuration;
+    if (this.blinkPhase >= 1) {
+      this.blinkPhase = -1;
+      return 1;
+    }
+    return 1 - Math.sin(this.blinkPhase * Math.PI) ** 0.75;
+  }
+
+  stepVelocity(dt, { headX, headY, headZ, bodyX }, hopY) {
+    const before = this.previousPose;
+    this.previousPose = { headX, headY, headZ, bodyX, hopY };
+    return {
+      headX: (headX - before.headX) / dt,
+      headY: (headY - before.headY) / dt,
+      headZ: (headZ - before.headZ) / dt,
+      bodyX: (bodyX - before.bodyX) / dt,
+      hopY: (hopY - before.hopY) / dt,
+    };
+  }
+
+  stepSprings(dt, params, motion, aim, wind) {
+    const { physicsStrength: strength, hairTailSway: sway } = params;
+    const { time, springs } = this;
+    const velocity = this.stepVelocity(dt, aim, motion.hopY);
+    const tilt = (aim.headZ * Math.PI) / 180;
+    const flutter =
+      wind *
+      (0.85 + 0.25 * Math.sin(time * 5.3) + 0.15 * Math.sin(time * 8.9 + 1.2));
+    const tailWag =
+      (Math.sin(time * 2.15) * 0.24 + Math.sin(time * 4.3 + 0.7) * 0.06) *
+      sway *
+      (0.35 + 0.65 * Math.min(1, strength + 0.25));
+
+    const sideways =
+      (-velocity.headX * 0.032 -
+        velocity.headZ * 0.045 -
+        velocity.bodyX * 2.1) *
+      strength;
+    const vertical =
+      (-velocity.headY * 0.032 - velocity.hopY * 0.015) * strength;
+    const hairPush = sideways - velocity.headX * HAIR_TURN_INERTIA * strength;
+
+    const swing = (name, target, push) => springs[name].step(target, push, dt);
+    const hair = (name, { tilted, blown, pushed }) =>
+      swing(
+        name,
+        (-tilt * tilted + flutter * blown) * sway,
+        hairPush * pushed * sway,
+      ) * strength;
+    const tip = (name) =>
+      (this.hairTips[name].step(springs[name].x, 0, dt) - springs[name].x) *
+      strength;
+
+    return {
+      hairFront: hair("hairFront", { tilted: 0.55, blown: 0.58, pushed: 0.7 }),
+      hairSideL: hair("hairSideL", { tilted: 0.75, blown: 0.78, pushed: 0.95 }),
+      hairSideR: hair("hairSideR", { tilted: 0.85, blown: 0.92, pushed: 1.1 }),
+      hairBack: hair("hairBack", { tilted: 0.6, blown: 0.65, pushed: 0.8 }),
+      ear:
+        swing(
+          "ear",
+          flutter * 0.28 + Math.sin(time * 1.7) * 0.03,
+          sideways * 0.5 + vertical * 0.45,
+        ) * strength,
+      beret:
+        swing("beret", flutter * 0.22 - tilt * 0.14, sideways * 0.45) *
+        strength,
+      beretBounce: swing("beretBounce", 0, vertical * 0.85) * strength,
+      scarfTail:
+        swing(
+          "scarfTail",
+          (flutter * 0.95 - aim.bodyX * 0.35) * (0.45 + 0.55 * sway),
+          sideways * 0.85 - velocity.bodyX * 2.5 * strength,
+        ) *
+        (0.3 + 0.7 * strength),
+      tail: swing(
+        "tail",
+        (tailWag + motion.tailWagAdd + flutter * 0.72 - aim.bodyZ * 0.38) *
+          sway,
+        (-velocity.bodyX * 3.0 + vertical * 0.35) * strength * sway,
+      ),
+      tailWave: swing(
+        "tailWave",
+        Math.sin(time * 3.6) * 0.2 * sway + flutter * 0.45,
+        -velocity.bodyX * 2.2 * strength * sway,
+      ),
+      armL: swing("armL", 0, vertical * 0.65 + sideways * 0.3) * strength,
+      armR: swing("armR", 0, vertical * 0.65 - sideways * 0.3) * strength,
+      hairFrontTip: tip("hairFront"),
+      hairSideLTip: tip("hairSideL"),
+      hairSideRTip: tip("hairSideR"),
+      hairBackTip: tip("hairBack"),
     };
   }
 }
