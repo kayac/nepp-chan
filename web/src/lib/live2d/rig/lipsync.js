@@ -1,5 +1,3 @@
-// Japanese Text -> AIUEO Phoneme Lip-Sync + Procedural Talk + Optional Web Audio Mic Lip-Sync
-
 export const VOWELS = ["a", "i", "u", "e", "o"];
 
 export const TALK_PRESETS = [
@@ -29,7 +27,6 @@ export const TALK_PRESETS = [
   },
 ];
 
-// Common kanji/word reading hints so users can also type natural Japanese phrases
 const KANJI_HINTS = [
   ["こんにちは", "こんにちは"],
   ["こんばんは", "こんばんは"],
@@ -53,9 +50,7 @@ const KANJI_HINTS = [
   ["好き", "すき"],
 ];
 
-// Kana -> vowel map (Katakana is normalized to Hiragana before lookup)
 const KANA_VOWEL = {
-  // A-row
   あ: "a",
   か: "a",
   さ: "a",
@@ -74,7 +69,6 @@ const KANA_VOWEL = {
   ぁ: "a",
   ゃ: "a",
   ゎ: "a",
-  // I-row
   い: "i",
   き: "i",
   し: "i",
@@ -90,7 +84,6 @@ const KANA_VOWEL = {
   び: "i",
   ぴ: "i",
   ぃ: "i",
-  // U-row
   う: "u",
   く: "u",
   す: "u",
@@ -108,7 +101,6 @@ const KANA_VOWEL = {
   ぅ: "u",
   ゅ: "u",
   ゔ: "u",
-  // E-row
   え: "e",
   け: "e",
   せ: "e",
@@ -124,7 +116,6 @@ const KANA_VOWEL = {
   べ: "e",
   ぺ: "e",
   ぇ: "e",
-  // O-row
   お: "o",
   こ: "o",
   そ: "o",
@@ -172,7 +163,6 @@ function toHiragana(str) {
   let res = "";
   for (const ch of out) {
     const code = ch.charCodeAt(0);
-    // Katakana (ァ..ヶ) -> Hiragana
     if (code >= 0x30a1 && code <= 0x30f6) {
       res += String.fromCharCode(code - 0x60);
     } else {
@@ -182,9 +172,6 @@ function toHiragana(str) {
   return res;
 }
 
-/**
- * Convert Japanese text (Hiragana / Katakana / Romaji) into a timed AIUEO phoneme sequence.
- */
 export function textToPhonemes(rawText, speed = 1.0) {
   const text = toHiragana(String(rawText || "").trim());
   const baseDur = 0.125 / Math.max(0.5, Math.min(2.0, speed));
@@ -195,7 +182,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
     const ch = text[i];
     const next = text[i + 1];
 
-    // Pause punctuation
     if ("、,， 　".includes(ch)) {
       items.push({
         vowel: "closed",
@@ -214,7 +200,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
       });
       continue;
     }
-    // Prolonged sound mark (ー / 〜)
     if (ch === "ー" || ch === "〜" || ch === "~") {
       if (items.length > 0 && items[items.length - 1].vowel !== "closed") {
         items[items.length - 1].duration += baseDur * 1.15;
@@ -228,7 +213,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
       }
       continue;
     }
-    // Sokuon (っ) -> crisp brief closed stop
     if (ch === "っ") {
       items.push({
         vowel: "closed",
@@ -238,7 +222,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
       });
       continue;
     }
-    // N sound (ん) -> closed lips briefly
     if (ch === "ん") {
       items.push({
         vowel: "closed",
@@ -249,7 +232,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
       continue;
     }
 
-    // Kana lookup (with palatalized small-kana combination e.g. きゃ -> a, しゅ -> u, しょ -> o)
     let v = KANA_VOWEL[ch];
     if (v) {
       if (next && SMALL_MODIFIERS.has(next)) {
@@ -266,7 +248,6 @@ export function textToPhonemes(rawText, speed = 1.0) {
       continue;
     }
 
-    // Romaji vowel fallback
     const lower = ch.toLowerCase();
     if (VOWELS.includes(lower)) {
       lastVowel = lower;
@@ -286,12 +267,10 @@ export function textToPhonemes(rawText, speed = 1.0) {
     }
   }
 
-  // Always end cleanly with closed mouth
   items.push({ vowel: "closed", open: 0, duration: baseDur * 1.2, accent: 0 });
   return items;
 }
 
-// Rotating natural Japanese phrases for the procedural "おしゃべり" loop motion
 const LOOP_TALK_TIMELINE = textToPhonemes(
   "こんにちは！ねっぷちゃんだよー！えへへ、あいうえおっ！きょうもたのしくおしゃべりしようねー！",
   1.08,
@@ -315,7 +294,6 @@ function sampleTimeline(timeline, timeSec, loop = false) {
   for (const seg of timeline) {
     if (t < acc + seg.duration) {
       const local = (t - acc) / Math.max(0.001, seg.duration);
-      // Natural syllable envelope (quick attack, rounded hold, soft release)
       const env =
         seg.vowel === "closed"
           ? 0
@@ -339,16 +317,13 @@ export class LipSyncController {
     this.energy = 0;
     this.activeVowel = "closed";
 
-    // Manual vowel test override ("auto" | "closed" | "a" | "i" | "u" | "e" | "o")
     this.manualVowel = "auto";
 
-    // Text playback state
     this.textPlaying = false;
     this.textTimeline = [];
     this.textTime = 0;
     this.onTextEnd = null;
 
-    // Microphone real-time lip-sync state
     this.micActive = false;
     this.audioCtx = null;
     this.analyser = null;
@@ -376,7 +351,7 @@ export class LipSyncController {
         const utt = new SpeechSynthesisUtterance(text);
         utt.lang = "ja-JP";
         utt.rate = Math.max(0.7, Math.min(1.5, rate));
-        utt.pitch = 1.25; // Cute mascot pitch
+        utt.pitch = 1.25;
         const voices = window.speechSynthesis.getVoices();
         const jp =
           voices.find(
@@ -386,7 +361,6 @@ export class LipSyncController {
           ) || voices.find((v) => v.lang.startsWith("ja"));
         if (jp) utt.voice = jp;
         utt.onend = () => {
-          // Gently conclude if speech ends slightly early
           if (this.textPlaying) {
             this.textPlaying = false;
             if (this.onTextEnd) this.onTextEnd();
@@ -464,7 +438,6 @@ export class LipSyncController {
       return { vowel: "closed", open: 0, accent: 0 };
     }
 
-    // Estimate AIUEO vowel from coarse formant energy bands (F1 & F2 regions)
     this.analyser.getByteFrequencyData(this.freqBuf);
     const sr = this.audioCtx.sampleRate || 48000;
     const binHz = sr / this.analyser.fftSize;
@@ -476,9 +449,9 @@ export class LipSyncController {
       return s / Math.max(1, b - a + 1);
     };
 
-    const fLow = bandAvg(220, 560); // U, O, I strong low F1
-    const fMid = bandAvg(560, 1250); // A, O strong mid F1
-    const fHigh = bandAvg(1250, 2900); // I, E strong high F2
+    const fLow = bandAvg(220, 560);
+    const fMid = bandAvg(560, 1250);
+    const fHigh = bandAvg(1250, 2900);
     const total = fLow + fMid + fHigh + 1e-4;
     const rLow = fLow / total;
     const rMid = fMid / total;
@@ -494,9 +467,6 @@ export class LipSyncController {
     return { vowel, open, accent: open };
   }
 
-  /**
-   * Step lip-sync state and return smooth blended AIUEO weights + effective open & talkEnergy.
-   */
   step(
     dt,
     {
@@ -549,7 +519,6 @@ export class LipSyncController {
       targetOpen = sliderMouthOpen;
     }
 
-    // Smooth co-articulation blend across all 5 vowels
     const rate = 1 - Math.exp(-22 * dt);
     for (const v of VOWELS) {
       const goal = targetVowel === v && targetOpen > 0.04 ? 1.0 : 0.0;

@@ -16,7 +16,6 @@ const draw = (extra: object) => {
   drawMoodMarks(ctx, { extra, time: 0 }, 0, NO_PARALLAX);
   return ctx.calls;
 };
-// 1 つの印は、形を 1 回だけ塗る
 const marks = (extra: object) =>
   draw(extra).filter(({ name }) => name === "fill");
 

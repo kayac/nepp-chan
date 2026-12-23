@@ -1,6 +1,5 @@
 import type { Face } from "./emotionMotions";
 
-/** これより短い音の途切れは、話し続けているとみなす */
 export const PAUSE_MS = 700;
 
 export interface ReplyTiming {

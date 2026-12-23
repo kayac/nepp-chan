@@ -27,7 +27,6 @@ const SILENT = [0, 0, 0];
 // 下げないと、どの音でも口が開ききり、本物のような差が出ない
 const LOUDNESS = 0.5;
 
-/** SDK と同じく、声の範囲だけを決まった本数に詰め直す */
 export const voiceRange = (spectrum: Uint8Array, sampleRate: number) => {
   const binHz = sampleRate / 2 / spectrum.length;
   return Uint8Array.from({ length: BINS }, (_, i) => {

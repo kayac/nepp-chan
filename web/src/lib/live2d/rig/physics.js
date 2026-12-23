@@ -1,5 +1,3 @@
-// Second-order spring-damper physics, auto-blink, breathing & procedural motions
-
 import { createMotionOutput, MOTION_BY_ID } from "./motions.js";
 
 // Between about 0.06 and 0.3 the squashed open eye and the closed-eye stroke are drawn half-blended, which reads as
@@ -73,7 +71,6 @@ class Spring1D {
       (target - this.x) * this.stiffness - this.v * this.damping + impulse;
     this.v += force * dt;
     this.x += this.v * dt;
-    // Clamp extreme instability
     if (this.x > 4) this.x = 4;
     if (this.x < -4) this.x = -4;
     return this.x;
@@ -100,12 +97,10 @@ export class RigPhysics {
     this.armSwitchL = new ArmSwitch();
     this.armSwitchR = new ArmSwitch();
 
-    // Auto-blink state
     this.blinkTimer = 2.4;
     this.blinkPhase = -1; // -1 = idle, 0..1 = blinking
     this.blinkDuration = 0.16;
 
-    // Independent spring oscillators
     this.springs = {
       hairFront: new Spring1D(135, 11),
       hairSideL: new Spring1D(105, 9.5),
@@ -169,12 +164,10 @@ export class RigPhysics {
       motionDef?.duration && this.motionTime >= motionDef.duration,
     );
 
-    // Organic breathing signal (0..1)
     const breathSpeed = state.extra.sleepZzz > 0.5 ? 1.35 : 2.15;
     const breathWave = 0.5 - 0.5 * Math.cos(this.time * breathSpeed);
     const breathAmt = state.params.breath * breathWave;
 
-    // Auto-blink evaluation
     let blinkMult = 1.0;
     if (state.autoBlink && state.extra.sleepZzz < 0.5) {
       if (this.blinkPhase < 0) {
@@ -188,14 +181,12 @@ export class RigPhysics {
         if (this.blinkPhase >= 1) {
           this.blinkPhase = -1;
         } else {
-          // Smooth close & open curve
           const c = Math.sin(this.blinkPhase * Math.PI);
           blinkMult = 1 - c ** 0.75;
         }
       }
     }
 
-    // Combined effective pose values (user sliders + mouse tracking + active motion)
     const mouseHeadX = state.mouseTrack ? state.mouse.x * 16 : 0;
     const mouseHeadY = state.mouseTrack ? state.mouse.y * 12 : 0;
     const mouseHeadZ = state.mouseTrack ? -state.mouse.x * 5 : 0;
@@ -216,7 +207,6 @@ export class RigPhysics {
       isSpeaking: false,
     };
 
-    // Subtle lively head & arm emphasis when speaking via text/mic lip-sync
     const speakPulse =
       lip.isSpeaking && state.activeMotion !== "talk" ? lip.energy : 0;
     const speakHeadY = speakPulse * Math.sin(this.time * 8.5) * 3.2;
@@ -268,7 +258,6 @@ export class RigPhysics {
     );
     const wind = clamp(state.params.wind + motion.windAdd, -1.4, 1.4);
 
-    // Compute velocities for secondary spring impulses
     const vHeadX = (headX - this.prevHeadX) / safeDt;
     const vHeadY = (headY - this.prevHeadY) / safeDt;
     const vHeadZ = (headZ - this.prevHeadZ) / safeDt;
@@ -284,7 +273,6 @@ export class RigPhysics {
     const phys = state.params.physicsStrength;
     const swayMult = state.params.hairTailSway;
 
-    // Multi-frequency wind flutter
     const windFlutter =
       wind *
       (0.85 +
@@ -296,7 +284,6 @@ export class RigPhysics {
       swayMult *
       (0.35 + 0.65 * Math.min(1, phys + 0.25));
 
-    // Gravity + inertia targets for hair, scarf, beret, ear, tail
     const headTiltRad = (headZ * Math.PI) / 180;
     const lateralImpulse =
       (-vHeadX * 0.032 - vHeadZ * 0.045 - vBodyX * 2.1) * phys;

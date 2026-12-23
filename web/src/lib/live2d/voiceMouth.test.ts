@@ -4,7 +4,6 @@ import { mouthFromVoice, type VoiceFrame, VoiceLipSync } from "./voiceMouth";
 const MAX_HZ = 8000;
 const BINS = 800;
 
-/** low / mid / high は、口の形を見分ける 3 つの帯域の強さ */
 const frame = (
   [low, mid, high]: [number, number, number],
   { openness = 0.6, minHz = 0 } = {},

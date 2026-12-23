@@ -2,7 +2,6 @@ import { vi } from "vitest";
 
 type Size = Pick<DOMRectReadOnly, "width" | "height">;
 
-/** jsdom に ResizeObserver が無いので置き換える。返す関数を呼ぶと、見張っている要素の大きさが変わる */
 export const stubResizeObserver = () => {
   const observers = new Set<(size: Size) => void>();
   vi.stubGlobal(

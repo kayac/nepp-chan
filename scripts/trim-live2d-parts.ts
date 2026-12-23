@@ -80,6 +80,5 @@ const offsets = Object.fromEntries(
   ),
 );
 await writeFile(OFFSETS_FILE, `${JSON.stringify(offsets, null, 2)}\n`);
-// 切り詰めた位置は元の PNG からしか分からない。書き終えるまで消さない
 await Promise.all(trimmed.map(({ path }) => rm(path)));
 console.log(`切り詰めて WebP にした画像: ${trimmed.length}`);

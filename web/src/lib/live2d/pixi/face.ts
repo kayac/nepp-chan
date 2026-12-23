@@ -95,7 +95,6 @@ export class Face {
     for (const side of SIDES) this.#eyes[side].destroy();
   }
 
-  /** 顔を描き、painter より先に target へ描いておくバッファを返す */
   draw(painter: Painter, stance: Stance) {
     const openEyes = SIDES.filter((side) => isOpen(stance.pose, side));
     for (const side of openEyes) this.#paintOpenEye(side, stance);
@@ -292,7 +291,6 @@ export class Face {
       );
   }
 
-  // 口の中と牙は、上唇の線と、下ろした下唇の線のあいだにだけ見える
   #clipBetweenLips(painter: Painter, drop: number, width: number) {
     const { x: ax, y: ay } = MOUTH_ANCHOR;
     const sx = (x: number) => ax + (x - ax) * width;

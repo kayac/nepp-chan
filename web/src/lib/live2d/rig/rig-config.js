@@ -1,8 +1,5 @@
-// Live2D-Style Rig Configuration for Nepp-chan (1024x1024 normalized space)
-
 export const MODEL_SIZE = 1024;
 
-// Key anatomical pivots in 1024x1024 source coordinates
 export const PIVOTS = {
   feet: { x: 418, y: 975 },
   waist: { x: 418, y: 760 },
@@ -30,8 +27,8 @@ export const PIVOTS = {
   tail: { x: 562, y: 882 },
 };
 
-// Joint circle centres of the jointed arm as painted, straight out horizontally in the 1024 model space. The shoulder is
-// drawn at the resting arm's shoulder centre (renderer shoulderCentre), not where it was painted.
+// Joint circle centres of the jointed arm as painted, straight out horizontally in the 1024 model space.
+// rigScene draws the shoulder at the resting arm's shoulder centre, not where it was painted.
 export const ARM_B_JOINTS = {
   left: {
     shoulder: { x: 305, y: 540 },
@@ -45,7 +42,6 @@ export const ARM_B_JOINTS = {
   },
 };
 
-// All 29 transparent PNG parts in back-to-front draw order
 export const PARTS = [
   {
     id: "tail",
@@ -478,7 +474,6 @@ export const PARTS = [
   },
 ];
 
-// Parameter definitions matching all requested Right Panel sliders
 export const PARAM_GROUPS = [
   {
     title: "頭部（Head）",
@@ -661,7 +656,6 @@ export function createDefaultParams() {
   return out;
 }
 
-// Expression presets
 export const EXPRESSIONS = [
   {
     id: "normal",

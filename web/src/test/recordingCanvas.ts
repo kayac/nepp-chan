@@ -4,7 +4,6 @@ interface Call {
   alpha: number;
 }
 
-/** 描画命令を順に覚える 2D コンテキスト。jsdom には canvas の描画が無い */
 export const createRecordingContext = () => {
   const calls: Call[] = [];
   let state = { alpha: 1 };
@@ -19,7 +18,6 @@ export const createRecordingContext = () => {
       state = saved.pop() ?? state;
     },
     createRadialGradient: () => ({ addColorStop: () => undefined }),
-    // どの画素も塗られている絵として読ませる
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       width,
       height,

@@ -1,4 +1,3 @@
-// Motion library for Nepp-chan. DOM-free so it can move to the web app as-is.
 // duration: seconds for a one-shot motion, null for a loop.
 // Above an arm raise of 0.58 the jointed arm replaces the resting arm and below 0.5 the resting arm comes back
 // (expression lift included); between the two, whichever arm is showing stays.
@@ -99,7 +98,6 @@ function bowPose(o, e) {
 }
 
 export const MOTION_LIBRARY = [
-  // あいさつ
   {
     id: "wave_hello",
     label: "手を振る",
@@ -169,7 +167,6 @@ export const MOTION_LIBRARY = [
       o.cheekAdd = 0.15 * e;
     },
   },
-  // 相づち・聞く
   {
     id: "nod",
     label: "うなずき（くり返し）",
@@ -251,7 +248,6 @@ export const MOTION_LIBRARY = [
       closeEyes(o, 0.2);
     },
   },
-  // 考える
   {
     id: "tilt",
     label: "首かしげ",
@@ -334,7 +330,6 @@ export const MOTION_LIBRARY = [
       o.tailWagAdd = 0.5 * pop;
     },
   },
-  // 喜ぶ
   {
     id: "hop",
     label: "ぴょん（くり返し）",
@@ -407,7 +402,6 @@ export const MOTION_LIBRARY = [
       o.bodyX = Math.sin(t * 7) * 0.04 * e;
     },
   },
-  // 驚く
   {
     id: "surprised_jump",
     label: "びっくり（跳び上がる）",
@@ -447,7 +441,6 @@ export const MOTION_LIBRARY = [
       o.armRaiseAdd = 0.3 * e;
     },
   },
-  // 謝る・困る
   {
     id: "apologize",
     label: "ごめんなさい",
@@ -502,7 +495,6 @@ export const MOTION_LIBRARY = [
       o.tailWagAdd = -0.3 * e;
     },
   },
-  // 案内する・説明する
   {
     id: "guide_point",
     label: "こちらです（案内）",
@@ -577,7 +569,6 @@ export const MOTION_LIBRARY = [
       o.tailWagAdd = Math.sin(t * 4.0) * 0.22;
     },
   },
-  // 照れる
   {
     id: "shy_fidget",
     label: "もじもじ",
@@ -617,7 +608,6 @@ export const MOTION_LIBRARY = [
       o.armRaiseRAdd = 0.3 * e;
     },
   },
-  // 応援する
   {
     id: "cheer",
     label: "がんばれ！",
@@ -660,7 +650,6 @@ export const MOTION_LIBRARY = [
       o.mouthOpen = 0.5 * pump;
     },
   },
-  // 待機・その他
   {
     id: "look_around",
     label: "きょろきょろ",

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { frownLips } from "./frown-mouth";
 
-// 口角の上がった口。左右の端が中央より上にある
 const SMILE = [
   [330, 360, 365],
   [350, 372, 410],
