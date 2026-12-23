@@ -13,7 +13,7 @@ const srcOf = (character: Parameters<typeof partSources>[0], partId: string) =>
 
 describe("partSources", () => {
   it("差し替えが無ければ基本の絵を使う", () => {
-    expect(srcOf(NEPPCHAN, "beret")).toBe("/live2d/neppchan/beret.png");
+    expect(srcOf(NEPPCHAN, "beret")).toBe("/live2d/neppchan/beret.webp");
   });
 
   it("差し替えた部品だけが変わり、ほかは基本の絵のまま", () => {
@@ -23,7 +23,7 @@ describe("partSources", () => {
     };
     expect(srcOf(costume, "beret")).toBe("/live2d/costume/hat.png");
     expect(srcOf(costume, "scarf_collar")).toBe(
-      "/live2d/neppchan/scarf_collar.png",
+      "/live2d/neppchan/scarf_collar.webp",
     );
   });
 
@@ -42,7 +42,7 @@ describe("partSources", () => {
   describe("切り詰めた画像の位置", () => {
     const trimmed: Character = {
       basePath: "/live2d/neppchan",
-      trimOffsets: { "beret.png": { x: 262, y: 0 } },
+      trimOffsets: { "beret.webp": { x: 262, y: 0 } },
     };
     const atOf = (character: Character, partId: string) =>
       partSources(character).find(({ id }) => id === partId)?.at;
@@ -94,18 +94,18 @@ describe("loadPartImages", () => {
   it("部品 id をキーに画像を返す", async () => {
     const images = await loadPartImages(NEPPCHAN);
     expect(Object.keys(images)).toHaveLength(partSources(NEPPCHAN).length);
-    expect(images.beret.src).toBe("/live2d/neppchan/beret.png");
+    expect(images.beret.src).toBe("/live2d/neppchan/beret.webp");
   });
 
   it("1 枚でも読めなければ、その画像を示して失敗する", async () => {
-    failing = "/live2d/neppchan/beret.png";
+    failing = "/live2d/neppchan/beret.webp";
     await expect(loadPartImages(NEPPCHAN)).rejects.toThrow(failing);
   });
 
   it("位置を添えた画像は、切り詰める前と同じ所に描かれる", async () => {
     const images = await loadPartImages({
       basePath: "/live2d/neppchan",
-      trimOffsets: { "beret.png": { x: 262, y: 0 } },
+      trimOffsets: { "beret.webp": { x: 262, y: 0 } },
     });
     const drawImage = vi.fn();
     const ctx = { drawImage } as unknown as CanvasRenderingContext2D;

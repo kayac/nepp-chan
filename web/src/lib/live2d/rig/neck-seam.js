@@ -1,6 +1,6 @@
 import { PIVOTS } from "./rig-config.js";
 
-// 顎の輪郭の線の中心（face_base.png の座標）。真ん中は、絵には線が無く、首の帯だけがある
+// 顎の輪郭の線の中心（face_base.webp の座標）。真ん中は、絵には線が無く、首の帯だけがある
 const JAW = [
   [256, 370],
   [266, 384],
@@ -91,7 +91,7 @@ const belowJaw = (offset) => [
   [GAP.from, GAP.bottom],
 ];
 
-// face_base.png には、顎の下にのぞく首が焼き付いている。分けないと、頭と一緒にマフラーの上へ乗る
+// face_base.webp には、顎の下にのぞく首が焼き付いている。分けないと、頭と一緒にマフラーの上へ乗る
 export const splitNeckArt = ({ face_base, scarf_collar, neck }) => ({
   face_base: repaint(face_base, (ctx) => {
     ctx.globalCompositeOperation = "destination-out";
