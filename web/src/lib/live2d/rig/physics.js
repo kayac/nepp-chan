@@ -83,9 +83,7 @@ class Spring1D {
 }
 
 export class RigPhysics {
-  // hairChain false: the hair before the pendulum change (no tip link, no extra pull from head turns)
-  constructor({ hairChain = true } = {}) {
-    this.hairChain = hairChain;
+  constructor() {
     this.time = 0;
     this.motionTime = 0;
     this.prevHeadX = 0;
@@ -288,9 +286,7 @@ export class RigPhysics {
     const lateralImpulse =
       (-vHeadX * 0.032 - vHeadZ * 0.045 - vBodyX * 2.1) * phys;
     // Hair hangs from the turning head, so a head turn swings it much harder than it nudges the ear or beret.
-    const hairImpulse = this.hairChain
-      ? lateralImpulse + -vHeadX * HAIR_TURN_INERTIA * phys
-      : lateralImpulse;
+    const hairImpulse = lateralImpulse - vHeadX * HAIR_TURN_INERTIA * phys;
     const verticalImpulse = (-vHeadY * 0.032 - vHopY * 0.015) * phys;
 
     const hairFrontTarget =
@@ -367,9 +363,7 @@ export class RigPhysics {
         phys,
     };
     for (const [key, tip] of Object.entries(this.hairTips)) {
-      physOut[`${key}Tip`] = this.hairChain
-        ? (tip.step(s[key].x, 0, safeDt) - s[key].x) * phys
-        : 0;
+      physOut[`${key}Tip`] = (tip.step(s[key].x, 0, safeDt) - s[key].x) * phys;
     }
 
     const eyeLeftOpen = clamp(
@@ -441,5 +435,5 @@ export class RigPhysics {
 }
 
 function clamp(v, min, max) {
-  return v < min ? min : v > max ? max : v;
+  return Math.min(max, Math.max(min, v));
 }

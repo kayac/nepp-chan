@@ -72,28 +72,6 @@
   },
   "overrides": [
     {
-      "includes": [
-        "web/src/lib/live2d/rig/frown-mouth.js",
-        "web/src/lib/live2d/rig/lipsync.js",
-        "web/src/lib/live2d/rig/motions.js",
-        "web/src/lib/live2d/rig/physics.js"
-      ],
-      "linter": {
-        "rules": {
-          "complexity": {
-            "useMathMinMax": "off",
-            "useOptionalChain": "off"
-          },
-          "correctness": {
-            "noUnusedVariables": "off"
-          },
-          "suspicious": {
-            "useIterableCallbackReturn": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {

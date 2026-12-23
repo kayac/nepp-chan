@@ -388,7 +388,7 @@ export class LipSyncController {
 
   async startMic() {
     if (this.micActive) return true;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("このブラウザではマイク入力が利用できません。");
     }
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });

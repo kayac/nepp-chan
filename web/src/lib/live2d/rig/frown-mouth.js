@@ -57,8 +57,9 @@ export function frownLips(
 }
 
 export function drawFrownMouth(ctx, inside, lips, hx, headParallax, open) {
-  const trace = (points) =>
-    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  const trace = (points) => {
+    for (const [x, y] of points) ctx.lineTo(x, y);
+  };
   const upper = lips.map(({ x, upper }) => [x, upper]);
   const lower = lips.map(({ x, lower }) => [x, lower]).reverse();
 

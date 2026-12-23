@@ -49,7 +49,7 @@ export function createMotionOutput() {
   };
 }
 
-const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => {
   const c = clamp01(x);
   return c * c * (3 - 2 * c);
