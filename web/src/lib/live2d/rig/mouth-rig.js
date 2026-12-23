@@ -1,3 +1,5 @@
+import { MODEL_SIZE } from "./rig-config.js";
+
 // Live2D-style mouth: one upper lip line, one lower lip line, the mouth interior clipped between them, and a fang.
 // Vowels are shapes of the same parts (how far the lower lip drops, how wide the mouth gets), blended by the
 // vowel weights, so moving between vowels morphs one mouth instead of cross-fading two pictures.
@@ -45,29 +47,41 @@ export function mouthShape(openW, weights) {
   };
 }
 
-// Per-column lip lines read from the part images once: the upper line's middle and the lower line's bottom edge.
-export function lipProfiles(upperImg, lowerImg) {
-  const read = (img) => {
-    const c = document.createElement("canvas");
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    const cx = c.getContext("2d", { willReadFrequently: true });
-    cx.drawImage(img, 0, 0);
-    return cx.getImageData(0, 0, c.width, c.height);
+const alphaReader = ({ image, at }) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const { data, width, height } = ctx.getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  return (x, y) => {
+    const col = x - at.x;
+    const row = y - at.y;
+    const inside = col >= 0 && col < width && row >= 0 && row < height;
+    return inside ? data[(row * width + col) * 4 + 3] : 0;
   };
-  const u = read(upperImg);
-  const l = read(lowerImg);
+};
+
+// Per-column lip lines read from the part images once: the upper line's middle and the lower line's bottom edge.
+export function lipProfiles(upperPart, lowerPart) {
+  const upper = alphaReader(upperPart);
+  const lower = alphaReader(lowerPart);
   const cols = [];
-  for (let x = 0; x < u.width; x++) {
+  for (let x = 0; x < MODEL_SIZE; x++) {
     let uSum = 0;
     let uN = 0;
     let lMax = -1;
     for (let y = 300; y < 460; y++) {
-      if (u.data[(y * u.width + x) * 4 + 3] > 80) {
+      if (upper(x, y) > 80) {
         uSum += y;
         uN++;
       }
-      if (l.data[(y * l.width + x) * 4 + 3] > 80) lMax = y;
+      if (lower(x, y) > 80) lMax = y;
     }
     if (uN > 0 && lMax >= 0) cols.push([x, uSum / uN, lMax]);
   }

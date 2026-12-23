@@ -1,5 +1,5 @@
 import type { Camera, Size } from "./camera";
-import type { PartImages } from "./character";
+import type { Parts } from "./character";
 import {
   approachPoint,
   FOLLOW_RATE,
@@ -9,60 +9,44 @@ import {
   OwnGaze,
 } from "./gaze";
 import { BlendedPhysics } from "./motionBlend";
-import { lipProfiles } from "./rig/mouth-rig";
-import { splitNeckArt } from "./rig/neck-seam";
-import { RigRenderer } from "./rig/renderer";
-import { createDefaultParams, EXPRESSIONS, PARTS } from "./rig/rig-config";
-import { drawTrimmedInPlace, toFullFrame } from "./trimmedParts";
+import { RigRenderer } from "./pixi/rigRenderer";
+import { createDefaultParams, EXPRESSIONS } from "./rig/rig-config";
 import { VoiceLipSync, type VoiceSource } from "./voiceMouth";
-
-export const TALK_MOTION = "talk";
 
 export interface Motion {
   id: string;
   repeat?: boolean;
 }
 
-export type Rig = ReturnType<typeof createRig>;
+export type Rig = Awaited<ReturnType<typeof createRig>>;
 
 interface Options {
-  canvas: HTMLCanvasElement;
-  images: PartImages;
+  container: HTMLElement;
+  parts: Parts;
   cameraFor: (size: Size) => Camera;
 }
 
 const STILL_STEP = 1 / 60;
 const STILL_FRAMES = 96;
+// 120Hz の画面では 1 コマおきに描く。毎コマ描いても、電池と熱が増えるだけ
+const MIN_FRAME_MS = 10;
 
 const clampUnit = (x: number) => Math.min(1, Math.max(-1, x));
 
-export const createRig = ({ canvas, images, cameraFor }: Options) => {
-  // splitNeckArt と lipProfiles は、全面の座標で画素を読む
-  const full = {
-    face_base: toFullFrame(images.face_base),
-    scarf_collar: toFullFrame(images.scarf_collar),
-    neck: toFullFrame(images.neck),
-    mouth3_upper: toFullFrame(images.mouth3_upper),
-    mouth3_lower: toFullFrame(images.mouth3_lower),
-  };
-  const parts = { ...images, ...splitNeckArt(full) };
-  const renderer = new RigRenderer(canvas);
-  renderer.lipCols = lipProfiles(full.mouth3_upper, full.mouth3_lower);
-  // iOS Safari は、canvas の画素を GC されるまで抱えたままにする
-  for (const frame of Object.values(full)) {
-    frame.width = 0;
-    frame.height = 0;
-  }
-  for (const ctx of [
-    renderer.ctx,
-    renderer.eyeCtxL,
-    renderer.eyeCtxR,
-    renderer.headCtx,
-  ]) {
-    drawTrimmedInPlace(ctx);
-  }
+// WebGL の renderer は、破棄するとき canvas の context を失わせる。作り直しで同じ canvas を使い回さない
+export const createRig = async ({ container, parts, cameraFor }: Options) => {
+  const canvas = document.createElement("canvas");
+  Object.assign(canvas.style, {
+    display: "block",
+    width: "100%",
+    height: "100%",
+  });
+  container.append(canvas);
+  const renderer = await RigRenderer.create(canvas, parts).catch((error) => {
+    canvas.remove();
+    throw error;
+  });
   const lipSync = new VoiceLipSync();
-  const visible = Object.fromEntries(PARTS.map((p) => [p.id, p.visible]));
   const state = {
     params: createDefaultParams(),
     extra: { ...EXPRESSIONS[0].extra },
@@ -92,15 +76,14 @@ export const createRig = ({ canvas, images, cameraFor }: Options) => {
   };
 
   const draw = () => {
-    if (!pose) return;
-    const size = renderer.pendingSize ?? {
-      width: renderer.viewW,
-      height: renderer.viewH,
-    };
-    renderer.render(parts, visible, pose, cameraFor(size));
+    if (pose) renderer.render(pose, cameraFor(renderer.size));
   };
 
   const tick = (now: number) => {
+    if (now - previous < MIN_FRAME_MS) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - previous) / 1000));
     previous = now;
     if (gaze) {
@@ -194,16 +177,19 @@ export const createRig = ({ canvas, images, cameraFor }: Options) => {
   window.addEventListener("pointermove", lookAt);
   document.documentElement.addEventListener("pointerleave", lookAhead);
 
-  // 静止画のときは毎フレームの描画が無く、renderer が受け取った新しい大きさが反映されない
-  const stillResize = new ResizeObserver(() => {
+  // 静止画のときは毎フレームの描画が無い。新しい大きさも、失って戻った WebGL の context も、描き直すまで映らない
+  const redrawIfStill = () => {
     if (reducedMotion) draw();
-  });
+  };
+  const stillResize = new ResizeObserver(redrawIfStill);
   stillResize.observe(canvas);
+  canvas.addEventListener("webglcontextrestored", redrawIfStill);
 
   const destroy = () => {
     cancelAnimationFrame(frame);
     stillResize.disconnect();
-    renderer.resizeObserver.disconnect();
+    renderer.destroy();
+    canvas.remove();
     window.removeEventListener("pointerdown", press);
     window.removeEventListener("pointerup", release);
     window.removeEventListener("pointercancel", release);

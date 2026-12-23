@@ -2,8 +2,8 @@ import { cn } from "@nepp-chan/shared/lib/class-merge";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
 import type { Camera, Size } from "~/lib/live2d/camera";
-import { type Character, loadPartImages } from "~/lib/live2d/character";
-import { createRig, type Motion, type Rig } from "~/lib/live2d/createRig";
+import { type Character, loadParts } from "~/lib/live2d/character";
+import type { Motion, Rig } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 
@@ -31,22 +31,26 @@ export const Live2DCanvas = ({
   fallback,
   className,
 }: Props) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const [rig, setRig] = useState<Rig | null>(null);
   const [failed, setFailed] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = boxRef.current;
+    if (!container) return;
     let disposed = false;
     let created: Rig | null = null;
     setFailed(false);
-    loadPartImages(character)
-      .then((images) => {
-        if (disposed) return;
-        created = createRig({ canvas, images, cameraFor });
-        setRig(created);
+    Promise.all([loadParts(character), import("~/lib/live2d/createRig")])
+      .then(([parts, { createRig }]) =>
+        disposed ? null : createRig({ container, parts, cameraFor }),
+      )
+      .then((made) => {
+        if (!made) return;
+        if (disposed) return made.destroy();
+        created = made;
+        setRig(made);
       })
       .catch((error) => {
         if (disposed) return;
@@ -82,8 +86,8 @@ export const Live2DCanvas = ({
 
   return (
     <>
-      <canvas
-        ref={canvasRef}
+      <div
+        ref={boxRef}
         role="img"
         aria-label={label}
         className={cn(

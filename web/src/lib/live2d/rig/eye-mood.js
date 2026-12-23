@@ -87,14 +87,13 @@ export function drawLoweredLid(ctx, side, closedImg, pivot, extra, open) {
   ctx.restore();
 }
 
-/** Water along the lower lid and trembling highlights, kept inside the painted eye. */
+/** Water along the lower lid and trembling highlights. The caller keeps them inside the painted eye. */
 export function wetEye(ctx, side, amount = 0, time = 0) {
   if (amount < 0.02) return;
   const { x, rx } = OPENINGS[side];
   const level = 25 - 9 * amount;
   const wave = (u) => Math.sin(u * 5 + time * 3.4) * 1.4;
   ctx.save();
-  ctx.globalCompositeOperation = "source-atop";
   ctx.globalAlpha = Math.min(1, amount);
   ctx.beginPath();
   ctx.moveTo(x - rx - 2, 40);

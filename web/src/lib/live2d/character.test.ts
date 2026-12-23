@@ -1,12 +1,6 @@
 import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  type Character,
-  loadPartImages,
-  NEPPCHAN,
-  partSources,
-} from "./character";
-import { drawTrimmedInPlace } from "./trimmedParts";
+import { type Character, loadParts, NEPPCHAN, partSources } from "./character";
 
 const srcOf = (character: Parameters<typeof partSources>[0], partId: string) =>
   partSources(character).find(({ id }) => id === partId)?.src;
@@ -65,7 +59,7 @@ describe("partSources", () => {
   });
 });
 
-describe("loadPartImages", () => {
+describe("loadParts", () => {
   let failing = "";
 
   beforeEach(() => {
@@ -91,28 +85,19 @@ describe("loadPartImages", () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("部品 id をキーに画像を返す", async () => {
-    const images = await loadPartImages(NEPPCHAN);
-    expect(Object.keys(images)).toHaveLength(partSources(NEPPCHAN).length);
-    expect(images.beret.src).toBe("/live2d/neppchan/beret.webp");
+  it("部品 id をキーに、画像と切り詰めた位置を返す", async () => {
+    const parts = await loadParts({
+      basePath: "/live2d/neppchan",
+      trimOffsets: { "beret.webp": { x: 262, y: 0 } },
+    });
+    expect(Object.keys(parts)).toHaveLength(partSources(NEPPCHAN).length);
+    expect(parts.beret.image.src).toBe("/live2d/neppchan/beret.webp");
+    expect(parts.beret.at).toEqual({ x: 262, y: 0 });
+    expect(parts.scarf_collar.at).toEqual({ x: 0, y: 0 });
   });
 
   it("1 枚でも読めなければ、その画像を示して失敗する", async () => {
     failing = "/live2d/neppchan/beret.webp";
-    await expect(loadPartImages(NEPPCHAN)).rejects.toThrow(failing);
-  });
-
-  it("位置を添えた画像は、切り詰める前と同じ所に描かれる", async () => {
-    const images = await loadPartImages({
-      basePath: "/live2d/neppchan",
-      trimOffsets: { "beret.webp": { x: 262, y: 0 } },
-    });
-    const drawImage = vi.fn();
-    const ctx = { drawImage } as unknown as CanvasRenderingContext2D;
-    drawTrimmedInPlace(ctx);
-
-    ctx.drawImage(images.beret, 0, 0);
-
-    expect(drawImage).toHaveBeenCalledWith(images.beret, 262, 0);
+    await expect(loadParts(NEPPCHAN)).rejects.toThrow(failing);
   });
 });

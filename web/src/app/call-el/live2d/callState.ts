@@ -1,4 +1,4 @@
-import { type Motion, TALK_MOTION } from "~/lib/live2d/createRig";
+import type { Motion } from "~/lib/live2d/createRig";
 
 export const CALL_STATES = [
   "idle",
@@ -35,7 +35,7 @@ export const CALL_VIEWS: Record<CallState, CallView> = {
   speaking: {
     statusText: "話しています",
     buttonLabel: "切る",
-    motion: { id: TALK_MOTION },
+    motion: { id: "talk" },
   },
   ended: {
     statusText: "通話が終了しました",

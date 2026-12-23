@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadPartImages, NEPPCHAN } from "~/lib/live2d/character";
-import { createRig, type Motion } from "~/lib/live2d/createRig";
+import { loadParts, NEPPCHAN, type Parts } from "~/lib/live2d/character";
+import { createRig, type Motion, type Rig } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 import { Live2DCanvas } from "./Live2DCanvas";
@@ -9,7 +9,7 @@ import { Live2DCanvas } from "./Live2DCanvas";
 vi.mock("~/lib/live2d/createRig", () => ({ createRig: vi.fn() }));
 vi.mock("~/lib/live2d/character", async (importOriginal) => ({
   ...(await importOriginal<typeof import("~/lib/live2d/character")>()),
-  loadPartImages: vi.fn(),
+  loadParts: vi.fn(),
 }));
 
 const rig = {
@@ -45,8 +45,8 @@ const canvas = (
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(createRig).mockReturnValue(rig);
-  vi.mocked(loadPartImages).mockResolvedValue({});
+  vi.mocked(createRig).mockResolvedValue(rig);
+  vi.mocked(loadParts).mockResolvedValue({});
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
     addEventListener: vi.fn(),
@@ -68,7 +68,7 @@ describe("Live2DCanvas", () => {
     await waitFor(() => expect(rig.setMotion).toHaveBeenCalled());
     rerender(canvas(TALK));
     expect(rig.setMotion).toHaveBeenLastCalledWith(TALK);
-    expect(loadPartImages).toHaveBeenCalledTimes(1);
+    expect(loadParts).toHaveBeenCalledTimes(1);
   });
 
   it("同じ動きでも、新しく渡せばもう一度させる", async () => {
@@ -98,7 +98,18 @@ describe("Live2DCanvas", () => {
 
   it("読み込みに失敗すると fallback を出す", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    vi.mocked(loadPartImages).mockRejectedValue(new Error("not found"));
+    vi.mocked(loadParts).mockRejectedValue(new Error("not found"));
+    render(canvas(BREEZE));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "表示できません",
+    );
+  });
+
+  it("描画を始められないと fallback を出す", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(createRig).mockRejectedValue(
+      new Error("WebGL2 is not supported"),
+    );
     render(canvas(BREEZE));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "表示できません",
@@ -107,14 +118,29 @@ describe("Live2DCanvas", () => {
 
   it("画面を離れると描画を止める", async () => {
     const { unmount } = render(canvas(BREEZE));
-    await waitFor(() => expect(createRig).toHaveBeenCalled());
+    await waitFor(() => expect(rig.setMotion).toHaveBeenCalled());
     unmount();
     expect(rig.destroy).toHaveBeenCalledTimes(1);
   });
 
+  it("描画の準備中に画面を離れたら、できた描画をすぐ片付ける", async () => {
+    let finish = (_: Rig) => {};
+    vi.mocked(createRig).mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { unmount } = render(canvas(BREEZE));
+    await waitFor(() => expect(createRig).toHaveBeenCalled());
+    unmount();
+    finish(rig);
+    await waitFor(() => expect(rig.destroy).toHaveBeenCalledTimes(1));
+    expect(rig.setMotion).not.toHaveBeenCalled();
+  });
+
   it("読み込み中に画面を離れたら描画を始めない", async () => {
-    let finish = (_: Record<string, HTMLImageElement>) => {};
-    vi.mocked(loadPartImages).mockReturnValue(
+    let finish = (_: Parts) => {};
+    vi.mocked(loadParts).mockReturnValue(
       new Promise((resolve) => {
         finish = resolve;
       }),

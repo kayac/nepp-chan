@@ -1,7 +1,6 @@
 import type { Point } from "./camera";
 import neppchanTrimOffsets from "./neppchanTrimOffsets.json";
 import { PARTS } from "./rig/rig-config";
-import { placeTrimmed } from "./trimmedParts";
 
 export interface Character {
   basePath: string;
@@ -26,7 +25,12 @@ export const partSources = ({
       : { id, src: `${basePath}/${file}`, at: trimOffsets[file] };
   });
 
-export type PartImages = Record<string, HTMLImageElement>;
+export interface Part {
+  image: HTMLImageElement;
+  at: Point;
+}
+
+export type Parts = Record<string, Part>;
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -36,14 +40,12 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-export const loadPartImages = async (
-  character: Character,
-): Promise<PartImages> =>
+export const loadParts = async (character: Character): Promise<Parts> =>
   Object.fromEntries(
     await Promise.all(
-      partSources(character).map(async ({ id, src, at }) => {
-        const image = await loadImage(src);
-        return [id, at ? placeTrimmed(image, at) : image] as const;
-      }),
+      partSources(character).map(async ({ id, src, at = { x: 0, y: 0 } }) => [
+        id,
+        { image: await loadImage(src), at },
+      ]),
     ),
   );

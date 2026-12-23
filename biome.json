@@ -76,8 +76,7 @@
         "web/src/lib/live2d/rig/frown-mouth.js",
         "web/src/lib/live2d/rig/lipsync.js",
         "web/src/lib/live2d/rig/motions.js",
-        "web/src/lib/live2d/rig/physics.js",
-        "web/src/lib/live2d/rig/renderer.js"
+        "web/src/lib/live2d/rig/physics.js"
       ],
       "linter": {
         "rules": {

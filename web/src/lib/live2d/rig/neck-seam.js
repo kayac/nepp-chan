@@ -45,22 +45,24 @@ const NECK_SHADE = { color: "221, 207, 198", full: 432, none: 462 };
 const SHADE_DEPTH = { rest: 7, perDrop: 0.22, max: 17 };
 const FOLLOW = { down: 0.45, up: 0.3, tilt: 0.5 };
 
-const repaint = (img, paint) => {
+// at は切り詰めた絵の左上。描く座標は全面のまま
+const repaint = ({ image, at }, paint) => {
   const canvas = document.createElement("canvas");
-  canvas.width = img.width;
-  canvas.height = img.height;
+  canvas.width = image.width;
+  canvas.height = image.height;
   const ctx = canvas.getContext("2d");
-  ctx.drawImage(img, 0, 0);
-  paint(ctx, canvas);
-  return canvas;
+  ctx.drawImage(image, 0, 0);
+  ctx.translate(-at.x, -at.y);
+  paint(ctx, image, at);
+  return { image: canvas, at };
 };
 
-const tint = (img, paint) =>
-  repaint(img, (ctx, { width, height }) => {
+const tint = (part, paint) =>
+  repaint(part, (ctx, image, at) => {
     paint(ctx);
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(at.x, at.y, image.width, image.height);
     ctx.globalCompositeOperation = "destination-in";
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(image, at.x, at.y);
   });
 
 const flat = (color) => (ctx) => {

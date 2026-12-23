@@ -1,32 +1,24 @@
 interface Call {
   name: string;
   args: unknown[];
-  scale: [number, number];
   alpha: number;
 }
-
-export type RecordingContext = ReturnType<typeof createRecordingContext>;
 
 /** 描画命令を順に覚える 2D コンテキスト。jsdom には canvas の描画が無い */
 export const createRecordingContext = () => {
   const calls: Call[] = [];
-  let state = { alpha: 1, scale: [1, 1] as [number, number] };
+  let state = { alpha: 1 };
   const saved: (typeof state)[] = [];
   const set: Record<string, unknown> = {};
-  const gradient = { addColorStop: () => undefined };
   const methods: Record<string, (...args: never[]) => unknown> = {
     save: () => {
       saved.push(state);
-      state = { alpha: state.alpha, scale: [1, 1] };
+      state = { ...state };
     },
     restore: () => {
       state = saved.pop() ?? state;
     },
-    scale: (x: number, y: number) => {
-      state.scale = [state.scale[0] * x, state.scale[1] * y];
-    },
-    createRadialGradient: () => gradient,
-    createLinearGradient: () => gradient,
+    createRadialGradient: () => ({ addColorStop: () => undefined }),
     // どの画素も塗られている絵として読ませる
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       width,
@@ -43,8 +35,7 @@ export const createRecordingContext = () => {
         if (name === "globalAlpha") return state.alpha;
         if (name in set) return set[name];
         return (...args: never[]) => {
-          const { alpha, scale } = state;
-          calls.push({ name, args, alpha, scale: [...scale] });
+          calls.push({ name, args, alpha: state.alpha });
           return methods[name]?.(...args);
         };
       },
