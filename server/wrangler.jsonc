@@ -24,6 +24,11 @@
       "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
       "namespace_id": "1001",
       "simple": { "limit": 3, "period": 60 }
+    },
+    {
+      "name": "ELEVENLABS_EMOTION_RATE_LIMITER",
+      "namespace_id": "1005",
+      "simple": { "limit": 30, "period": 60 }
     }
   ],
   "env": {
@@ -88,6 +93,11 @@
           "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
           "namespace_id": "1002",
           "simple": { "limit": 3, "period": 60 }
+        },
+        {
+          "name": "ELEVENLABS_EMOTION_RATE_LIMITER",
+          "namespace_id": "1006",
+          "simple": { "limit": 30, "period": 60 }
         }
       ],
       "vars": {
@@ -155,6 +165,11 @@
           "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
           "namespace_id": "1003",
           "simple": { "limit": 3, "period": 60 }
+        },
+        {
+          "name": "ELEVENLABS_EMOTION_RATE_LIMITER",
+          "namespace_id": "1007",
+          "simple": { "limit": 30, "period": 60 }
         }
       ],
       "vars": {
@@ -221,6 +236,11 @@
           "name": "ELEVENLABS_SIGNED_URL_RATE_LIMITER",
           "namespace_id": "1004",
           "simple": { "limit": 3, "period": 60 }
+        },
+        {
+          "name": "ELEVENLABS_EMOTION_RATE_LIMITER",
+          "namespace_id": "1008",
+          "simple": { "limit": 30, "period": 60 }
         }
       ],
       "vars": {

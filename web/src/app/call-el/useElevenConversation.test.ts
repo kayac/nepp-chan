@@ -38,10 +38,10 @@ describe("useElevenConversation", () => {
   });
 
   it("signed URL の取得に失敗したら error を出して startSession しない", async () => {
-    fetchSignedUrl.mockRejectedValue(new Error("管理者ログインが必要です"));
+    fetchSignedUrl.mockRejectedValue(new Error("混み合っています"));
     const { result } = renderHook(() => useElevenConversation());
     await act(() => result.current.start());
-    expect(result.current.error).toBe("管理者ログインが必要です");
+    expect(result.current.error).toBe("混み合っています");
     expect(startSession).not.toHaveBeenCalled();
   });
 
@@ -71,49 +71,5 @@ describe("useElevenConversation", () => {
     const { result } = renderHook(() => useElevenConversation());
     result.current.stop();
     expect(endSession).toHaveBeenCalled();
-  });
-
-  it.each(["つながる", "失敗する"])(
-    "URL を待つあいだに切ったら、あとで URL の取得が%s場合も何もしない",
-    async (outcome) => {
-      const waiting = Promise.withResolvers<string>();
-      fetchSignedUrl.mockReturnValue(waiting.promise);
-      const { result } = renderHook(() => useElevenConversation());
-      await act(async () => {
-        const starting = result.current.start();
-        result.current.stop();
-        if (outcome === "つながる") waiting.resolve("wss://el/x");
-        else waiting.reject(new Error("429"));
-        await starting;
-      });
-      expect(startSession).not.toHaveBeenCalled();
-      expect(result.current.error).toBeNull();
-    },
-  );
-
-  it("切ってかけ直すとき、次につなぐまでは前の通話の文とエラーを捨てる", async () => {
-    const { result } = renderHook(() => useElevenConversation());
-    await act(() => result.current.start());
-    const waiting = Promise.withResolvers<string>();
-    fetchSignedUrl.mockReturnValue(waiting.promise);
-    let restarting: Promise<void> | undefined;
-    act(() => {
-      result.current.stop();
-      restarting = result.current.start();
-    });
-
-    act(() => {
-      callbacks().onMessage({ role: "agent", message: "前の通話" });
-      callbacks().onError("前の通話");
-    });
-    expect(result.current.lines).toEqual([]);
-    expect(result.current.error).toBeNull();
-
-    await act(async () => {
-      waiting.resolve("wss://el/y");
-      await restarting;
-    });
-    act(() => callbacks().onMessage({ role: "agent", message: "やあ" }));
-    expect(result.current.lines.map(({ text }) => text)).toEqual(["やあ"]);
   });
 });

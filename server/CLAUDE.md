@@ -155,9 +155,11 @@ throw new HTTPException(404, { message: "Not found" });
 | dev | https://dev-api.nepp-chan.ai | nepp-chan-server-dev |
 | prd | https://api.nepp-chan.ai | nepp-chan-server-prd |
 
-## Cloudflare 側のレート制限
+## レート制限
 
-`/threads/{threadId}/chat`（web・widget 共通、LLM 呼び出しが発生する唯一のエンドポイント）に対して、
+通話の `/elevenlabs/voice/signed-url` と `/elevenlabs/voice/emotion` は、`wrangler.jsonc` の `ratelimits` で接続元 IP ごとに制限する。
+
+`/threads/{threadId}/chat`（web・widget 共通）に対して、
 `nepp-chan.ai` zone の WAF Rate limiting rules（`api-chat-rate-limit`）で IP ベースの制限をかけている。
 コードには残らない設定のためここに記録する。
 

@@ -5901,7 +5901,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 【管理者専用】ねっぷちゃんが話すときの感情の判定 */
+        /** ねっぷちゃんが話すときの感情の判定 */
         post: {
             parameters: {
                 query?: never;
@@ -5960,8 +5960,8 @@ export interface paths {
                         };
                     };
                 };
-                /** @description 権限エラー */
-                403: {
+                /** @description リクエストが多すぎます */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
