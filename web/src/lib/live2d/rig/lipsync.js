@@ -1,56 +1,8 @@
-import { clamp, clamp01 } from "./math.js";
+import { clamp } from "./math.js";
 
-export const VOWELS = ["a", "i", "u", "e", "o"];
+const VOWELS = ["a", "i", "u", "e", "o"];
 
-export const TALK_PRESETS = [
-  {
-    id: "hello",
-    label: "あいさつ",
-    text: "こんにちは！ねっぷちゃんだよー！きょうもいっしょにあそぼっ！",
-    expr: "normal",
-  },
-  {
-    id: "happy",
-    label: "ごきげん",
-    text: "えへへ、きょうはいいおてんきだねー！おさんぽいきたいなっ！",
-    expr: "normal",
-  },
-  {
-    id: "tsun",
-    label: "ツンデレ",
-    text: "むーっ！べつにてれてなんかいないしっ！ほんとだよっ！",
-    expr: "tsun",
-  },
-  {
-    id: "aiueo",
-    label: "あいうえお",
-    text: "あー、いー、うー、えー、おー！あいうえおっ！",
-    expr: "normal",
-  },
-];
-
-const KANJI_HINTS = [
-  ["こんにちは", "こんにちは"],
-  ["こんばんは", "こんばんは"],
-  ["おはよう", "おはよう"],
-  ["ありがとう", "ありがとう"],
-  ["ねっぷちゃん", "ねっぷちゃん"],
-  ["北海道", "ほっかいどう"],
-  ["今日", "きょう"],
-  ["天気", "てんき"],
-  ["元気", "げんき"],
-  ["一緒", "いっしょ"],
-  ["照れ", "てれ"],
-  ["嬉し", "うれし"],
-  ["楽し", "たのし"],
-  ["可愛", "かわい"],
-  ["雪", "ゆき"],
-  ["風", "かぜ"],
-  ["声", "こえ"],
-  ["私", "わたし"],
-  ["僕", "ぼく"],
-  ["好き", "すき"],
-];
+export const CLOSED_MOUTH = { vowel: "closed", open: 0, accent: 0 };
 
 const KANA_VOWEL = {
   あ: "a",
@@ -154,25 +106,12 @@ const VOWEL_OPEN_LEVEL = {
   u: 0.68,
   e: 0.86,
   o: 0.9,
-  closed: 0.0,
 };
 
-function toHiragana(str) {
-  let out = str;
-  for (const [k, v] of KANJI_HINTS) {
-    out = out.split(k).join(v);
-  }
-  let res = "";
-  for (const ch of out) {
-    const code = ch.charCodeAt(0);
-    if (code >= 0x30a1 && code <= 0x30f6) {
-      res += String.fromCharCode(code - 0x60);
-    } else {
-      res += ch;
-    }
-  }
-  return res;
-}
+const toHiragana = (text) =>
+  text.replace(/[\u30a1-\u30f6]/g, (letter) =>
+    String.fromCharCode(letter.charCodeAt(0) - 0x60),
+  );
 
 export function textToPhonemes(rawText, speed = 1.0) {
   const text = toHiragana(String(rawText || "").trim());
@@ -278,39 +217,27 @@ const LOOP_TALK_TIMELINE = textToPhonemes(
   1.08,
 );
 
-function sampleTimeline(timeline, timeSec, loop = false) {
-  let total = 0;
-  for (const seg of timeline) total += seg.duration;
-  if (total <= 0) {
-    return { vowel: "closed", open: 0, accent: 0, finished: true };
-  }
+const LOOP_TALK_SEC = LOOP_TALK_TIMELINE.reduce(
+  (sum, { duration }) => sum + duration,
+  0,
+);
 
-  let t = timeSec;
-  if (loop) {
-    t = ((timeSec % total) + total) % total;
-  } else if (t >= total) {
-    return { vowel: "closed", open: 0, accent: 0, finished: true };
-  }
-
+export const loopTalkMouth = (timeSec) => {
+  const t = timeSec % LOOP_TALK_SEC;
   let acc = 0;
-  for (const seg of timeline) {
-    if (t < acc + seg.duration) {
-      const local = (t - acc) / Math.max(0.001, seg.duration);
+  for (const { vowel, open, accent, duration } of LOOP_TALK_TIMELINE) {
+    if (t < acc + duration) {
+      const local = (t - acc) / duration;
       const env =
-        seg.vowel === "closed"
+        vowel === "closed"
           ? 0
           : Math.sin(Math.min(1, local * 1.15) * Math.PI * 0.85) * 0.9 + 0.1;
-      return {
-        vowel: seg.vowel,
-        open: seg.open * env,
-        accent: seg.accent * env,
-        finished: false,
-      };
+      return { vowel, open: open * env, accent: accent * env };
     }
-    acc += seg.duration;
+    acc += duration;
   }
-  return { vowel: "closed", open: 0, accent: 0, finished: !loop };
-}
+  return CLOSED_MOUTH;
+};
 
 export function vowelFromBands(low, mid, high, open) {
   const total = low + mid + high + 1e-4;
@@ -329,216 +256,22 @@ export class LipSyncController {
     this.weights = { a: 0, i: 0, u: 0, e: 0, o: 0 };
     this.open = 0;
     this.energy = 0;
-    this.activeVowel = "closed";
-
-    this.manualVowel = "auto";
-
-    this.textPlaying = false;
-    this.textTimeline = [];
-    this.textTime = 0;
-    this.onTextEnd = null;
-
-    this.micActive = false;
-    this.audioCtx = null;
-    this.analyser = null;
-    this.micStream = null;
-    this.freqBuf = null;
-    this.timeBuf = null;
   }
 
-  setManualVowel(v) {
-    this.manualVowel = v;
-  }
-
-  playText(text, { speak = false, rate = 1.0, onEnd = null } = {}) {
-    this.stopText();
-    const timeline = textToPhonemes(text, rate);
-    this.textTimeline = timeline;
-    this.textTime = 0;
-    this.textPlaying = true;
-    this.manualVowel = "auto";
-    this.onTextEnd = onEnd;
-
-    if (speak && typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = "ja-JP";
-        utt.rate = clamp(rate, 0.7, 1.5);
-        utt.pitch = 1.25;
-        const voices = window.speechSynthesis.getVoices();
-        const jp =
-          voices.find(
-            (v) =>
-              v.lang.startsWith("ja") &&
-              /Kyoko|O-Ren|Haruka|Nanami/i.test(v.name),
-          ) || voices.find((v) => v.lang.startsWith("ja"));
-        if (jp) utt.voice = jp;
-        utt.onend = () => {
-          if (this.textPlaying) {
-            this.textPlaying = false;
-            if (this.onTextEnd) this.onTextEnd();
-          }
-        };
-        window.speechSynthesis.speak(utt);
-      } catch (err) {
-        console.warn("SpeechSynthesis unavailable:", err);
-      }
-    }
-  }
-
-  stopText() {
-    this.textPlaying = false;
-    this.textTimeline = [];
-    this.textTime = 0;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
-  }
-
-  async startMic() {
-    if (this.micActive) return true;
-    if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error("このブラウザではマイク入力が利用できません。");
-    }
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const src = ctx.createMediaStreamSource(stream);
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    analyser.smoothingTimeConstant = 0.55;
-    src.connect(analyser);
-
-    this.micStream = stream;
-    this.audioCtx = ctx;
-    this.analyser = analyser;
-    this.freqBuf = new Uint8Array(analyser.frequencyBinCount);
-    this.timeBuf = new Float32Array(analyser.fftSize);
-    this.micActive = true;
-    this.manualVowel = "auto";
-    return true;
-  }
-
-  stopMic() {
-    this.micActive = false;
-    if (this.micStream) {
-      for (const t of this.micStream.getTracks()) t.stop();
-      this.micStream = null;
-    }
-    if (this.audioCtx) {
-      this.audioCtx.close().catch(() => {});
-      this.audioCtx = null;
-    }
-    this.analyser = null;
-  }
-
-  sampleMic() {
-    if (!this.micActive || !this.analyser) {
-      return { vowel: "closed", open: 0, accent: 0 };
-    }
-    this.analyser.getFloatTimeDomainData(this.timeBuf);
-    let sumSq = 0;
-    for (let i = 0; i < this.timeBuf.length; i++) {
-      sumSq += this.timeBuf[i] * this.timeBuf[i];
-    }
-    const rms = Math.sqrt(sumSq / this.timeBuf.length);
-    const open = clamp01((rms - 0.015) * 9.5);
-    if (open < 0.08) {
-      return { vowel: "closed", open: 0, accent: 0 };
-    }
-
-    this.analyser.getByteFrequencyData(this.freqBuf);
-    const sr = this.audioCtx.sampleRate || 48000;
-    const binHz = sr / this.analyser.fftSize;
-    const bandAvg = (loHz, hiHz) => {
-      const a = Math.max(1, Math.floor(loHz / binHz));
-      const b = Math.min(this.freqBuf.length - 1, Math.ceil(hiHz / binHz));
-      let s = 0;
-      for (let i = a; i <= b; i++) s += this.freqBuf[i];
-      return s / Math.max(1, b - a + 1);
-    };
-
-    const fLow = bandAvg(220, 560);
-    const fMid = bandAvg(560, 1250);
-    const fHigh = bandAvg(1250, 2900);
-    return {
-      vowel: vowelFromBands(fLow, fMid, fHigh, open),
-      open,
-      accent: open,
-    };
-  }
-
-  step(
-    dt,
-    {
-      isTalkMotion = false,
-      motionTime = 0,
-      sliderMouthOpen = 0,
-      defaultVowel = "a",
-    } = {},
-  ) {
-    let targetVowel = "closed";
-    let targetOpen = sliderMouthOpen;
-    let targetEnergy = 0;
-
-    if (this.micActive) {
-      const m = this.sampleMic();
-      targetVowel = m.vowel;
-      targetOpen = Math.max(sliderMouthOpen, m.open);
-      targetEnergy = m.accent;
-    } else if (this.textPlaying) {
-      this.textTime += dt;
-      const s = sampleTimeline(this.textTimeline, this.textTime, false);
-      targetVowel = s.vowel;
-      targetOpen = Math.max(sliderMouthOpen, s.open);
-      targetEnergy = s.accent;
-      if (s.finished) {
-        this.textPlaying = false;
-        if (this.onTextEnd) {
-          const cb = this.onTextEnd;
-          this.onTextEnd = null;
-          cb();
-        }
-      }
-    } else if (this.manualVowel !== "auto") {
-      targetVowel = this.manualVowel;
-      if (targetVowel === "closed") {
-        targetOpen = 0;
-      } else {
-        targetOpen =
-          sliderMouthOpen > 0.05
-            ? sliderMouthOpen
-            : VOWEL_OPEN_LEVEL[targetVowel];
-      }
-    } else if (isTalkMotion) {
-      const s = sampleTimeline(LOOP_TALK_TIMELINE, motionTime, true);
-      targetVowel = s.vowel;
-      targetOpen = Math.max(sliderMouthOpen, s.open);
-      targetEnergy = s.accent;
-    } else if (sliderMouthOpen > 0.04) {
-      targetVowel = defaultVowel || "a";
-      targetOpen = sliderMouthOpen;
-    }
-
+  step(dt, { vowel, open, accent }) {
     const rate = 1 - Math.exp(-22 * dt);
     for (const v of VOWELS) {
-      const goal = targetVowel === v && targetOpen > 0.04 ? 1.0 : 0.0;
+      const goal = vowel === v && open > 0.04 ? 1.0 : 0.0;
       this.weights[v] += (goal - this.weights[v]) * rate;
       if (this.weights[v] < 0.004) this.weights[v] = 0;
     }
-    this.open += (targetOpen - this.open) * (1 - Math.exp(-24 * dt));
-    this.energy += (targetEnergy - this.energy) * (1 - Math.exp(-10 * dt));
-    this.activeVowel = targetOpen > 0.06 ? targetVowel : "closed";
+    this.open += (open - this.open) * (1 - Math.exp(-24 * dt));
+    this.energy += (accent - this.energy) * (1 - Math.exp(-10 * dt));
 
     return {
-      vowel: this.activeVowel,
       open: this.open,
       energy: this.energy,
       weights: { ...this.weights },
-      isSpeaking: this.textPlaying || this.micActive || isTalkMotion,
     };
   }
 }

@@ -75,7 +75,6 @@ const STILL = { headX: 0, headY: 0, headZ: 0, bodyX: 0, hopY: 0 };
 
 const lipOf = ({ lipSync, params: { mouthOpen } }) =>
   lipSync || {
-    vowel: "closed",
     open: mouthOpen,
     energy: 0,
     weights: { a: mouthOpen > 0.04 ? 1 : 0, i: 0, u: 0, e: 0, o: 0 },

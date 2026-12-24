@@ -1,4 +1,9 @@
-import { LipSyncController, vowelFromBands } from "./rig/lipsync";
+import {
+  CLOSED_MOUTH,
+  LipSyncController,
+  loopTalkMouth,
+  vowelFromBands,
+} from "./rig/lipsync";
 
 export interface VoiceFrame {
   openness: number;
@@ -10,7 +15,6 @@ export interface VoiceFrame {
 
 export type VoiceSource = () => VoiceFrame;
 
-const CLOSED = { vowel: "closed", open: 0, accent: 0 };
 const QUIET_BELOW = 0.08;
 
 const bandAverage = (
@@ -36,7 +40,7 @@ const vowelOf = (frame: VoiceFrame) =>
 
 export const mouthFromVoice = (frame: VoiceFrame) => {
   if (frame.openness < QUIET_BELOW || frame.spectrum.length === 0)
-    return CLOSED;
+    return CLOSED_MOUTH;
   const open = Math.min(1, frame.openness);
   return { vowel: vowelOf(frame), open, accent: open };
 };
@@ -54,16 +58,14 @@ export class VoiceLipSync extends LipSyncController {
   }
 
   stepTalk(dt: number, talking: boolean) {
-    this.micActive = talking && this.voice !== null;
-    const mouth = this.step(dt, {
-      isTalkMotion: talking,
-      motionTime: this.talkTime,
-    });
+    const mouth = this.step(dt, talking ? this.talkMouth() : CLOSED_MOUTH);
     this.talkTime += dt;
-    return mouth;
+    return { ...mouth, isSpeaking: talking };
   }
 
-  override sampleMic() {
-    return this.voice ? mouthFromVoice(this.voice()) : CLOSED;
+  private talkMouth() {
+    return this.voice
+      ? mouthFromVoice(this.voice())
+      : loopTalkMouth(this.talkTime);
   }
 }
