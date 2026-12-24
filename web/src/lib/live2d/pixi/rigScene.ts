@@ -6,7 +6,7 @@ import {
   Texture,
 } from "pixi.js";
 import { type Camera, frameOf, type Point, type Size } from "../camera";
-import type { Parts } from "../character";
+import type { PartId, Parts } from "../character";
 import { FORM_BOX } from "../rig/head-form";
 import { clamp } from "../rig/math";
 import { lipProfiles } from "../rig/mouth-rig";
@@ -32,6 +32,7 @@ import { around, place } from "./placement";
 import { type Pose, SIDES, type Side, type Stance, stanceOf } from "./stance";
 
 type Arm = ReturnType<typeof armOf>;
+type TextureId = PartId | keyof ReturnType<typeof splitNeckArt>;
 
 const HEAD_GRID = { cols: 12, rows: 11 };
 const HEAD_BUF = { x: 160, y: 60, w: 480, h: 430 };
@@ -91,7 +92,7 @@ const armOf = ({ pose, swing, breathLift }: Stance, side: Side) => {
 };
 
 export class RigScene {
-  readonly #textures: Record<string, Texture>;
+  readonly #textures: Record<TextureId, Texture>;
   readonly #painter = new Painter();
   readonly #headBuffer = new PaintBuffer(HEAD_BUF.w, HEAD_BUF.h);
   readonly #face: Face;
@@ -128,12 +129,12 @@ export class RigScene {
           neck: parts.neck,
         }),
       }).map(([id, part]) => [id, textureOf(part)]),
-    );
+    ) as Record<TextureId, Texture>;
     this.#face = new Face(
       this.#textures,
       lipProfiles(parts.mouth3_upper, parts.mouth3_lower),
     );
-    const rect = (id: string) => rectOf(this.#textures[id]);
+    const rect = (id: TextureId) => rectOf(this.#textures[id]);
     this.#meshes = {
       tail: tailBend(rect("tail"), 545, 808, 44),
       hairBack: verticalBend(rect("hair_back"), 215, 398, 36),

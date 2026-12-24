@@ -1,4 +1,5 @@
 import type { Texture } from "pixi.js";
+import type { PartId } from "../character";
 import {
   cutAboveLid,
   drawLoweredLid,
@@ -29,6 +30,10 @@ const EYES = {
   left: { sign: 1, pivot: PIVOTS.eyeLeft },
   right: { sign: -1, pivot: PIVOTS.eyeRight },
 };
+const CLOSED_EYES = {
+  smiling: { shape: "happy", dy: 18 },
+  closed: { shape: "closed", dy: 0 },
+} as const;
 const FANG_X = 391.5;
 const SIDE_HAIR = {
   left: {
@@ -59,7 +64,7 @@ const openOf = (pose: Pose, side: Side) =>
 const isOpen = (pose: Pose, side: Side) => openOf(pose, side) > 0.001;
 
 export class Face {
-  readonly #textures: Record<string, Texture>;
+  readonly #textures: Record<PartId, Texture>;
   readonly #lipCols: ReturnType<typeof lipProfiles>;
   readonly #eyes = {
     left: new PaintBuffer(EYE_BUF, EYE_BUF),
@@ -69,7 +74,7 @@ export class Face {
   readonly #sideHair;
 
   constructor(
-    textures: Record<string, Texture>,
+    textures: Record<PartId, Texture>,
     lipCols: ReturnType<typeof lipProfiles>,
   ) {
     this.#textures = textures;
@@ -211,7 +216,7 @@ export class Face {
     const alpha = 1 - open / 0.28;
     if (alpha <= 0.01) return;
     const smiling = pose.extra.smileEye > 0.35 && open < 0.25;
-    const [shape, dy] = smiling ? ["happy", 18] : ["closed", 0];
+    const { shape, dy } = CLOSED_EYES[smiling ? "smiling" : "closed"];
     painter.save();
     painter.globalAlpha *= alpha;
     painter.drawImage(

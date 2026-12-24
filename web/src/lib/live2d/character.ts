@@ -2,10 +2,14 @@ import type { Point } from "./camera";
 import neppchanTrimOffsets from "./neppchanTrimOffsets.json";
 import { PARTS } from "./rig/rig-config";
 
+type LoadedPart = Extract<(typeof PARTS)[number], { visible: true }>;
+
+export type PartId = LoadedPart["id"];
+
 export interface Character {
   basePath: string;
   trimOffsets?: Record<string, Point>;
-  partOverrides?: Record<string, string>;
+  partOverrides?: Partial<Record<PartId, string>>;
 }
 
 export const NEPPCHAN: Character = {
@@ -30,7 +34,7 @@ export interface Part {
   at: Point;
 }
 
-export type Parts = Record<string, Part>;
+export type Parts = Record<PartId, Part>;
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -40,7 +44,7 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-export const loadParts = async (character: Character): Promise<Parts> =>
+export const loadParts = async (character: Character) =>
   Object.fromEntries(
     await Promise.all(
       partSources(character).map(async ({ id, src, at = { x: 0, y: 0 } }) => [
@@ -48,4 +52,4 @@ export const loadParts = async (character: Character): Promise<Parts> =>
         { image: await loadImage(src), at },
       ]),
     ),
-  );
+  ) as Parts;

@@ -20,6 +20,7 @@ const rig = {
   setReducedMotion: vi.fn(),
   destroy: vi.fn(),
 };
+const PARTS = {} as Parts;
 const cameraFor = () => ({ zoom: 1, panX: 0, panY: 0 });
 const BREEZE = { id: "breeze" };
 const TALK = { id: "talk" };
@@ -46,7 +47,7 @@ const canvas = (
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(createRig).mockResolvedValue(rig);
-  vi.mocked(loadParts).mockResolvedValue({});
+  vi.mocked(loadParts).mockResolvedValue(PARTS);
   vi.stubGlobal("matchMedia", () => ({
     matches: true,
     addEventListener: vi.fn(),
@@ -150,7 +151,7 @@ describe("Live2DCanvas", () => {
     );
     const { unmount } = render(canvas(BREEZE));
     unmount();
-    finish({});
+    finish(PARTS);
     await vi.dynamicImportSettled();
     expect(createRig).not.toHaveBeenCalled();
   });

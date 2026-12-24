@@ -40,7 +40,7 @@ export const ARM_B_JOINTS = {
   },
 };
 
-export const PARTS = [
+export const PARTS = /** @type {const} */ ([
   {
     id: "tail",
     file: "tail.webp",
@@ -470,7 +470,7 @@ export const PARTS = [
     group: "clothes",
     visible: true,
   },
-];
+]);
 
 export const PARAM_GROUPS = [
   {

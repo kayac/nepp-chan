@@ -1,5 +1,6 @@
 import { Rectangle, type Sprite, Texture } from "pixi.js";
 import { describe, expect, it } from "vitest";
+import type { PartId } from "../character";
 import { BlendedPhysics } from "../motionBlend";
 import { createDefaultParams, EXPRESSIONS, PARTS } from "../rig/rig-config";
 import { Face } from "./face";
@@ -20,7 +21,7 @@ const textures = Object.fromEntries(
       trim: new Rectangle(0, 0, 10, 10),
     }),
   ]),
-);
+) as Record<PartId, Texture>;
 
 const drawFace = (
   change: Partial<Pose>,
