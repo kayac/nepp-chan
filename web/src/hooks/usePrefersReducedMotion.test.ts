@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useMediaQuery } from "./useMediaQuery";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 
 const stubMedia = (matches: boolean) => {
   const listeners = new Set<() => void>();
@@ -21,10 +21,10 @@ const stubMedia = (matches: boolean) => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("useMediaQuery", () => {
-  it("表示中に当てはまるかが変わると追従する", () => {
+describe("usePrefersReducedMotion", () => {
+  it("表示中に設定が変わると追従する", () => {
     const media = stubMedia(false);
-    const { result } = renderHook(() => useMediaQuery("(max-height: 840px)"));
+    const { result } = renderHook(() => usePrefersReducedMotion());
     expect(result.current).toBe(false);
     act(() => media.change(true));
     expect(result.current).toBe(true);
@@ -32,7 +32,7 @@ describe("useMediaQuery", () => {
 
   it("画面を離れると監視をやめる", () => {
     const media = stubMedia(true);
-    const { unmount } = renderHook(() => useMediaQuery("(max-height: 840px)"));
+    const { unmount } = renderHook(() => usePrefersReducedMotion());
     expect(media.listeners.size).toBe(1);
     unmount();
     expect(media.listeners.size).toBe(0);

@@ -77,7 +77,6 @@ export default defineConfig({
         "src/app/dashboard/components/knowledge/index.ts",
         // window.confirm への 1 行委譲と、分岐を持たない静的ラッパー
         "src/lib/dialog.ts",
-        "src/hooks/usePrefersReducedMotion.ts",
         "src/components/ui/EmptyStateCard.tsx",
         "src/components/ui/PanelLoading.tsx",
         // d3-force シミュレーション + SVG のドラッグ/パン/ズーム操作が中心で E2E 領域。

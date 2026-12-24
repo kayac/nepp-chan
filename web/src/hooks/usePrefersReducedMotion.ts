@@ -1,4 +1,12 @@
-import { useMediaQuery } from "./useMediaQuery";
+import { useSyncExternalStore } from "react";
+
+const QUERY = "(prefers-reduced-motion: reduce)";
+
+const subscribe = (onChange: () => void) => {
+  const media = window.matchMedia(QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+};
 
 export const usePrefersReducedMotion = () =>
-  useMediaQuery("(prefers-reduced-motion: reduce)");
+  useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches);

@@ -1,4 +1,8 @@
-import { stubMediaQuery } from "./stubMediaQuery";
+import { vi } from "vitest";
 
-export const stubReducedMotion = (matches: boolean) =>
-  stubMediaQuery((query) => matches && query.includes("reduced-motion"));
+export const stubReducedMotion = (reduced: boolean) =>
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: reduced && query.includes("reduced-motion"),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
