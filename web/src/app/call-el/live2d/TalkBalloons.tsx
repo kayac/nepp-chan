@@ -1,6 +1,5 @@
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import { useRef } from "react";
-import { useMediaQuery } from "~/hooks/useMediaQuery";
 import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
 import type { Balloon, Stage } from "./balloons";
 import { TalkBubble } from "./TalkBubble";
@@ -11,10 +10,8 @@ import { useSlideUp } from "./useSlideUp";
 
 interface Props {
   lines: TalkLine[];
+  compact: boolean;
 }
-
-const LOW_SCREEN =
-  "(max-height: 840px) and (max-width: 1151px), (max-height: 500px)";
 
 const STAGE_MOTIONS: Record<Stage, string> = {
   shown: "animate-balloon-in",
@@ -25,17 +22,16 @@ const STAGE_MOTIONS: Record<Stage, string> = {
 const tagsOf = (
   { line, first, last }: Balloon,
   latestOnly: boolean,
-  lowScreen: boolean,
+  compact: boolean,
 ) => {
   const endTags = last ? endTagsOf(line) : [];
-  if (lowScreen && endTags.length > 0) return endTags;
+  if (compact && endTags.length > 0) return endTags;
   return [...endTags, ...(first || latestOnly ? faceTagsOf(line) : [])];
 };
 
-export const TalkBalloons = ({ lines }: Props) => {
+export const TalkBalloons = ({ lines, compact }: Props) => {
   const reducedMotion = usePrefersReducedMotion();
-  const lowScreen = useMediaQuery(LOW_SCREEN);
-  const latestOnly = reducedMotion || lowScreen;
+  const latestOnly = reducedMotion || compact;
   const list = useRef<HTMLOListElement>(null);
   const limitDuring = useBalloonLimit(list, latestOnly);
   const balloons = useBalloons(lines, limitDuring, latestOnly);
@@ -64,7 +60,7 @@ export const TalkBalloons = ({ lines }: Props) => {
         >
           <TalkBubble
             from={balloon.line.from}
-            tags={tagsOf(balloon, latestOnly, lowScreen)}
+            tags={tagsOf(balloon, latestOnly, compact)}
             className={cn("max-w-70 break-all", STAGE_MOTIONS[stage])}
           >
             {balloon.words ?? "・・・"}

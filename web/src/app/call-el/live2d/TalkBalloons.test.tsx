@@ -1,12 +1,12 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { stubMediaQuery } from "~/test/stubMediaQuery";
 import { stubReducedMotion } from "~/test/stubReducedMotion";
 import { stubResizeObserver } from "~/test/stubResizeObserver";
 import { TalkBalloons } from "./TalkBalloons";
 import type { TalkLine } from "./talkLines";
 
-const show = (lines: TalkLine[]) => render(<TalkBalloons lines={lines} />);
+const show = (lines: TalkLine[], compact = false) =>
+  render(<TalkBalloons lines={lines} compact={compact} />);
 const texts = () =>
   screen.queryAllByRole("listitem").map((row) => row.textContent);
 
@@ -47,7 +47,10 @@ describe("TalkBalloons", () => {
     expect(texts()).toEqual(["やったよ", "・・・"]);
     const row = screen.getAllByRole("listitem")[1];
     rerender(
-      <TalkBalloons lines={[caller(1, "やったよ"), reply(2, "すごい！")]} />,
+      <TalkBalloons
+        compact={false}
+        lines={[caller(1, "やったよ"), reply(2, "すごい！")]}
+      />,
     );
     expect(texts()).toEqual(["やったよ", "すごい！うれしい"]);
     expect(screen.getAllByRole("listitem")[1]).toBe(row);
@@ -63,12 +66,11 @@ describe("TalkBalloons", () => {
   });
 
   it("背の低い画面では、すぐに返事が来ても相手の文を押し出さず、読み終わるころに次の文へ替える", async () => {
-    stubMediaQuery((query) => query.includes("max-height"));
     vi.useFakeTimers();
     const talk = caller(1, "あのね。きいてね。");
-    const { rerender } = show([talk]);
+    const { rerender } = show([talk], true);
     await act(() => vi.advanceTimersByTimeAsync(800));
-    rerender(<TalkBalloons lines={[talk, reply(2)]} />);
+    rerender(<TalkBalloons compact lines={[talk, reply(2)]} />);
     expect(texts()).toEqual(["・・・", "あのね。"]);
     await act(() => vi.advanceTimersByTimeAsync(200));
     expect(texts()).toEqual(["・・・", "きいてね。"]);
@@ -108,20 +110,27 @@ describe("TalkBalloons", () => {
   it.each([
     [
       "初めの文に顔、終わりの文に途中まで",
-      [],
+      { reducedMotion: false, compact: false },
       ["うん。うれしい", "そうだよ。途中まで"],
     ],
     [
       "「視差効果を減らす」では、最後の文に両方",
-      ["reduced-motion"],
+      { reducedMotion: true, compact: false },
       ["そうだよ。途中までうれしい"],
     ],
-    ["背の低い画面では、途中までだけ", ["max-height"], ["そうだよ。途中まで"]],
-  ])("割り込まれた返事には、%sの札を付ける", async (_, media, expected) => {
-    vi.useFakeTimers();
-    stubMediaQuery((query) => media.some((name) => query.includes(name)));
-    show([cutReply(performance.now())]);
-    await act(() => vi.advanceTimersByTimeAsync(2000));
-    expect(texts()).toEqual(expected);
-  });
+    [
+      "背の低い画面では、途中までだけ",
+      { reducedMotion: false, compact: true },
+      ["そうだよ。途中まで"],
+    ],
+  ])(
+    "割り込まれた返事には、%sの札を付ける",
+    async (_, { reducedMotion, compact }, expected) => {
+      vi.useFakeTimers();
+      stubReducedMotion(reducedMotion);
+      show([cutReply(performance.now())], compact);
+      await act(() => vi.advanceTimersByTimeAsync(2000));
+      expect(texts()).toEqual(expected);
+    },
+  );
 });

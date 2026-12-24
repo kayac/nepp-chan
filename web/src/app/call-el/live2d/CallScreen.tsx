@@ -1,46 +1,44 @@
-import { PhoneIcon } from "@heroicons/react/24/solid";
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import type { CSSProperties, ReactNode } from "react";
 import type { Character } from "~/lib/live2d/character";
 import type { Motion } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
-import {
-  CALL_VIEWS,
-  type CallState,
-  canHangUp,
-  isBeforeConnection,
-} from "./callState";
+import { CallButton } from "./CallButton";
+import { CallHeader } from "./CallHeader";
+import type { CallState } from "./callState";
 import { Portrait } from "./Portrait";
-import { chinOf, LOWEST_CHIN } from "./stageLayout";
-import { formatCallDuration, useCallDuration } from "./useCallDuration";
+import { chinOf, FACE_ROW, type ScreenShape } from "./stageLayout";
 
 interface Props {
   character: Character;
   state: CallState;
+  shape: ScreenShape;
   gesture: Motion | null;
   voice: VoiceSource | null;
-  gaze?: Gaze;
+  gaze: Gaze;
   onCall: () => void;
   onHangUp: () => void;
-  balloons?: ReactNode;
-  sideButton?: ReactNode;
+  balloons: ReactNode;
+  sideButton: ReactNode;
 }
 
-const ROUND_BUTTON =
-  "grid size-18 place-items-center rounded-full shadow-(--shadow-float-md) transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-(--paper-0)";
+const BELOW_FACE =
+  "row-start-3 mt-[calc((var(--chin)-var(--face-row))*var(--portrait))] mb-2 max-w-xl";
 
-const BALLOON_BAND = [
-  "pointer-events-none absolute inset-x-3 bottom-2 mx-auto [--band-chin:var(--chin)] h-[calc(50%-(var(--band-chin)-0.35)*var(--portrait)-0.5rem)] max-w-xl",
-  "call-mid:inset-x-2.5",
-  "call-mid:[@media(min-height:640px)]:[--band-chin:var(--lowest-chin)]",
-  "call-short:right-auto call-short:bottom-[max(0.75rem,env(safe-area-inset-bottom))] call-short:left-[calc((100cqw-var(--portrait)-18rem)/8+0.75rem)] call-short:h-[calc((100cqh-6.75rem)/2)] call-short:w-70",
-  "call-wide:h-[60cqh] call-wide:max-w-[calc(var(--portrait)+41rem)]",
-];
+const BALLOON_AREAS: Record<ScreenShape, string> = {
+  landscape:
+    "col-span-3 row-start-3 mt-3 -mr-4 -mb-3 ml-3 w-full max-w-70 self-stretch justify-self-center",
+  small: `${BELOW_FACE} w-[calc(100%-1.25rem)]`,
+  medium: `${BELOW_FACE} w-[calc(100%-1.25rem)]`,
+  large: `${BELOW_FACE} w-[calc(100%-1.5rem)]`,
+  wide: "row-span-full mb-2 h-[80cqh] w-[calc(100%-1.5rem)] max-w-[calc(var(--portrait)+41rem)] self-end",
+};
 
 export const CallScreen = ({
   character,
   state,
+  shape,
   gesture,
   voice,
   gaze,
@@ -49,87 +47,78 @@ export const CallScreen = ({
   balloons,
   sideButton,
 }: Props) => {
-  const seconds = useCallDuration(state);
-  const { statusText, buttonLabel } = CALL_VIEWS[state];
-  const hangUp = canHangUp(state);
+  const landscape = shape === "landscape";
 
   return (
-    <main className="@container-size relative isolate flex h-full flex-col items-center justify-between overflow-hidden call-short:flex-row call-short:justify-evenly pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-(--paper-0) [--portrait:min(80cqw,(100cqh-17rem)/1.3,28rem)] call-short:[--portrait:min(40cqw,100cqh/1.35)]">
+    <main
+      className={cn(
+        "relative isolate h-full overflow-hidden pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-(--paper-0)",
+        landscape
+          ? "@container-size grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
+          : "flex flex-col items-center",
+      )}
+    >
       <div
         aria-hidden="true"
         className="absolute inset-0 isolate -z-10 bg-linear-to-b from-(--teal-900) via-(--teal-800) to-(--teal-700)"
       >
         <div className="size-full bg-[url(/bg-winter.png)] bg-cover bg-bottom opacity-70 brightness-[.56] contrast-500 mix-blend-soft-light" />
       </div>
-      <header className="flex flex-col items-center gap-1 text-center">
-        <h1 className="font-(family-name:--font-display) text-(length:--fs-3xl) leading-(--lh-tight) font-bold">
-          ねっぷちゃん
-        </h1>
-        <p role="status" className="text-(length:--fs-md) text-(--teal-100)">
-          {statusText}
-        </p>
-        <p
+      <CallHeader
+        state={state}
+        className={cn(landscape && "col-start-2 row-start-2")}
+      />
+      <div
+        className={
+          landscape
+            ? "contents [--portrait:min(40cqw,100cqh/1.35)]"
+            : "@container-size grid w-full flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] justify-items-center [--portrait:min(80cqw,(100cqh-3.875rem)/1.3,28rem)]"
+        }
+        style={
+          {
+            "--chin": chinOf(gesture, shape),
+            "--face-row": FACE_ROW,
+          } as CSSProperties
+        }
+      >
+        <div
           className={cn(
-            "text-(length:--fs-xl) tabular-nums",
-            isBeforeConnection(state) && "invisible",
+            "h-[calc(var(--face-row)*var(--portrait))] w-(--portrait)",
+            landscape ? "col-start-4 row-span-full" : "col-start-1 row-start-2",
           )}
         >
-          <span className="sr-only">通話時間 </span>
-          {formatCallDuration(seconds)}
-        </p>
-      </header>
-      <div className="relative flex w-full flex-1 items-center justify-center call-short:contents">
-        <Portrait
-          character={character}
-          state={state}
-          gesture={gesture}
-          voice={voice}
-          gaze={gaze}
-          className="w-(--portrait) translate-y-[15%]"
-        />
-        {balloons && (
-          <div
-            className={cn(BALLOON_BAND)}
-            style={
-              {
-                "--chin": chinOf(gesture),
-                "--lowest-chin": LOWEST_CHIN,
-              } as CSSProperties
-            }
-          >
-            {balloons}
-          </div>
-        )}
+          <Portrait
+            character={character}
+            state={state}
+            gesture={gesture}
+            voice={voice}
+            gaze={gaze}
+          />
+        </div>
+        <div
+          className={cn(
+            "pointer-events-none relative col-start-1",
+            BALLOON_AREAS[shape],
+          )}
+        >
+          {balloons}
+        </div>
       </div>
       <div
         className={cn(
           "flex flex-col items-center gap-2",
           sideButton && "relative",
+          landscape && "col-start-6 row-span-full",
         )}
       >
-        <button
-          type="button"
-          aria-label={buttonLabel}
-          onClick={hangUp ? onHangUp : onCall}
-          className={cn(
-            ROUND_BUTTON,
-            hangUp
-              ? "bg-(--danger) text-(--paper-0)"
-              : "bg-(--paper-0) text-(--teal-700)",
-          )}
-        >
-          <PhoneIcon
-            className={cn(
-              "size-8 transition-transform duration-300",
-              hangUp && "rotate-[135deg]",
-            )}
-          />
-        </button>
-        <span aria-hidden="true" className="text-(length:--fs-base) font-bold">
-          {buttonLabel}
-        </span>
+        <CallButton state={state} onCall={onCall} onHangUp={onHangUp} />
         {sideButton && (
-          <div className="absolute top-3 left-full ml-3 call-short:top-full call-short:left-auto call-short:mt-3 call-short:ml-0">
+          <div
+            className={cn(
+              "absolute",
+              landscape ? "top-full mt-3" : "top-3 left-full ml-3",
+            )}
+          >
             {sideButton}
           </div>
         )}

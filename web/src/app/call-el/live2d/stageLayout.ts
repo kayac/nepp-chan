@@ -1,6 +1,18 @@
 import { type Camera, cameraToPlace, type Size } from "~/lib/live2d/camera";
 import type { Motion } from "~/lib/live2d/createRig";
 
+export type ScreenShape = "landscape" | "small" | "medium" | "large" | "wide";
+
+export const shapeOf = ({ width, height }: Size) => {
+  if (height <= 500 && width > height) return "landscape";
+  if (width >= 1152) return "wide";
+  if (height < 640) return "small";
+  return height <= 840 ? "medium" : "large";
+};
+
+export const isCompact = (shape: ScreenShape) =>
+  shape === "landscape" || shape === "small" || shape === "medium";
+
 const CANVAS_SIDE = 1.5;
 
 const CIRCLE = {
@@ -16,10 +28,12 @@ const FRAMING = { x: 424, y: 394, radius: 262 };
 const CHIN = 0.68;
 const SUNKEN_CHINS: Record<string, number> = { shrink: 0.8 };
 
-export const LOWEST_CHIN = Math.max(CHIN, ...Object.values(SUNKEN_CHINS));
+const LOWEST_CHIN = Math.max(CHIN, ...Object.values(SUNKEN_CHINS));
 
-export const chinOf = (motion: Motion | null) =>
-  SUNKEN_CHINS[motion?.id ?? ""] ?? CHIN;
+export const FACE_ROW = 0.7;
+
+export const chinOf = (motion: Motion | null, shape: ScreenShape) =>
+  shape === "medium" ? LOWEST_CHIN : (SUNKEN_CHINS[motion?.id ?? ""] ?? CHIN);
 
 export const cameraFor = (size: Size): Camera => {
   const side = Math.min(size.width, size.height);

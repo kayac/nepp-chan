@@ -5,6 +5,7 @@ import {
   cameraFor,
   chinOf,
   popOutClipPath,
+  shapeOf,
 } from "./stageLayout";
 
 const project = (side: number, point: { x: number; y: number }) => {
@@ -74,8 +75,44 @@ describe("popOutClipPath", () => {
 
 describe("chinOf", () => {
   it("しゅんとするあいだだけ、顎を低く見積もる", () => {
-    const usual = chinOf(null);
-    expect(chinOf({ id: "joy_bounce" })).toBe(usual);
-    expect(chinOf({ id: "shrink" })).toBeGreaterThan(usual);
+    const usual = chinOf(null, "large");
+    expect(chinOf({ id: "joy_bounce" }, "large")).toBe(usual);
+    expect(chinOf({ id: "shrink" }, "large")).toBeGreaterThan(usual);
+  });
+
+  it("中くらいの画面では、しゅんとしても吹き出しの場所が変わらない", () => {
+    expect(chinOf(null, "medium")).toBe(chinOf({ id: "shrink" }, "medium"));
+  });
+});
+
+describe("shapeOf", () => {
+  it.each([
+    ["背が低く横長なら、横向き", { width: 844, height: 500 }, "landscape"],
+    [
+      "背が低くても縦長なら、横向きにしない",
+      { width: 360, height: 411 },
+      "small",
+    ],
+    [
+      "500px を超えたら、横長でも横向きにしない",
+      { width: 844, height: 501 },
+      "small",
+    ],
+    ["640px 未満は、小さい", { width: 390, height: 639 }, "small"],
+    ["640px から、中くらい", { width: 390, height: 640 }, "medium"],
+    ["840px まで、中くらい", { width: 1151, height: 840 }, "medium"],
+    ["840px を超えたら、大きい", { width: 390, height: 841 }, "large"],
+    [
+      "幅が 1152px あれば、背が低めでも広い",
+      { width: 1152, height: 501 },
+      "wide",
+    ],
+    [
+      "幅があっても背が低ければ、横向き",
+      { width: 1152, height: 500 },
+      "landscape",
+    ],
+  ])("%s", (_, size, shape) => {
+    expect(shapeOf(size)).toBe(shape);
   });
 });

@@ -1,12 +1,14 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { NEPPCHAN } from "~/lib/live2d/character";
 import { voiceFromOutput } from "~/lib/live2d/outputVoice";
 import { CallScreen } from "./CallScreen";
 import type { CallLine } from "./callLine";
+import { isCompact } from "./stageLayout";
 import { TalkBalloons } from "./TalkBalloons";
 import { TalkReview } from "./TalkReview";
 import { TRIAL_ROW } from "./trialStyles";
 import type { useCall } from "./useCall";
+import { useScreenShape } from "./useScreenShape";
 
 interface Props {
   call: ReturnType<typeof useCall>;
@@ -14,6 +16,8 @@ interface Props {
 }
 
 export const Conversation = ({ call, line }: Props) => {
+  const area = useRef<HTMLDivElement>(null);
+  const shape = useScreenShape(area);
   const [reviewing, setReviewing] = useState(false);
   const voice = useMemo(() => voiceFromOutput(line.output), [line.output]);
   const worded = call.lines.filter(({ text }) => text);
@@ -25,16 +29,19 @@ export const Conversation = ({ call, line }: Props) => {
           {call.error}
         </p>
       )}
-      <div className="min-h-0 flex-1 touch-pinch-zoom select-none">
+      <div ref={area} className="min-h-0 flex-1 touch-pinch-zoom select-none">
         <CallScreen
           character={NEPPCHAN}
           state={call.state}
+          shape={shape}
           gesture={call.motion}
           voice={voice}
           gaze={call.answering ? "thinking" : "front"}
           onCall={() => call.begin(line)}
           onHangUp={call.end}
-          balloons={<TalkBalloons lines={call.lines} />}
+          balloons={
+            <TalkBalloons lines={call.lines} compact={isCompact(shape)} />
+          }
           sideButton={
             call.state === "ended" &&
             worded.length > 0 && (

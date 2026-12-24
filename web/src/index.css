@@ -2,10 +2,6 @@
 @import "@nepp-chan/shared/styles/index.css";
 @source "../../shared/src/**/*.{ts,tsx}";
 
-@custom-variant call-short (@media (max-height: 500px));
-@custom-variant call-mid (@media (min-height: 501px) and (max-height: 840px));
-@custom-variant call-wide (@media (min-width: 1152px) and (min-height: 501px));
-
 @theme {
   --animate-call-ring: call-ring 2.4s ease-out infinite;
   --animate-balloon-in: balloon-in 0.3s ease-out;

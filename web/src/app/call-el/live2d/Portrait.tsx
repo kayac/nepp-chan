@@ -18,22 +18,14 @@ interface Props {
   state: CallState;
   gesture: Motion | null;
   voice: VoiceSource | null;
-  gaze?: Gaze;
-  className: string;
+  gaze: Gaze;
 }
 
 const CANVAS_STYLE = { ...CANVAS_BOX, clipPath: popOutClipPath() };
 const RIM = "absolute inset-0 rounded-full border-4 border-(--paper-0)";
 
-export const Portrait = ({
-  character,
-  state,
-  gesture,
-  voice,
-  gaze,
-  className,
-}: Props) => (
-  <div className={cn("relative aspect-square", className)}>
+export const Portrait = ({ character, state, gesture, voice, gaze }: Props) => (
+  <div className="relative aspect-square">
     {state === "speaking" &&
       ["0s", "-1.2s"].map((animationDelay) => (
         <span
