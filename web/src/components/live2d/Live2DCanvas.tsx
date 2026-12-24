@@ -3,13 +3,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
 import type { Camera, Size } from "~/lib/live2d/camera";
 import { type Character, loadParts } from "~/lib/live2d/character";
-import type { Motion, Rig } from "~/lib/live2d/createRig";
+import type { Expression, Motion, Rig } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 
 interface Props {
   character: Character;
   motion: Motion | null;
+  expression?: Expression;
   talking: boolean;
   voice: VoiceSource | null;
   gaze?: Gaze;
@@ -22,6 +23,7 @@ interface Props {
 export const Live2DCanvas = ({
   character,
   motion,
+  expression,
   talking,
   voice,
   gaze,
@@ -74,6 +76,10 @@ export const Live2DCanvas = ({
   useEffect(() => {
     rig?.setTalking(talking);
   }, [rig, talking]);
+
+  useEffect(() => {
+    rig?.setExpression(expression);
+  }, [rig, expression]);
 
   useEffect(() => {
     rig?.setMotion(motion);

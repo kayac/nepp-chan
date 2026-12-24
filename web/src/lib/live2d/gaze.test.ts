@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Gaze, movesEyes, NO_OFFSETS, OwnGaze } from "./gaze";
+import { addOffsets, type Gaze, movesEyes, OwnGaze } from "./gaze";
 
 const FRAME = 1 / 60;
 
@@ -48,7 +48,7 @@ describe("ふだんの視線", () => {
 
   it("始めは正面を見ている", () => {
     const [first] = watch(new OwnGaze(seeded(3)), FRAME);
-    expect(first.offsets).toEqual(NO_OFFSETS);
+    expect(Object.values(first.offsets).some(Boolean)).toBe(false);
   });
 
   it("外す間隔はそろわない", () => {
@@ -144,4 +144,18 @@ describe("movesEyes", () => {
     "%s は視線を足してよい",
     (id) => expect(movesEyes(id)).toBe(false),
   );
+});
+
+describe("addOffsets", () => {
+  it("表情の頭と目の向きを残したまま、視線のずれを足す", () => {
+    const face = { headX: -9, headY: 4, headZ: 7, gazeX: 0.4, gazeY: 0.1 };
+    const offsets = { headX: 2, headY: -1, headZ: -3, gazeX: 0.2, gazeY: 0 };
+    const params = addOffsets({ ...face, cheek: 0.7 }, offsets);
+    expect(params.headX).toBe(-7);
+    expect(params.headY).toBe(3);
+    expect(params.headZ).toBe(4);
+    expect(params.gazeX).toBeCloseTo(0.6);
+    expect(params.gazeY).toBeCloseTo(0.1);
+    expect(params.cheek).toBe(0.7);
+  });
 });

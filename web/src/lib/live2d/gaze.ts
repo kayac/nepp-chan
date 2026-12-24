@@ -60,7 +60,19 @@ const offsetsOf = (eyes: Point, head: Point) => ({
   headZ: -head.x * 3,
 });
 
-export const NO_OFFSETS = offsetsOf(AHEAD, AHEAD);
+type Offsets = ReturnType<typeof offsetsOf>;
+
+export const addOffsets = <Params extends Offsets>(
+  params: Params,
+  offsets: Offsets,
+) => ({
+  ...params,
+  headX: params.headX + offsets.headX,
+  headY: params.headY + offsets.headY,
+  headZ: params.headZ + offsets.headZ,
+  gazeX: params.gazeX + offsets.gazeX,
+  gazeY: params.gazeY + offsets.gazeY,
+});
 
 export class OwnGaze {
   private pressed = false;

@@ -103,6 +103,17 @@ describe("BlendedPhysics", () => {
     },
   );
 
+  it("口を開けた表情でも、話しているあいだは声に合わせて口を閉じる", () => {
+    const state = createState(null);
+    const surprised = { ...state, params: { ...state.params, mouthOpen: 0.8 } };
+    const weights = { a: 0, i: 0, u: 0, e: 0, o: 0 };
+    const lipSync = { open: 0, energy: 0, weights, isSpeaking: true };
+    const mouthOf = (next: typeof surprised) =>
+      new BlendedPhysics().step(DT, next).mouthOpen;
+    expect(mouthOf(surprised)).toBe(0.8);
+    expect(mouthOf({ ...surprised, lipSync } as typeof surprised)).toBe(0);
+  });
+
   it("1 回で終わる気持ちの動きは、終わりを知らせる", () => {
     expect(play("startle", 3).physics.motionFinished).toBe(true);
   });

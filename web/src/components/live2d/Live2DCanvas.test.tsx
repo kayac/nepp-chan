@@ -1,8 +1,14 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadParts, NEPPCHAN, type Parts } from "~/lib/live2d/character";
-import { createRig, type Motion, type Rig } from "~/lib/live2d/createRig";
+import {
+  createRig,
+  type Expression,
+  type Motion,
+  type Rig,
+} from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
+import { EXPRESSIONS } from "~/lib/live2d/rig/rig-config";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 import { Live2DCanvas } from "./Live2DCanvas";
 
@@ -14,6 +20,7 @@ vi.mock("~/lib/live2d/character", async (importOriginal) => ({
 
 const rig = {
   setMotion: vi.fn(),
+  setExpression: vi.fn(),
   setTalking: vi.fn(),
   setVoice: vi.fn(),
   setGaze: vi.fn(),
@@ -30,11 +37,13 @@ const canvas = (
     talking = false,
     voice = null as VoiceSource | null,
     gaze = undefined as Gaze | undefined,
+    expression = undefined as Expression | undefined,
   } = {},
 ) => (
   <Live2DCanvas
     character={NEPPCHAN}
     motion={motion}
+    expression={expression}
     talking={talking}
     voice={voice}
     gaze={gaze}
@@ -97,6 +106,17 @@ describe("Live2DCanvas", () => {
     await waitFor(() => expect(rig.setGaze).toHaveBeenCalledWith(undefined));
     rerender(canvas(BREEZE, { gaze: "thinking" }));
     expect(rig.setGaze).toHaveBeenLastCalledWith("thinking");
+    expect(rig.setMotion).toHaveBeenCalledTimes(1);
+  });
+
+  it("表情は、動きと別に渡し、外せばふつうの顔に戻す", async () => {
+    const { rerender } = render(canvas(BREEZE));
+    await waitFor(() => expect(rig.setMotion).toHaveBeenCalled());
+    const expression = EXPRESSIONS[1];
+    rerender(canvas(BREEZE, { expression }));
+    expect(rig.setExpression).toHaveBeenLastCalledWith(expression);
+    rerender(canvas(BREEZE));
+    expect(rig.setExpression).toHaveBeenLastCalledWith(undefined);
     expect(rig.setMotion).toHaveBeenCalledTimes(1);
   });
 

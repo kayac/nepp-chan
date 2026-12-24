@@ -1,11 +1,11 @@
 import type { Camera, Size } from "./camera";
 import type { Parts } from "./character";
 import {
+  addOffsets,
   approachPoint,
   FOLLOW_RATE,
   type Gaze,
   movesEyes,
-  NO_OFFSETS,
   OwnGaze,
 } from "./gaze";
 import { BlendedPhysics } from "./motionBlend";
@@ -19,6 +19,8 @@ export interface Motion {
   repeat?: boolean;
 }
 
+export type Expression = (typeof EXPRESSIONS)[number];
+
 export type Rig = Awaited<ReturnType<typeof createRig>>;
 
 interface Options {
@@ -26,6 +28,11 @@ interface Options {
   parts: Parts;
   cameraFor: (size: Size) => Camera;
 }
+
+const paramsOf = ({ params }: Expression) => ({
+  ...createDefaultParams(),
+  ...params,
+});
 
 const STILL_STEP = 1 / 60;
 const STILL_FRAMES = 96;
@@ -44,8 +51,9 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
     throw error;
   });
   const lipSync = new VoiceLipSync();
+  let face = paramsOf(EXPRESSIONS[0]);
   const state = {
-    params: createDefaultParams(),
+    params: face,
     extra: { ...EXPRESSIONS[0].extra },
     activeMotion: null as string | null,
     autoBlink: true,
@@ -85,7 +93,7 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
     if (gaze) {
       const { pointed, offsets } = ownGaze.step(dt, gaze, motionMovesEyes);
       Object.assign(state.mouse, pointed);
-      Object.assign(state.params, offsets);
+      state.params = addOffsets(face, offsets);
     } else {
       const { targetX: x, targetY: y } = state.mouse;
       Object.assign(
@@ -106,7 +114,7 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
     physics = new BlendedPhysics();
     lipSync.restartTalk();
     state.mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-    Object.assign(state.params, NO_OFFSETS);
+    state.params = face;
     for (let i = 0; i < STILL_FRAMES; i++) advance(STILL_STEP);
     draw();
   };
@@ -117,6 +125,13 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
     repeat = motion?.repeat ?? false;
     if (reducedMotion) drawStill();
     else physics.startMotion();
+  };
+
+  const setExpression = (expression: Expression = EXPRESSIONS[0]) => {
+    face = paramsOf(expression);
+    state.params = face;
+    state.extra = { ...expression.extra };
+    if (reducedMotion) drawStill();
   };
 
   const setTalking = (value: boolean) => {
@@ -193,6 +208,7 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
 
   return {
     setMotion,
+    setExpression,
     setTalking,
     setVoice: (voice: VoiceSource | null) => lipSync.setVoice(voice),
     setReducedMotion,

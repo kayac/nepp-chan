@@ -95,7 +95,8 @@ const aimOf = ({ params, mouse, mouseTrack }, motion, speechSway) => {
 };
 
 const mouthOpenOf = (params, motion, lip) => {
-  const motionMouth = lip.isSpeaking ? 0 : motionMouthOverlay(motion.mouthOpen);
+  if (lip.isSpeaking) return clamp(lip.open, 0, 1);
+  const motionMouth = motionMouthOverlay(motion.mouthOpen);
   return clamp(Math.max(params.mouthOpen, motionMouth, lip.open), 0, 1);
 };
 
