@@ -14,8 +14,8 @@ describe("CallLive2DPage", () => {
     ["?call=live", "本物の会話"],
     ["?call=replay", "作り物の会話"],
     ["?call=looks", "表情の一覧"],
-  ])("/call-live2d%s は%sを開く", async (search, text) => {
-    window.history.replaceState(null, "", `/call-live2d${search}`);
+  ])("/talk%s は%sを開く", async (search, text) => {
+    window.history.replaceState(null, "", `/talk${search}`);
     render(<CallLive2DPage />);
     expect(await screen.findByText(text)).toBeVisible();
   });
