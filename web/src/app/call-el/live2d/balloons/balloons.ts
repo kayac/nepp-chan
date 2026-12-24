@@ -1,6 +1,6 @@
-import { PAUSE_MS } from "./replyTiming";
+import { PAUSE_MS } from "../replyTiming";
+import type { ReplyLine, TalkLine } from "../talkLines";
 import { type Piece, splitWords } from "./splitWords";
-import type { ReplyLine, TalkLine } from "./talkLines";
 
 export type Stage = "shown" | "leaving" | "gone";
 

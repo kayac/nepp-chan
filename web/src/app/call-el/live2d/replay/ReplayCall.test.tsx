@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Motion } from "~/lib/live2d/createRig";
 import { stubReducedMotion } from "~/test/stubReducedMotion";
 import { stubResizeObserver } from "~/test/stubResizeObserver";
-import { fetchEmotion, fetchSignedUrl } from "../api";
+import { fetchEmotion, fetchSignedUrl } from "../../api";
 import { ReplayCall } from "./ReplayCall";
 import { REPLAY_SCRIPTS } from "./replayScripts";
 import { openReplayVoice } from "./replayVoice";
@@ -14,8 +14,8 @@ vi.mock("~/components/live2d/Live2DCanvas", () => ({
   ),
 }));
 vi.mock("./replayVoice", () => ({ openReplayVoice: vi.fn() }));
-vi.mock("../api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../api")>()),
+vi.mock("../../api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api")>()),
   fetchEmotion: vi.fn(),
   fetchSignedUrl: vi.fn(),
 }));

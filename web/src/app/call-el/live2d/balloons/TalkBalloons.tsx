@@ -1,9 +1,9 @@
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import { useRef } from "react";
 import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
+import { endTagsOf, faceTagsOf, type TalkLine } from "../talkLines";
 import type { Balloon, Stage } from "./balloons";
 import { TalkBubble } from "./TalkBubble";
-import { endTagsOf, faceTagsOf, type TalkLine } from "./talkLines";
 import { useBalloonLimit } from "./useBalloonLimit";
 import { useBalloons } from "./useBalloons";
 import { useSlideUp } from "./useSlideUp";

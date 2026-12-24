@@ -2,8 +2,8 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubReducedMotion } from "~/test/stubReducedMotion";
 import { stubResizeObserver } from "~/test/stubResizeObserver";
+import type { TalkLine } from "../talkLines";
 import { TalkBalloons } from "./TalkBalloons";
-import type { TalkLine } from "./talkLines";
 
 const show = (lines: TalkLine[], compact = false) =>
   render(<TalkBalloons lines={lines} compact={compact} />);

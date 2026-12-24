@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type CallState, isBeforeConnection, isConnected } from "./callState";
+import { type CallState, isBeforeConnection, isConnected } from "../callState";
 
 export const formatCallDuration = (totalSeconds: number) => {
   const pad = (value: number) => String(value).padStart(2, "0");

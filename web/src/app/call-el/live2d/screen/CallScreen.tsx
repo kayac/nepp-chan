@@ -4,9 +4,9 @@ import type { Character } from "~/lib/live2d/character";
 import type { Motion } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
+import type { CallState } from "../callState";
 import { CallButton } from "./CallButton";
 import { CallHeader } from "./CallHeader";
-import type { CallState } from "./callState";
 import { Portrait } from "./Portrait";
 import { chinOf, FACE_ROW, type ScreenShape } from "./stageLayout";
 

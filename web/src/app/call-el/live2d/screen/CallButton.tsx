@@ -1,6 +1,6 @@
 import { PhoneIcon } from "@heroicons/react/24/solid";
 import { cn } from "@nepp-chan/shared/lib/class-merge";
-import { CALL_VIEWS, type CallState, canHangUp } from "./callState";
+import { CALL_VIEWS, type CallState, canHangUp } from "../callState";
 
 interface Props {
   state: CallState;

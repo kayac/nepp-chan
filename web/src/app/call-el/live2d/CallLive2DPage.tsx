@@ -6,7 +6,7 @@ const LiveCall = lazy(async () => ({
   default: (await import("./LiveCall")).LiveCall,
 }));
 const ReplayCall = lazy(async () => ({
-  default: (await import("./ReplayCall")).ReplayCall,
+  default: (await import("./replay/ReplayCall")).ReplayCall,
 }));
 
 export const CallLive2DPage = () => {

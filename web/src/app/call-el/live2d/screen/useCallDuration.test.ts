@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CallState } from "./callState";
+import type { CallState } from "../callState";
 import { formatCallDuration, useCallDuration } from "./useCallDuration";
 
 describe("formatCallDuration", () => {

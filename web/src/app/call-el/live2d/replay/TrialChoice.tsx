@@ -1,4 +1,4 @@
-import { TRIAL_BUTTON } from "./trialStyles";
+import { TRIAL_BUTTON } from "../trialStyles";
 
 interface Props<Value extends string> {
   labels: Record<Value, string>;

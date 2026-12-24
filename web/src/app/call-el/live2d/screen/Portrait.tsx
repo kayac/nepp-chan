@@ -4,7 +4,7 @@ import type { Character } from "~/lib/live2d/character";
 import type { Motion } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
-import { CALL_VIEWS, type CallState } from "./callState";
+import { CALL_VIEWS, type CallState } from "../callState";
 import {
   CANVAS_BOX,
   CIRCLE_IN_CANVAS,

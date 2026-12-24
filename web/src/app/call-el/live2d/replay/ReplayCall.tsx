@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Conversation } from "./Conversation";
+import { Conversation } from "../Conversation";
+import { TRIAL_HIDE, TRIAL_ROW } from "../trialStyles";
+import { useCall } from "../useCall";
 import {
   answerFromScript,
   REPLAY_LABELS,
@@ -7,8 +9,6 @@ import {
   type ReplayId,
 } from "./replayScripts";
 import { TrialChoice } from "./TrialChoice";
-import { TRIAL_HIDE, TRIAL_ROW } from "./trialStyles";
-import { useCall } from "./useCall";
 import { useReplayLine } from "./useReplayLine";
 
 export const ReplayCall = () => {

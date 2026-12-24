@@ -1,5 +1,5 @@
 import { cn } from "@nepp-chan/shared/lib/class-merge";
-import { CALL_VIEWS, type CallState, isBeforeConnection } from "./callState";
+import { CALL_VIEWS, type CallState, isBeforeConnection } from "../callState";
 import { formatCallDuration, useCallDuration } from "./useCallDuration";
 
 interface Props {

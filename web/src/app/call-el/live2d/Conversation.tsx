@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { NEPPCHAN } from "~/lib/live2d/character";
 import { voiceFromOutput } from "~/lib/live2d/outputVoice";
-import { CallScreen } from "./CallScreen";
+import { TalkBalloons } from "./balloons/TalkBalloons";
 import type { CallLine } from "./callLine";
-import { isCompact } from "./stageLayout";
-import { TalkBalloons } from "./TalkBalloons";
+import { CallScreen } from "./screen/CallScreen";
+import { isCompact } from "./screen/stageLayout";
+import { useScreenShape } from "./screen/useScreenShape";
 import { TalkReview } from "./TalkReview";
 import { TRIAL_ROW } from "./trialStyles";
 import type { useCall } from "./useCall";
-import { useScreenShape } from "./useScreenShape";
 
 interface Props {
   call: ReturnType<typeof useCall>;

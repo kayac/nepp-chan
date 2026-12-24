@@ -1,6 +1,6 @@
 import type { Emotion } from "@nepp-chan/shared/constants/emotions";
 import { textToPhonemes } from "~/lib/live2d/rig/lipsync";
-import type { AskEmotion } from "./judgeFace";
+import type { AskEmotion } from "../judgeFace";
 
 interface ScriptedReply {
   caller?: string;

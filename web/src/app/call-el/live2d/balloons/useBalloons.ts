@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { TalkLine } from "../talkLines";
 import {
   type Balloon,
   balloonsOf,
@@ -7,7 +8,6 @@ import {
   type Stage,
   stageAt,
 } from "./balloons";
-import type { TalkLine } from "./talkLines";
 
 const MAX_BALLOONS = 8;
 const RECENT_LINES = 20;

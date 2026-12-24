@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ReplyLine, TalkLine } from "../talkLines";
 import {
   type Balloon,
   balloonsOf,
@@ -6,7 +7,6 @@ import {
   nextChangeAt,
   stageAt,
 } from "./balloons";
-import type { ReplyLine, TalkLine } from "./talkLines";
 
 const caller = (id: number, at: number, text: string): TalkLine => ({
   id,

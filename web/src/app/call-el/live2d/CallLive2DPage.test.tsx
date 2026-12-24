@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CallLive2DPage } from "./CallLive2DPage";
 
-vi.mock("./ReplayCall", () => ({ ReplayCall: () => "作り物の会話" }));
+vi.mock("./replay/ReplayCall", () => ({ ReplayCall: () => "作り物の会話" }));
 vi.mock("./LiveCall", () => ({ LiveCall: () => "本物の会話" }));
 
 afterEach(() => window.history.replaceState(null, "", "/"));

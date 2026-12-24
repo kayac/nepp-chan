@@ -2,7 +2,7 @@ import { cn } from "@nepp-chan/shared/lib/class-merge";
 import { Dialog } from "~/components/ui/Dialog";
 import { ModalHeader } from "~/components/ui/ModalHeader";
 import { formatClock } from "~/lib/format";
-import { TalkBubble } from "./TalkBubble";
+import { TalkBubble } from "./balloons/TalkBubble";
 import { reviewTagsOf, type TalkLine } from "./talkLines";
 
 interface Props {

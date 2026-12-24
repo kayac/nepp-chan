@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import type { CallEvents, CallLine } from "./callLine";
+import type { CallEvents, CallLine } from "../callLine";
 import {
   planReplay,
   type ReplayScript,

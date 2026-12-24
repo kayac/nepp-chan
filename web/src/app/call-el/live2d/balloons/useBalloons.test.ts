@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { TalkLine } from "../talkLines";
 import { LEAVING_MS } from "./balloons";
-import type { TalkLine } from "./talkLines";
 import { useBalloons } from "./useBalloons";
 
 beforeEach(() => vi.useFakeTimers());

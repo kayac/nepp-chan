@@ -1,7 +1,7 @@
 import { SpeechBubble } from "@nepp-chan/shared/components/SpeechBubble";
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import type { ReactNode } from "react";
-import type { TalkLine } from "./talkLines";
+import type { TalkLine } from "../talkLines";
 
 interface Props {
   from: TalkLine["from"];
