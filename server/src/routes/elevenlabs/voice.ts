@@ -1,10 +1,13 @@
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+import { EMOTIONS } from "@nepp-chan/shared/constants/emotions";
+import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "~/lib/logger";
 import { errorResponse } from "~/lib/openapi-errors";
 import { requireAuth } from "~/middleware/auth";
 import { elevenlabsToolSecretVerify } from "~/middleware/elevenlabs-tool-secret";
 import { researchInputSchema } from "~/services/research";
+import { judgeEmotion } from "~/services/voice/elevenlabs/emotion";
 import { handlePostCallEvent } from "~/services/voice/elevenlabs/post-call";
 import { runResearch } from "~/services/voice/elevenlabs/research";
 import { verifyWebhookSignature } from "~/services/voice/elevenlabs/webhook-signature";
@@ -12,6 +15,19 @@ import { verifyWebhookSignature } from "~/services/voice/elevenlabs/webhook-sign
 export const elevenlabsVoiceRoutes = new OpenAPIHono<{
   Bindings: CloudflareBindings;
 }>();
+
+const limitByIp = async (
+  { env, req }: Pick<Context<{ Bindings: CloudflareBindings }>, "env" | "req">,
+  limiter: RateLimit,
+) => {
+  const ip = req.header("cf-connecting-ip") ?? "unknown";
+  const { success } = await limiter.limit({ key: `${env.WEB_URL}:${ip}` });
+  if (!success) {
+    throw new HTTPException(429, {
+      message: "混み合っています。少し待ってからお試しください",
+    });
+  }
+};
 
 const signedUrlRoute = createRoute({
   method: "post",
@@ -35,16 +51,7 @@ const signedUrlRoute = createRoute({
 });
 
 elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
-  const ip = c.req.header("cf-connecting-ip") ?? "unknown";
-  const { success } = await c.env.ELEVENLABS_SIGNED_URL_RATE_LIMITER.limit({
-    // WEB_URL の前置を外すと、同じ namespace_id を使う同アカウントの別 Worker と回数を共有してしまう
-    key: `${c.env.WEB_URL}:${ip}`,
-  });
-  if (!success) {
-    throw new HTTPException(429, {
-      message: "混み合っています。少し待ってからお試しください",
-    });
-  }
+  await limitByIp(c, c.env.ELEVENLABS_SIGNED_URL_RATE_LIMITER);
   const url = new URL(
     "/v1/convai/conversation/get-signed-url",
     "https://api.elevenlabs.io",
@@ -62,6 +69,53 @@ elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
   }
   const { signed_url } = (await res.json()) as { signed_url: string };
   return c.json({ signedUrl: signed_url }, 200);
+});
+
+const wordsSchema = z.string().trim().min(1).max(1000).optional();
+const callWordsSchema = z
+  .object({
+    caller: wordsSchema.describe("電話の相手のことば"),
+    reply: wordsSchema.describe("ねっぷちゃんのせりふ"),
+  })
+  .refine(({ caller, reply }) => caller || reply, {
+    message: "caller と reply のどちらかが必要です",
+  });
+
+const emotionRoute = createRoute({
+  method: "post",
+  path: "/emotion",
+  summary: "ねっぷちゃんが話すときの感情の判定",
+  tags: ["ElevenLabs"],
+  middleware: [requireAuth] as const,
+  request: {
+    body: {
+      required: true,
+      content: {
+        "application/json": {
+          schema: callWordsSchema,
+        },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "ねっぷちゃんが話すときの感情。判定できなかったときは null",
+      content: {
+        "application/json": {
+          schema: z.object({ emotion: z.enum(EMOTIONS).nullable() }),
+        },
+      },
+    },
+    400: errorResponse(400),
+    401: errorResponse(401),
+    429: errorResponse(429),
+  },
+});
+
+elevenlabsVoiceRoutes.openapi(emotionRoute, async (c) => {
+  await limitByIp(c, c.env.ELEVENLABS_EMOTION_RATE_LIMITER);
+  const words = c.req.valid("json");
+  return c.json({ emotion: await judgeEmotion({ env: c.env, words }) }, 200);
 });
 
 const researchBodySchema = z.object({

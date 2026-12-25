@@ -1,6 +1,6 @@
-import { type Role, useConversation } from "@elevenlabs/react";
+import type { Role } from "@elevenlabs/react";
 import { useRef, useState } from "react";
-import { fetchSignedUrl } from "./api";
+import { useElevenSession } from "./useElevenSession";
 
 export type TranscriptLine = { id: number; role: Role; text: string };
 
@@ -8,7 +8,12 @@ export const useElevenConversation = () => {
   const [lines, setLines] = useState<TranscriptLine[]>([]);
   const [error, setError] = useState<string | null>(null);
   const nextId = useRef(0);
-  const { startSession, endSession, status, mode } = useConversation({
+  const {
+    start: connect,
+    stop,
+    status,
+    mode,
+  } = useElevenSession({
     onMessage: ({ role, message }) =>
       setLines((prev) => [
         ...prev,
@@ -20,13 +25,8 @@ export const useElevenConversation = () => {
   const start = async () => {
     setError(null);
     setLines([]);
-    try {
-      const signedUrl = await fetchSignedUrl();
-      startSession({ signedUrl, connectionType: "websocket" });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "会話を開始できませんでした");
-    }
+    await connect();
   };
 
-  return { status, mode, error, lines, start, stop: endSession };
+  return { status, mode, error, lines, start, stop };
 };

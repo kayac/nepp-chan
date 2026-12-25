@@ -38,10 +38,10 @@ describe("useElevenConversation", () => {
   });
 
   it("signed URL の取得に失敗したら error を出して startSession しない", async () => {
-    fetchSignedUrl.mockRejectedValue(new Error("管理者ログインが必要です"));
+    fetchSignedUrl.mockRejectedValue(new Error("混み合っています"));
     const { result } = renderHook(() => useElevenConversation());
     await act(() => result.current.start());
-    expect(result.current.error).toBe("管理者ログインが必要です");
+    expect(result.current.error).toBe("混み合っています");
     expect(startSession).not.toHaveBeenCalled();
   });
 

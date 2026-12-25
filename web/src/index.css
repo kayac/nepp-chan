@@ -1,3 +1,34 @@
 @import "tailwindcss";
 @import "@nepp-chan/shared/styles/index.css";
 @source "../../shared/src/**/*.{ts,tsx}";
+
+@theme {
+  --animate-call-ring: call-ring 2.4s ease-out infinite;
+  --animate-balloon-in: balloon-in 0.3s ease-out;
+  --animate-balloon-out: balloon-out 1.2s ease-in forwards;
+
+  @keyframes balloon-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  @keyframes balloon-out {
+    to {
+      opacity: 0;
+      transform: translateY(-48px);
+    }
+  }
+
+  @keyframes call-ring {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.22);
+    }
+  }
+}

@@ -28,6 +28,7 @@
     "astro": "^7.4.13",
     "d3-force": "^3.0.1",
     "openapi-fetch": "^0.17.0",
+    "pixi.js": "^8.24.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",

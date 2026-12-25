@@ -10,9 +10,14 @@ vi.mock("~/repository/admin-user-repository", () => ({
 vi.mock("~/services/auth/anonymous-session", () => ({
   verifyAnonymousToken: vi.fn(),
 }));
-const { runResearchMock, handlePostCallEventMock } = vi.hoisted(() => ({
-  runResearchMock: vi.fn(),
-  handlePostCallEventMock: vi.fn(),
+const { runResearchMock, handlePostCallEventMock, judgeEmotionMock } =
+  vi.hoisted(() => ({
+    runResearchMock: vi.fn(),
+    handlePostCallEventMock: vi.fn(),
+    judgeEmotionMock: vi.fn(),
+  }));
+vi.mock("~/services/voice/elevenlabs/emotion", () => ({
+  judgeEmotion: judgeEmotionMock,
 }));
 vi.mock("~/services/voice/elevenlabs/research", () => ({
   runResearch: runResearchMock,
@@ -42,9 +47,11 @@ parent.route("/elevenlabs/voice", elevenlabsVoiceRoutes);
 const app = await withResolvePrincipal(parent);
 
 const limitMock = vi.fn();
+const emotionLimitMock = vi.fn();
 const env = {
   DB: {} as D1Database,
   ELEVENLABS_SIGNED_URL_RATE_LIMITER: { limit: limitMock },
+  ELEVENLABS_EMOTION_RATE_LIMITER: { limit: emotionLimitMock },
   WEB_URL: "https://web.example.com",
   RESOURCE_ID_HASH_SECRET: "resource-secret",
   ELEVENLABS_API_KEY: "xi-key",
@@ -80,9 +87,12 @@ beforeEach(() => {
   vi.mocked(adminUserRepository.findById).mockReset();
   runResearchMock.mockReset();
   handlePostCallEventMock.mockReset();
+  judgeEmotionMock.mockReset();
   vi.mocked(verifyAnonymousToken).mockReset();
   limitMock.mockReset();
   limitMock.mockResolvedValue({ success: true });
+  emotionLimitMock.mockReset();
+  emotionLimitMock.mockResolvedValue({ success: true });
   vi.unstubAllGlobals();
 });
 
@@ -274,5 +284,71 @@ describe("POST /elevenlabs/voice/post-call", () => {
     handlePostCallEventMock.mockRejectedValue(new Error("D1 down"));
     const res = await post(payload, await signed(payload));
     expect(res.status).toBe(500);
+  });
+});
+
+describe("POST /elevenlabs/voice/emotion", () => {
+  const judge = (body: unknown, headers: Record<string, string> = {}) =>
+    app.request(
+      `${BASE}/emotion`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", ...headers },
+        body: JSON.stringify(body),
+      },
+      env,
+    );
+  const authorization = `Bearer ${ANONYMOUS_TOKEN}`;
+
+  beforeEach(() => {
+    vi.mocked(verifyAnonymousToken).mockResolvedValue("anon-resource");
+  });
+
+  it("未認証は 401 で、判定を呼ばない", async () => {
+    const res = await judge({ reply: "やったー" });
+    expect(res.status).toBe(401);
+    expect(judgeEmotionMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["joy", null])(
+    "匿名セッションにも判定の結果 %s を返す",
+    async (emotion) => {
+      judgeEmotionMock.mockResolvedValue(emotion);
+      const res = await judge({ reply: "やったー" }, { authorization });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ emotion });
+    },
+  );
+
+  it.each([
+    ["相手のことばだけ", { caller: " ふざけんな " }, { caller: "ふざけんな" }],
+    ["せりふだけ", { reply: " ごめんね " }, { reply: "ごめんね" }],
+    [
+      "両方",
+      { caller: " ふざけんな ", reply: " ごめんね " },
+      { caller: "ふざけんな", reply: "ごめんね" },
+    ],
+  ])("%sを、前後の空白を除いて判定に渡す", async (_, body, words) => {
+    judgeEmotionMock.mockResolvedValue("apology");
+    const res = await judge(body, { authorization });
+    expect(res.status).toBe(200);
+    expect(judgeEmotionMock).toHaveBeenCalledWith({ env, words });
+  });
+
+  it("回数制限を超えたら 429 を返し、判定を呼ばない", async () => {
+    emotionLimitMock.mockResolvedValue({ success: false });
+    const res = await judge({ reply: "やったー" }, { authorization });
+    expect(res.status).toBe(429);
+    expect(judgeEmotionMock).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["どちらも無い", {}],
+    ["空白だけ", { caller: "  " }],
+    ["1001 字", { reply: "あ".repeat(1001) }],
+  ])("%s なら 400 で、判定を呼ばない", async (_, body) => {
+    const res = await judge(body, { authorization });
+    expect(res.status).toBe(400);
+    expect(judgeEmotionMock).not.toHaveBeenCalled();
   });
 });

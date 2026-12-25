@@ -20,3 +20,9 @@ export const formatMonthDayTime = (dateStr: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+
+export const formatClock = (time: number) =>
+  new Date(time).toLocaleTimeString("ja-JP", {
+    hour: "numeric",
+    minute: "2-digit",
+  });

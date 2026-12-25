@@ -1,18 +1,25 @@
-import { ApiError, client } from "~/lib/api/client";
+import type { paths } from "@nepp-chan/shared/api";
+import { ensureAnonymousSession } from "~/lib/anonymous-session";
+import { client } from "~/lib/api/client";
+
+export type CallWords = NonNullable<
+  paths["/elevenlabs/voice/emotion"]["post"]["requestBody"]
+>["content"]["application/json"];
+
+export const MAX_WORDS_LENGTH = 1000;
 
 export const fetchSignedUrl = async () => {
-  try {
-    const { data, error } = await client.POST("/elevenlabs/voice/signed-url");
-    if (error || !data) {
-      throw new Error("会話用 URL の取得に失敗しました");
-    }
-    return data.signedUrl;
-  } catch (e) {
-    if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
-      throw new Error(
-        "管理者ログインが必要です。ダッシュボードでログインしてから使ってください。",
-      );
-    }
-    throw e;
-  }
+  await ensureAnonymousSession();
+  const { data, error } = await client.POST("/elevenlabs/voice/signed-url");
+  if (error || !data) throw new Error("会話用 URL の取得に失敗しました");
+  return data.signedUrl;
+};
+
+export const fetchEmotion = async (words: CallWords, signal: AbortSignal) => {
+  const { data, error } = await client.POST("/elevenlabs/voice/emotion", {
+    body: words,
+    signal,
+  });
+  if (error || !data) throw new Error("感情を判定できませんでした");
+  return data.emotion;
 };
