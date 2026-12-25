@@ -6,7 +6,7 @@ import {
   Texture,
 } from "pixi.js";
 import { type Camera, frameOf, type Point, type Size } from "../camera";
-import type { PartId, Parts } from "../character";
+import type { KimonoPartId, PartId, Parts } from "../character";
 import { FORM_BOX } from "../rig/head-form";
 import { clamp } from "../rig/math";
 import { lipProfiles } from "../rig/mouth-rig";
@@ -19,6 +19,7 @@ import {
 import { ARM_B_SHOW_AT, armBAngles } from "../rig/physics";
 import { ARM_B_JOINTS, MODEL_SIZE, PIVOTS } from "../rig/rig-config";
 import { Face } from "./face";
+import { Kimono, tidyKimono, wearsKimono } from "./kimono";
 import {
   headWarpMesh,
   neckMesh,
@@ -33,6 +34,9 @@ import { type Pose, SIDES, type Side, type Stance, stanceOf } from "./stance";
 
 type Arm = ReturnType<typeof armOf>;
 type TextureId = PartId | keyof ReturnType<typeof splitNeckArt>;
+type Textures = Record<TextureId, Texture>;
+
+const KIMONO_LINE_DROP = 14;
 
 const HEAD_GRID = { cols: 12, rows: 11 };
 const HEAD_BUF = { x: 160, y: 60, w: 480, h: 430 };
@@ -92,7 +96,8 @@ const armOf = ({ pose, swing, breathLift }: Stance, side: Side) => {
 };
 
 export class RigScene {
-  readonly #textures: Record<TextureId, Texture>;
+  readonly #textures: Textures;
+  readonly #kimono: Kimono | null;
   readonly #painter = new Painter();
   readonly #headBuffer = new PaintBuffer(HEAD_BUF.w, HEAD_BUF.h);
   readonly #face: Face;
@@ -119,8 +124,10 @@ export class RigScene {
   #buffers: readonly PaintBuffer[] = [];
   #resolution = 0;
 
-  constructor(parts: Parts) {
-    this.#textures = Object.fromEntries(
+  constructor(loaded: Parts) {
+    const kimono = wearsKimono(loaded);
+    const parts = kimono ? tidyKimono(loaded) : loaded;
+    const textures = Object.fromEntries(
       Object.entries({
         ...parts,
         ...splitNeckArt({
@@ -129,7 +136,9 @@ export class RigScene {
           neck: parts.neck,
         }),
       }).map(([id, part]) => [id, textureOf(part)]),
-    ) as Record<TextureId, Texture>;
+    ) as Record<TextureId | KimonoPartId, Texture>;
+    this.#textures = textures;
+    this.#kimono = kimono ? new Kimono(textures) : null;
     this.#face = new Face(
       this.#textures,
       lipProfiles(parts.mouth3_upper, parts.mouth3_lower),
@@ -176,14 +185,39 @@ export class RigScene {
       scaleY: 1 + pose.squash + pose.breathAmt * 0.014,
     });
     this.#drawTail(stance);
+    if (this.#kimono) this.#drawInKimono(this.#kimono, stance);
+    else this.#drawInScarf(stance);
+    painter.end();
+  }
+
+  #drawInScarf(stance: Stance) {
     this.#drawBackOfHead(stance);
-    this.#twisted(pose, () => this.#drawBody(stance));
+    this.#twisted(stance.pose, () => this.#drawBody(stance));
     this.#drawScarf(stance);
     this.#drawHead(stance);
-    drawJawLine(painter, stance.toBody, () =>
+    drawJawLine(this.#painter, stance.toBody, () =>
       this.#drawCollar(stance, this.#textures.scarf_line),
     );
-    painter.end();
+  }
+
+  #drawInKimono(kimono: Kimono, stance: Stance) {
+    const painter = this.#painter;
+    const { pose, toBody, drop } = stance;
+    this.#twisted(pose, () => kimono.drawBow(painter));
+    this.#drawBackOfHead(stance);
+    this.#twisted(pose, () => kimono.drawSkirt(painter, stance));
+    kimono.drawNeck(painter, stance);
+    drawNeckStrip(painter, this.#textures.neck_strip, toBody);
+    this.#twisted(pose, () => kimono.drawTop(painter, stance));
+    this.#drawHead(stance);
+    painter.save();
+    painter.globalAlpha *= clamp(drop / KIMONO_LINE_DROP, 0, 1);
+    drawJawLine(painter, toBody, () =>
+      this.#twisted(pose, () =>
+        kimono.drawCollar(painter, stance, "scarf_line"),
+      ),
+    );
+    painter.restore();
   }
 
   #setResolution(resolution: number) {

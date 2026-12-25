@@ -1,4 +1,4 @@
-import { type Camera, cameraToPlace, type Size } from "~/lib/live2d/camera";
+import { type CameraFor, cameraToPlace, type Size } from "~/lib/live2d/camera";
 import type { Motion } from "~/lib/live2d/createRig";
 
 export type ScreenShape = "landscape" | "small" | "medium" | "large" | "wide";
@@ -24,6 +24,7 @@ const CIRCLE = {
 const OVERFLOW_UNTIL = 0.6;
 
 const FRAMING = { x: 424, y: 394, radius: 262 };
+const ARMS_RAISED_FRAMING = { x: 421.4, y: 428.5, radius: 297.2 };
 
 const CHIN = 0.68;
 const SUNKEN_CHINS: Record<string, number> = { shrink: 0.8 };
@@ -35,22 +36,33 @@ export const FACE_ROW = 0.7;
 export const chinOf = (motion: Motion | null, shape: ScreenShape) =>
   shape === "medium" ? LOWEST_CHIN : (SUNKEN_CHINS[motion?.id ?? ""] ?? CHIN);
 
-export const cameraFor = (size: Size): Camera => {
-  const side = Math.min(size.width, size.height);
-  if (side <= 0) return { zoom: 1, panX: 0, panY: 0 };
-  return cameraToPlace({
-    size,
-    model: FRAMING,
-    screen: { x: CIRCLE.x * side, y: CIRCLE.y * side },
-    scale: (CIRCLE.r * side) / FRAMING.radius,
-  });
-};
+const cameraOn =
+  (framingAt: (armsRaised: number) => typeof FRAMING): CameraFor =>
+  (size, armsRaised) => {
+    const side = Math.min(size.width, size.height);
+    if (side <= 0) return { zoom: 1, panX: 0, panY: 0 };
+    const framing = framingAt(armsRaised);
+    return cameraToPlace({
+      size,
+      model: framing,
+      screen: { x: CIRCLE.x * side, y: CIRCLE.y * side },
+      scale: (CIRCLE.r * side) / framing.radius,
+    });
+  };
+
+export const cameraFor = cameraOn(() => FRAMING);
+
+export const newyearCameraFor = cameraOn((armsRaised) => {
+  const between = (key: keyof typeof FRAMING) =>
+    FRAMING[key] + (ARMS_RAISED_FRAMING[key] - FRAMING[key]) * armsRaised;
+  return { x: between("x"), y: between("y"), radius: between("radius") };
+});
 
 const percent = (value: number) => `${(value * 100).toFixed(3)}%`;
 const ARC_STEPS = 48;
 
-export const popOutClipPath = () => {
-  const from = Math.asin(OVERFLOW_UNTIL);
+export const popOutClipPath = (overflowUntil = OVERFLOW_UNTIL) => {
+  const from = Math.asin(overflowUntil);
   const arc = Array.from({ length: ARC_STEPS + 1 }, (_, i) => {
     const angle = from + ((Math.PI - 2 * from) * i) / ARC_STEPS;
     return [
@@ -58,7 +70,7 @@ export const popOutClipPath = () => {
       CIRCLE.y + CIRCLE.r * Math.sin(angle),
     ];
   });
-  const edge = CIRCLE.y + CIRCLE.r * OVERFLOW_UNTIL;
+  const edge = CIRCLE.y + CIRCLE.r * overflowUntil;
   const points = [[0, 0], [1, 0], [1, edge], ...arc, [0, edge]];
   return `polygon(${points.map(([x, y]) => `${percent(x)} ${percent(y)}`).join(", ")})`;
 };

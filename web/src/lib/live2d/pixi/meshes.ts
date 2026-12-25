@@ -134,6 +134,22 @@ export const neckMesh = (rect: Rect, top: number, bottom: number) => {
   return { ...mesh, indices: gridIndices(2, 4), update };
 };
 
+export const rowsMesh = (rect: Rect, slices: number) => {
+  const right = rect.x + rect.w;
+  const yAt = (row: number) => rect.y + (row / slices) * rect.h;
+  const mesh = meshOf((slices + 1) * 2, (i) =>
+    uvIn(rect, i % 2 ? right : rect.x, yAt(i >> 1)),
+  );
+  const update = (shiftAt: (y: number) => Point) => {
+    for (let row = 0; row <= slices; row++) {
+      const y = yAt(row);
+      const { x: dx, y: dy } = shiftAt(y);
+      mesh.vertices.set([rect.x + dx, y + dy, right + dx, y + dy], row * 4);
+    }
+  };
+  return { ...mesh, indices: gridIndices(2, slices + 1), update };
+};
+
 export const headWarpMesh = (
   buffer: Rect,
   box: Rect,

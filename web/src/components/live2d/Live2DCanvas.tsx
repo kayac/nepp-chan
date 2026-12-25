@@ -1,7 +1,7 @@
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "~/hooks/usePrefersReducedMotion";
-import type { Camera, Size } from "~/lib/live2d/camera";
+import type { CameraFor } from "~/lib/live2d/camera";
 import { type Character, loadParts } from "~/lib/live2d/character";
 import type { Expression, Motion, Rig } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
@@ -15,7 +15,7 @@ interface Props {
   voice: VoiceSource | null;
   gaze?: Gaze;
   label: string;
-  cameraFor: (size: Size) => Camera;
+  cameraFor: CameraFor;
   fallback: ReactNode;
   className?: string;
 }

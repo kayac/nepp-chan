@@ -47,6 +47,16 @@
 
 同じ形の絵への差し替えは、`character.ts` の `partOverrides` に部品名と画像の場所を渡す。差し替える画像は `web/public/live2d/neppchan/` とは別のフォルダに、切り詰めず 1024px 四方のまま置く。マフラーの影の色は `rig/neck-seam.js` の `SCARF_SHADE` で決まる。
 
+## 年賀の着物
+
+`/talk?theme=newyear` で年賀版になる。`?call=looks` や `?call=replay` とも一緒に使える。何も付けないときの版は、`app/call-el/live2d/callTheme.ts` の `DEFAULT_THEME` で決まる。画面の色は `index.css` の `[data-call-theme="newyear"]` にある。
+
+- 着替えた部品は `web/public/live2d/neppchan-newyear/` に置く。顔や髪は、ふだんの絵を使う。
+- 絵を差し替えるときは `pnpm live2d:newyear <デザイン一式のフォルダ>` を流す。`02_neppchan_parts/placement.json` で `changed` の部品と、その位置を取り込む。
+- 描く順番と動きは `pixi/kimono.ts` にある。ひじで曲げるとたもとが持ち上がるので、上げた腕は肩を 1.65 度、手首を 18 度までしか回さない。
+- えりは胴と一体なので、帯の側を留めて、首の側だけを頭につれて動かす。
+- 絵に残った下の部品の切れ端は、`rig/kimono-config.ts` の `KIMONO_LEFTOVERS` の形で読み込み直後に落とす。絵を差し替えたら、合っているかを確かめる。
+
 ## 描く順番
 
 目は、黒目を白目の形で切り抜くために、左右それぞれのバッファへ先に描く。頭は、向きに合わせて曲げるときだけバッファへ描き、格子に貼って曲げる。バッファの範囲は `rigScene.ts` の `HEAD_BUF` と `face.ts` の `EYE_BUF` で決まり、はみ出した分は切れる。髪の揺れや頭の動きを大きくしたら、収まっているかを確かめる。

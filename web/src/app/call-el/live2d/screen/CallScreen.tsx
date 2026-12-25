@@ -1,17 +1,17 @@
 import { cn } from "@nepp-chan/shared/lib/class-merge";
 import type { CSSProperties, ReactNode } from "react";
-import type { Character } from "~/lib/live2d/character";
 import type { Motion } from "~/lib/live2d/createRig";
 import type { Gaze } from "~/lib/live2d/gaze";
 import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 import type { CallState } from "../callState";
+import type { CallTheme } from "../callTheme";
 import { CallButton } from "./CallButton";
 import { CallHeader } from "./CallHeader";
 import { Portrait } from "./Portrait";
 import { chinOf, FACE_ROW, type ScreenShape } from "./stageLayout";
 
 interface Props {
-  character: Character;
+  theme: CallTheme;
   state: CallState;
   shape: ScreenShape;
   gesture: Motion | null;
@@ -36,7 +36,7 @@ const BALLOON_AREAS: Record<ScreenShape, string> = {
 };
 
 export const CallScreen = ({
-  character,
+  theme,
   state,
   shape,
   gesture,
@@ -51,8 +51,9 @@ export const CallScreen = ({
 
   return (
     <main
+      data-call-theme={theme.id}
       className={cn(
-        "relative isolate h-full overflow-hidden pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-(--paper-0)",
+        "relative isolate h-full overflow-hidden pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-(--call-ink)",
         landscape
           ? "@container-size grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center"
           : "flex flex-col items-center",
@@ -60,9 +61,11 @@ export const CallScreen = ({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 isolate -z-10 bg-linear-to-b from-(--teal-900) via-(--teal-800) to-(--teal-700)"
+        className="absolute inset-0 isolate -z-10 bg-(image:--call-backdrop) bg-(--call-ground)"
       >
-        <div className="size-full bg-[url(/bg-winter.png)] bg-cover bg-bottom opacity-70 brightness-[.56] contrast-500 mix-blend-soft-light" />
+        {theme.id === "usual" && (
+          <div className="size-full bg-[url(/bg-winter.png)] bg-cover bg-bottom opacity-70 brightness-[.56] contrast-500 mix-blend-soft-light" />
+        )}
       </div>
       <CallHeader
         state={state}
@@ -88,7 +91,7 @@ export const CallScreen = ({
           )}
         >
           <Portrait
-            character={character}
+            theme={theme}
             state={state}
             gesture={gesture}
             voice={voice}

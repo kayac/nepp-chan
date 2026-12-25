@@ -4,15 +4,21 @@ import {
   CIRCLE_IN_CANVAS,
   cameraFor,
   chinOf,
+  newyearCameraFor,
   popOutClipPath,
   shapeOf,
 } from "./stageLayout";
 
-const project = (side: number, point: { x: number; y: number }) => {
-  const size = { width: side, height: side };
-  const { x, y, scale } = frameOf(size, cameraFor(size));
+const project = (
+  side: number,
+  point: { x: number; y: number },
+  camera = cameraFor(sizeOf(side), 0),
+) => {
+  const { x, y, scale } = frameOf(sizeOf(side), camera);
   return { x: x + point.x * scale, y: y + point.y * scale };
 };
+
+const sizeOf = (side: number) => ({ width: side, height: side });
 
 const share = (percent: string) => Number.parseFloat(percent) / 100;
 const circleTop = share(CIRCLE_IN_CANVAS.top);
@@ -42,11 +48,40 @@ describe("cameraFor", () => {
   });
 
   it("大きさが決まる前は、絵を動かさない値を返す", () => {
-    expect(cameraFor({ width: 0, height: 0 })).toEqual({
+    expect(cameraFor(sizeOf(0), 0)).toEqual({
       zoom: 1,
       panX: 0,
       panY: 0,
     });
+  });
+});
+
+describe("newyearCameraFor", () => {
+  const SIDE = 600;
+  const HANDS = [
+    { x: 131, y: 284 },
+    { x: 725, y: 321 },
+  ];
+  const fromCircle = (point: { x: number; y: number }, armsRaised: number) => {
+    const at = project(SIDE, point, newyearCameraFor(sizeOf(SIDE), armsRaised));
+    const center = {
+      x: share(CIRCLE_IN_CANVAS.left) + radius,
+      y: circleTop + radius,
+    };
+    return Math.hypot(at.x / SIDE - center.x, at.y / SIDE - center.y) / radius;
+  };
+
+  it("腕を下ろしているあいだは、ふだんの構図と同じ", () => {
+    expect(newyearCameraFor(sizeOf(SIDE), 0)).toEqual(
+      cameraFor(sizeOf(SIDE), 0),
+    );
+  });
+
+  it("腕を上げると引いて、手のひらが丸のふちまでに近づく", () => {
+    for (const hand of HANDS) {
+      expect(fromCircle(hand, 0)).toBeGreaterThan(1.15);
+      expect(fromCircle(hand, 1)).toBeLessThan(1.12);
+    }
   });
 });
 
@@ -70,6 +105,16 @@ describe("popOutClipPath", () => {
       expect(y).toBeGreaterThan(center.y);
     }
     expect(Math.max(...arc.map(({ y }) => y))).toBeCloseTo(1, 3);
+  });
+});
+
+describe("年賀の丸の切り口", () => {
+  it("丸の上半分は全幅を残し、下半分はふちに沿う", () => {
+    const heights = [...popOutClipPath(0).matchAll(/% ([\d.]+)%/g)].map(
+      ([, y]) => Number(y) / 100,
+    );
+    expect(heights.slice(0, 2)).toEqual([0, 0]);
+    expect(Math.min(...heights.slice(2))).toBeCloseTo(circleTop + radius, 3);
   });
 });
 

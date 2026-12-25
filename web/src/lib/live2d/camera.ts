@@ -14,6 +14,8 @@ export interface Camera {
   panY: number;
 }
 
+export type CameraFor = (size: Size, armsRaised: number) => Camera;
+
 const FIT = {
   width: 940,
   height: 1040,
