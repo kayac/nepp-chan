@@ -1,5 +1,10 @@
 # Changelog
 
+## [v1.0.16](https://github.com/kayac/nepp-chan/compare/v1.0.15...v1.0.16) - 2026-12-25
+
+- feat(server): ElevenLabs 通話の返事の間合いを短くする by @owk-owk130 in https://github.com/kayac/nepp-chan/pull/1686
+- feat: ねっぷちゃんの顔を見ながら話せる電話画面を追加する by @vesperworks in https://github.com/kayac/nepp-chan/pull/1688
+
 ## [v1.0.15](https://github.com/kayac/nepp-chan/compare/v1.0.14...v1.0.15) - 2026-12-21
 
 - feat(voice): 通話の音声認識を Deepgram Flux にし、割り込み・読み・待ちの声かけを直す by @owk-owk130 in https://github.com/kayac/nepp-chan/pull/1243
