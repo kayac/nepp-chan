@@ -83,7 +83,7 @@ export const useCall = (ask?: AskEmotion) => {
     currentAsk.current = ask;
   }, [ask]);
 
-  const { begin, end, events } = useMemo(() => {
+  const { begin, end, reset, events } = useMemo(() => {
     const publish = (call: Call) => {
       const timings = call.replies.map(
         ({ caller: _, phase: __, ...timing }): ReplyTiming => timing,
@@ -232,6 +232,13 @@ export const useCall = (ask?: AskEmotion) => {
       setState("ended");
     };
 
+    const reset = () => {
+      if (current.current) return;
+      setError(null);
+      setLines([]);
+      setState("idle");
+    };
+
     const during = (handle: (call: Call) => void) => {
       if (current.current) handle(current.current);
     };
@@ -287,7 +294,7 @@ export const useCall = (ask?: AskEmotion) => {
         }),
     };
 
-    return { begin, end: () => finishCall(), events };
+    return { begin, end: () => finishCall(), reset, events };
   }, [express, relax]);
 
   useEffect(
@@ -308,5 +315,6 @@ export const useCall = (ask?: AskEmotion) => {
     events,
     begin,
     end,
+    reset,
   };
 };

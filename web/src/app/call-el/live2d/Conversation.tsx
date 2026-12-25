@@ -43,7 +43,7 @@ export const Conversation = ({ call, line }: Props) => {
       )}
       <div ref={area} className="min-h-0 flex-1 touch-pinch-zoom select-none">
         {theme.id === "newyear" ? (
-          <NewyearScreen {...screen} />
+          <NewyearScreen {...screen} onBack={call.reset} />
         ) : (
           <CallScreen
             {...screen}

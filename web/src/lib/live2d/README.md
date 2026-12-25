@@ -49,8 +49,9 @@
 
 ## 年賀の着物
 
-`/talk?theme=newyear` で年賀版になる。`?call=looks` や `?call=replay` とも一緒に使える。何も付けないときの版は、`app/call-el/live2d/callTheme.ts` の `DEFAULT_THEME` で決まる。画面の色は `index.css` の `[data-call-theme="newyear"]` にある。
+`/talk?theme=newyear` で年賀版になる。`?call=looks` や `?call=replay` とも一緒に使える。何も付けないときの版は、`app/call-el/live2d/callTheme.ts` の `DEFAULT_THEME` で決まる。画面の色は `index.css` の `[data-call-theme="newyear"]` にある。画面の並びは `app/call-el/live2d/newyear/` にあり、通話前・通話中・通話終了を `NewyearScreen.tsx` で切り替える。
 
+- 丸窓は `web/public/newyear/` の雪の村（`village.webp`）と縄の輪（`rope.webp`）を重ねる。どちらもデザインの一枚絵から切り出し、人物に隠れていた所を補ってある。丸の中での大きさと位置は `stageLayout.ts` の `NEWYEAR_FRAMING` で決める。
 - 着替えた部品は `web/public/live2d/neppchan-newyear/` に置く。顔や髪は、ふだんの絵を使う。
 - 絵を差し替えるときは `pnpm live2d:newyear <デザイン一式のフォルダ>` を流す。`02_neppchan_parts/placement.json` で `changed` の部品と、その位置を取り込む。
 - 描く順番と動きは `pixi/kimono.ts` にある。ひじで曲げるとたもとが持ち上がるので、上げた腕は肩を 1.65 度、手首を 18 度までしか回さない。

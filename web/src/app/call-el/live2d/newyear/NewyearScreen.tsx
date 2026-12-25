@@ -8,6 +8,7 @@ import { CallButton } from "../screen/CallButton";
 import { CallHeader } from "../screen/CallHeader";
 import { newyearChinOf, type ScreenShape } from "../screen/stageLayout";
 import { CardInvitation, CardTitle, SheepAndSignature } from "./NewyearCard";
+import { EndingRibbon, NewyearEnding } from "./NewyearEnding";
 import { NewyearPortrait } from "./NewyearPortrait";
 
 interface Props {
@@ -18,10 +19,11 @@ interface Props {
   gaze: Gaze;
   onCall: () => void;
   onHangUp: () => void;
+  onBack: () => void;
   balloons: ReactNode;
 }
 
-type Phase = "card" | "call";
+type Phase = "card" | "call" | "ending";
 type Layout = Phase | "callSideways";
 
 const CARD_LABEL =
@@ -32,16 +34,21 @@ const PAGES: Record<Layout, string> = {
   call: "w-[min(100cqw,48cqh,480px)] pb-[7.8cqh] [--portrait:96.56cqw]",
   callSideways:
     "grid h-full w-full grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)] [--portrait:min(40cqw,78cqh)]",
+  ending:
+    "w-[min(100cqw,430px)] [--gap:clamp(10px,2.2cqh,24px)] [--portrait:min(57cqw,29cqh)] [@container(max-height:660px)]:[--gap:9px] [@container(max-height:660px)]:[--portrait:25cqh]",
 };
 
 const PORTRAIT_PLACES: Record<Layout, string> = {
   card: "mt-[8.1cqw]",
   call: "mt-[10cqw]",
   callSideways: "col-start-4 row-span-full",
+  ending: "mt-[calc(var(--gap)+.051*var(--portrait))]",
 };
 
-const phaseOf = (state: CallState): Phase =>
-  state === "idle" ? "card" : "call";
+const phaseOf = (state: CallState): Phase => {
+  if (state === "idle") return "card";
+  return state === "ended" ? "ending" : "call";
+};
 
 export const NewyearScreen = ({
   state,
@@ -51,6 +58,7 @@ export const NewyearScreen = ({
   gaze,
   onCall,
   onHangUp,
+  onBack,
   balloons,
 }: Props) => {
   const phase = phaseOf(state);
@@ -58,6 +66,7 @@ export const NewyearScreen = ({
   const layout = sideways ? "callSideways" : phase;
   const page = useRef<HTMLElement>(null);
   const callButton = useRef<HTMLButtonElement>(null);
+  const ending = useRef<HTMLElement>(null);
   const previousPhase = useRef(phase);
 
   useEffect(() => {
@@ -65,6 +74,7 @@ export const NewyearScreen = ({
     previousPhase.current = phase;
     if (page.current) page.current.scrollTop = 0;
     if (phase === "card") callButton.current?.focus({ preventScroll: true });
+    if (phase === "ending") ending.current?.focus({ preventScroll: true });
   }, [phase]);
 
   return (
@@ -99,6 +109,7 @@ export const NewyearScreen = ({
             )}
           >
             {phase === "card" && <SheepAndSignature />}
+            {phase === "ending" && <EndingRibbon />}
             <NewyearPortrait
               motion={
                 gesture ??
@@ -147,6 +158,9 @@ export const NewyearScreen = ({
                 <CallButton state={state} onCall={onCall} onHangUp={onHangUp} />
               </div>
             </>
+          )}
+          {phase === "ending" && (
+            <NewyearEnding section={ending} onBack={onBack} />
           )}
         </div>
       </div>

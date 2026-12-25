@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Live2DCanvas } from "~/components/live2d/Live2DCanvas";
@@ -73,8 +73,35 @@ describe("年賀版の通話中", () => {
   });
 });
 
-it("つながる前に失敗したら、理由を出す", async () => {
+describe("年賀版の通話終了", () => {
+  beforeEach(async () => {
+    await press("今ここで話す");
+    act(() => events.onConnect());
+    act(() => events.onMessage({ role: "user", message: "ひみつの話" }));
+    await press("切る");
+  });
+
+  it("案内へ焦点を移し、相談先のリンクに会話を含めない", () => {
+    const ending = screen.getByRole("region", { name: "まちのAI" });
+    expect(ending).toHaveFocus();
+    expect(within(ending).getByRole("link")).toHaveAttribute(
+      "href",
+      "https://machi-no.ai/#contact",
+    );
+    expect(screen.queryByText(/ひみつの話/)).not.toBeInTheDocument();
+  });
+
+  it("「もう一度話す」は年賀状に戻るだけで、かけ直さない", async () => {
+    await press("もう一度話す");
+    expect(screen.getByRole("button", { name: "今ここで話す" })).toHaveFocus();
+    expect(line.dial).toHaveBeenCalledTimes(1);
+  });
+});
+
+it("つながる前に失敗しても理由を出し、年賀状に戻ると消える", async () => {
   await press("今ここで話す");
   act(() => events.onError("マイクを使えません"));
   expect(screen.getByRole("alert")).toHaveTextContent("マイクを使えません");
+  await press("もう一度話す");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
