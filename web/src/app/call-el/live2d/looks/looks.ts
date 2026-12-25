@@ -2,7 +2,7 @@ import type { Expression, Motion } from "~/lib/live2d/createRig";
 import { FEELINGS } from "~/lib/live2d/feelings";
 import { MOTION_LIBRARY } from "~/lib/live2d/rig/motions";
 import { EXPRESSIONS } from "~/lib/live2d/rig/rig-config";
-import { CALL_VIEWS } from "../callState";
+import { CALL_VIEWS, NEWYEAR_CARD_MOTION } from "../callState";
 import { EMOTION_ACTS, FACE_LABELS, type Face } from "../emotionMotions";
 
 interface Look {
@@ -21,7 +21,10 @@ const moving = (label: string, id?: string): Look => ({
 
 const replyMotions = new Set(FACES.map((face) => EMOTION_ACTS[face]?.motion));
 const stateMotions = new Set(
-  Object.values(CALL_VIEWS).map(({ motion }) => motion.id),
+  [
+    ...Object.values(CALL_VIEWS).map(({ motion }) => motion),
+    NEWYEAR_CARD_MOTION,
+  ].map(({ id }) => id),
 );
 const unusedFeelings = Object.keys(FEELINGS).filter(
   (id) => !replyMotions.has(id),

@@ -26,6 +26,7 @@ const NewyearCall = () => {
 
 const press = (name: string) =>
   userEvent.click(screen.getByRole("button", { name }));
+const shown = () => vi.mocked(Live2DCanvas).mock.lastCall?.[0];
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -41,11 +42,31 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+describe("年賀版の通話前", () => {
+  it("賀詞と行き先を出し、手を上げて待つ", () => {
+    expect(
+      screen.getByRole("heading", {
+        name: "2027 あけましておめでとうございます",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "まちのAI" })).toHaveAttribute(
+      "href",
+      "https://machi-no.ai/",
+    );
+    expect(
+      screen.getByRole("link", { name: "プライバシーポリシー" }),
+    ).toHaveAttribute("href", "https://nepp-chan.ai/privacy/");
+    expect(shown()?.motion).toEqual({ id: "newyear_wave" });
+    expect(line.dial).not.toHaveBeenCalled();
+  });
+});
+
 describe("年賀版の通話中", () => {
-  it("発信すると、通話の状態と「切る」が出る", async () => {
-    await press("電話をかける");
+  it("発信すると年賀状が消え、通話の状態と「切る」が出る", async () => {
+    await press("今ここで話す");
     expect(line.dial).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("status")).toHaveTextContent("呼び出しています…");
+    expect(screen.queryByText("プライバシーポリシー")).not.toBeInTheDocument();
     act(() => events.onConnect());
     expect(screen.getByRole("status")).toHaveTextContent("聞いています");
     expect(screen.getByRole("button", { name: "切る" })).toBeInTheDocument();
@@ -53,7 +74,7 @@ describe("年賀版の通話中", () => {
 });
 
 it("つながる前に失敗したら、理由を出す", async () => {
-  await press("電話をかける");
+  await press("今ここで話す");
   act(() => events.onError("マイクを使えません"));
   expect(screen.getByRole("alert")).toHaveTextContent("マイクを使えません");
 });
