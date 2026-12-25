@@ -4,7 +4,9 @@ import {
   CIRCLE_IN_CANVAS,
   cameraFor,
   chinOf,
+  frontRimClipPath,
   newyearCameraFor,
+  newyearChinOf,
   popOutClipPath,
   shapeOf,
 } from "./stageLayout";
@@ -12,7 +14,7 @@ import {
 const project = (
   side: number,
   point: { x: number; y: number },
-  camera = cameraFor(sizeOf(side), 0),
+  camera = cameraFor(sizeOf(side)),
 ) => {
   const { x, y, scale } = frameOf(sizeOf(side), camera);
   return { x: x + point.x * scale, y: y + point.y * scale };
@@ -48,7 +50,7 @@ describe("cameraFor", () => {
   });
 
   it("大きさが決まる前は、絵を動かさない値を返す", () => {
-    expect(cameraFor(sizeOf(0), 0)).toEqual({
+    expect(cameraFor(sizeOf(0))).toEqual({
       zoom: 1,
       panX: 0,
       panY: 0,
@@ -60,27 +62,14 @@ describe("newyearCameraFor", () => {
   const SIDE = 600;
   const HANDS = [
     { x: 131, y: 284 },
-    { x: 725, y: 321 },
+    { x: 735, y: 321 },
   ];
-  const fromCircle = (point: { x: number; y: number }, armsRaised: number) => {
-    const at = project(SIDE, point, newyearCameraFor(sizeOf(SIDE), armsRaised));
-    const center = {
-      x: share(CIRCLE_IN_CANVAS.left) + radius,
-      y: circleTop + radius,
-    };
-    return Math.hypot(at.x / SIDE - center.x, at.y / SIDE - center.y) / radius;
-  };
 
-  it("腕を下ろしているあいだは、ふだんの構図と同じ", () => {
-    expect(newyearCameraFor(sizeOf(SIDE), 0)).toEqual(
-      cameraFor(sizeOf(SIDE), 0),
-    );
-  });
-
-  it("腕を上げると引いて、手のひらが丸のふちまでに近づく", () => {
+  it("上げた手のひらが、縄の輪から画面の外まではみ出さない", () => {
+    const center = share(CIRCLE_IN_CANVAS.left) + radius;
     for (const hand of HANDS) {
-      expect(fromCircle(hand, 0)).toBeGreaterThan(1.15);
-      expect(fromCircle(hand, 1)).toBeLessThan(1.12);
+      const { x } = project(SIDE, hand, newyearCameraFor(sizeOf(SIDE)));
+      expect(Math.abs(x / SIDE - center) / radius).toBeLessThan(1.036);
     }
   });
 });
@@ -108,13 +97,31 @@ describe("popOutClipPath", () => {
   });
 });
 
-describe("年賀の丸の切り口", () => {
-  it("丸の上半分は全幅を残し、下半分はふちに沿う", () => {
-    const heights = [...popOutClipPath(0).matchAll(/% ([\d.]+)%/g)].map(
+describe("年賀の縄の輪", () => {
+  it("絵の切り口と手前の縄が、同じ高さから始まる", () => {
+    const heights = [...popOutClipPath(0.15).matchAll(/% ([\d.]+)%/g)].map(
       ([, y]) => Number(y) / 100,
     );
-    expect(heights.slice(0, 2)).toEqual([0, 0]);
-    expect(Math.min(...heights.slice(2))).toBeCloseTo(circleTop + radius, 3);
+    const clipFrom = Math.min(...heights.slice(2));
+    const ropeFrom = share(frontRimClipPath(0.15).replace("inset(", ""));
+    expect(clipFrom).toBeCloseTo(circleTop + ropeFrom * radius * 2, 3);
+  });
+
+  it("切り口を内側に寄せると、縄の外にはみ出さない", () => {
+    const heights = [...popOutClipPath(0.15, 0.985).matchAll(/% ([\d.]+)%/g)];
+    expect(Math.max(...heights.map(([, y]) => Number(y)))).toBeLessThan(99.6);
+  });
+});
+
+describe("newyearChinOf", () => {
+  it("年賀の構図でも、ふだんと同じ顎の高さを指す", () => {
+    const modelY = (framing: typeof cameraFor, chin: number) => {
+      const { y, scale } = frameOf(sizeOf(600), framing(sizeOf(600)));
+      return ((circleTop + chin * radius * 2) * 600 - y) / scale;
+    };
+    expect(modelY(newyearCameraFor, newyearChinOf(null, "large"))).toBeCloseTo(
+      modelY(cameraFor, chinOf(null, "large")),
+    );
   });
 });
 

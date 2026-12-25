@@ -1,0 +1,59 @@
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Live2DCanvas } from "~/components/live2d/Live2DCanvas";
+import { stubReducedMotion } from "~/test/stubReducedMotion";
+import { stubResizeObserver } from "~/test/stubResizeObserver";
+import { Conversation } from "../Conversation";
+import { useCall } from "../useCall";
+
+vi.mock("~/components/live2d/Live2DCanvas", () => ({
+  Live2DCanvas: vi.fn(),
+}));
+
+const line = {
+  dial: vi.fn(),
+  hangUp: vi.fn(),
+  output: { getOutputByteFrequencyData: () => new Uint8Array() },
+};
+let events: ReturnType<typeof useCall>["events"];
+
+const NewyearCall = () => {
+  const call = useCall(async () => null);
+  events = call.events;
+  return <Conversation call={call} line={line} />;
+};
+
+const press = (name: string) =>
+  userEvent.click(screen.getByRole("button", { name }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  stubReducedMotion(false);
+  stubResizeObserver();
+  vi.mocked(Live2DCanvas).mockReturnValue(<div />);
+  window.history.replaceState(null, "", "/talk?theme=newyear");
+  render(<NewyearCall />);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
+
+describe("年賀版の通話中", () => {
+  it("発信すると、通話の状態と「切る」が出る", async () => {
+    await press("電話をかける");
+    expect(line.dial).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveTextContent("呼び出しています…");
+    act(() => events.onConnect());
+    expect(screen.getByRole("status")).toHaveTextContent("聞いています");
+    expect(screen.getByRole("button", { name: "切る" })).toBeInTheDocument();
+  });
+});
+
+it("つながる前に失敗したら、理由を出す", async () => {
+  await press("電話をかける");
+  act(() => events.onError("マイクを使えません"));
+  expect(screen.getByRole("alert")).toHaveTextContent("マイクを使えません");
+});

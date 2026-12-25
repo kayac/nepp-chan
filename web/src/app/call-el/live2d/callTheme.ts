@@ -1,4 +1,4 @@
-import type { CameraFor } from "~/lib/live2d/camera";
+import type { Camera, Size } from "~/lib/live2d/camera";
 import {
   type Character,
   NEPPCHAN,
@@ -10,7 +10,7 @@ import { cameraFor, newyearCameraFor } from "./screen/stageLayout";
 export interface CallTheme {
   id: string;
   character: Character;
-  cameraFor: CameraFor;
+  cameraFor: (size: Size) => Camera;
 }
 
 export const CALL_THEMES = {

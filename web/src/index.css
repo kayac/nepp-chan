@@ -4,8 +4,16 @@
 
 @theme {
   --animate-call-ring: call-ring 2.4s ease-out infinite;
+  --animate-newyear-appear: newyear-appear 0.42s ease-out;
   --animate-balloon-in: balloon-in 0.3s ease-out;
   --animate-balloon-out: balloon-out 1.2s ease-in forwards;
+
+  @keyframes newyear-appear {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 
   @keyframes balloon-in {
     from {
@@ -34,20 +42,11 @@
 }
 
 :root {
-  --call-ground: var(--teal-800);
-  --call-backdrop: linear-gradient(
-    to bottom in oklab,
-    var(--teal-900),
-    var(--teal-800),
-    var(--teal-700)
-  );
   --call-ink: var(--paper-0);
   --call-ink-soft: var(--teal-100);
-  --call-ring: var(--teal-300);
   --call-button: var(--paper-0);
   --call-button-ink: var(--teal-700);
   --call-hang-up-ink: var(--paper-0);
-  --call-side: var(--teal-900);
   --call-balloon-line: var(--paper-200);
   --call-balloon-ink: var(--snow-800);
   --call-caller: var(--teal-100);
@@ -56,17 +55,15 @@
 }
 
 [data-call-theme="newyear"] {
-  --call-ground: #ffffff;
-  --call-backdrop: none;
-  --call-ink: #144e53;
-  --call-ink-soft: #144e53;
-  --call-ring: #e34b32;
+  --font-display:
+    "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Hiragino Sans", sans-serif;
+  --call-ink: #095963;
+  --call-ink-soft: #095963;
   --call-button: #007578;
   --call-button-ink: #ffffff;
   --call-hang-up-ink: #ffffff;
-  --call-side: #ffffff;
   --call-balloon-line: #ede5d6;
-  --call-balloon-ink: #144e53;
+  --call-balloon-ink: #095963;
   --call-caller: #ffffff;
   --call-caller-line: #ede5d6;
   --call-tag: #007578;

@@ -1,4 +1,4 @@
-import type { CameraFor } from "./camera";
+import type { Camera, Size } from "./camera";
 import type { Parts } from "./character";
 import {
   addOffsets,
@@ -26,7 +26,7 @@ export type Rig = Awaited<ReturnType<typeof createRig>>;
 interface Options {
   container: HTMLElement;
   parts: Parts;
-  cameraFor: CameraFor;
+  cameraFor: (size: Size) => Camera;
 }
 
 const paramsOf = ({ params }: Expression) => ({
@@ -37,7 +37,6 @@ const paramsOf = ({ params }: Expression) => ({
 const STILL_STEP = 1 / 60;
 const STILL_FRAMES = 96;
 const MIN_FRAME_MS = 10;
-const RAISE_VIEW_RATE = 9;
 
 export const createRig = async ({ container, parts, cameraFor }: Options) => {
   const canvas = document.createElement("canvas");
@@ -73,18 +72,15 @@ export const createRig = async ({ container, parts, cameraFor }: Options) => {
   let motionMovesEyes = false;
   let frame = 0;
   let previous = 0;
-  let raised = 0;
 
   const advance = (dt: number) => {
     state.lipSync = lipSync.stepTalk(dt, talking);
     pose = physics.step(dt, state);
     if (talking) pose.extra = { ...pose.extra, poutMouth: 0 };
-    const target = pose.armSwitchL.alphaB || pose.armSwitchR.alphaB ? 1 : 0;
-    raised += (target - raised) * (1 - Math.exp(-dt * RAISE_VIEW_RATE));
   };
 
   const draw = () => {
-    if (pose) renderer.render(pose, cameraFor(renderer.size, raised));
+    if (pose) renderer.render(pose, cameraFor(renderer.size));
   };
 
   const tick = (now: number) => {
