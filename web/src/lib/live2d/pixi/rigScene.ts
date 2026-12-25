@@ -207,7 +207,6 @@ export class RigScene {
     this.#drawBackOfHead(stance);
     this.#twisted(pose, () => kimono.drawSkirt(painter, stance));
     kimono.drawNeck(painter, stance);
-    drawNeckStrip(painter, this.#textures.neck_strip, toBody);
     this.#twisted(pose, () => kimono.drawTop(painter, stance));
     this.#drawHead(stance);
     painter.save();

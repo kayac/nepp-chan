@@ -13,16 +13,17 @@ export const KIMONO_PART_IDS = [
 type Outline = readonly (readonly [number, number])[];
 
 const CHIN_LEFT_ON_COLLAR: Outline = [
-  [325, 405],
+  [322, 405],
   [445, 405],
   [440, 416],
   [420, 418.5],
-  [378, 421.5],
-  [377, 426],
-  [352, 426.5],
-  [347, 425.3],
-  [341, 424.5],
-  [325, 424],
+  [381, 421.5],
+  [381, 427],
+  [357, 427.3],
+  [343, 427],
+  [336, 429.5],
+  [328, 434.5],
+  [322, 434],
 ];
 
 export const KIMONO_LEFTOVERS = {

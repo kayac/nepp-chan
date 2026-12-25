@@ -20,14 +20,9 @@ const COLLAR = { top: 413, belt: 516, slices: 12 };
 const NECK = {
   color: "#e9dcd9",
   outline: "#48382f",
-  chin: [
-    [347, 422],
-    [460, 418],
-  ],
-  collar: [
-    [440, 445],
-    [345, 430],
-  ],
+  width: 4,
+  left: { chin: [356, 410], collar: [353.5, 432], follow: 0.2 },
+  right: { chin: [460, 414], collar: [440, 445] },
 } as const;
 const SLEEVE_TURN = { shoulder: 1.65 * DEGREE, wrist: 18 * DEGREE };
 const SLEEVES = {
@@ -95,6 +90,18 @@ export const collarLean = (stance: Stance) => {
   };
 };
 
+const onCollar = (stance: Stance, [x, y]: readonly [number, number]) => {
+  const { x: dx, y: dy } = collarLean(stance)(y);
+  return [x + dx, y + dy] as const;
+};
+
+export const nape = (stance: Stance) => {
+  const { chin, collar, follow } = NECK.left;
+  const [chinX, top] = stance.toBody([...chin]);
+  const [x, y] = onCollar(stance, collar);
+  return { top: [x + (chinX - x) * follow, top], foot: [x, y] } as const;
+};
+
 export class Kimono {
   readonly #textures: Textures;
   readonly #collars;
@@ -115,24 +122,25 @@ export class Kimono {
   }
 
   drawNeck(painter: Painter, stance: Stance) {
-    const lean = collarLean(stance);
-    const [left, right] = NECK.chin.map(([x, y]) => stance.toBody([x, y]));
-    const [collarRight, collarLeft] = NECK.collar.map(([x, y]) => {
-      const { x: dx, y: dy } = lean(y);
-      return [x + dx, y + dy] as const;
-    });
+    const { top, foot } = nape(stance);
+    const { chin, collar } = NECK.right;
     painter.save();
     painter.fillStyle = NECK.color;
     painter.beginPath();
-    for (const [x, y] of [left, right, collarRight, collarLeft])
+    for (const [x, y] of [
+      top,
+      stance.toBody([...chin]),
+      onCollar(stance, collar),
+      foot,
+    ])
       painter.lineTo(x, y);
     painter.closePath();
     painter.fill();
     painter.strokeStyle = NECK.outline;
-    painter.lineWidth = 3.5;
+    painter.lineWidth = NECK.width;
     painter.beginPath();
-    painter.moveTo(...left);
-    painter.lineTo(...collarLeft);
+    painter.moveTo(...top);
+    painter.lineTo(...foot);
     painter.stroke();
     painter.restore();
   }

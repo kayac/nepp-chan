@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { BlendedPhysics } from "../motionBlend";
 import { MOTION_BY_ID } from "../rig/motions";
 import { createDefaultParams, EXPRESSIONS } from "../rig/rig-config";
-import { collarLean, Kimono, sleeveTurn } from "./kimono";
+import { collarLean, Kimono, nape, sleeveTurn } from "./kimono";
 import { Painter } from "./painter";
-import { SIDES, stanceOf } from "./stance";
+import { SIDES, type Stance, stanceOf } from "./stance";
 
 const DT = 1 / 30;
 const DEGREE = Math.PI / 180;
@@ -128,5 +128,44 @@ describe("collarLean", () => {
     expect(lean(413).x).toBeGreaterThan(5);
     expect(lean(516)).toEqual({ x: 0, y: 0 });
     expect(lean(532)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("nape", () => {
+  const LEFT_JAW: [number, number][] = [
+    [306, 410],
+    [326, 417.5],
+    [346, 423.5],
+    [368, 427],
+    [392, 428.3],
+  ];
+  const jawHeightAt = ({ toBody }: Stance, x: number) => {
+    const jaw = LEFT_JAW.map((point) => toBody(point));
+    const next = jaw.findIndex(([jawX]) => jawX >= x);
+    const [[x0, y0], [x1, y1]] = [jaw[next - 1], jaw[next]];
+    return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+  };
+  const extremes = [-25, 0, 25].flatMap((headX) =>
+    [-15, 15].flatMap((headZ) =>
+      [-20, 20].flatMap((headY) => stancesOf(null, { headX, headY, headZ }, 1)),
+    ),
+  );
+  const stances = [
+    ...extremes,
+    ...[...MOTION_BY_ID.keys()].flatMap((id) => stancesOf(id)),
+  ];
+
+  it("首の線の上の端は、どの姿勢でもあごの裏に隠れる", () => {
+    for (const stance of stances) {
+      const { top } = nape(stance);
+      expect(top[1]).toBeLessThan(jawHeightAt(stance, top[0]));
+    }
+  });
+
+  it("首の線は、どの姿勢でも横に倒れない", () => {
+    for (const stance of stances) {
+      const { top, foot } = nape(stance);
+      expect(Math.abs(top[0] - foot[0])).toBeLessThan(8);
+    }
   });
 });
