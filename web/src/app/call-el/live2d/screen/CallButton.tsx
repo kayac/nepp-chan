@@ -19,10 +19,10 @@ export const CallButton = ({ state, onCall, onHangUp }: Props) => {
         aria-label={buttonLabel}
         onClick={hangUp ? onHangUp : onCall}
         className={cn(
-          "grid size-18 place-items-center rounded-full shadow-(--shadow-float-md) transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-(--paper-0)",
+          "grid size-18 place-items-center rounded-full shadow-(--shadow-float-md) transition-transform active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-(--call-ink)",
           hangUp
-            ? "bg-(--danger) text-(--paper-0)"
-            : "bg-(--paper-0) text-(--teal-700)",
+            ? "bg-(--danger) text-(--call-hang-up-ink)"
+            : "bg-(--call-button) text-(--call-button-ink)",
         )}
       >
         <PhoneIcon

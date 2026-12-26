@@ -14,9 +14,9 @@ export const TalkBubble = ({ from, tags, className, children }: Props) => (
   <SpeechBubble
     variant={from === "caller" ? "user" : "assistant"}
     className={cn(
-      "px-3.5 py-2 text-(length:--fs-base) leading-(--lh-snug)",
+      "border-(--call-balloon-line) px-3.5 py-2 text-(length:--fs-base) leading-(--lh-snug) text-(--call-balloon-ink)",
       from === "caller" &&
-        "border-(--teal-200) bg-(--teal-100) text-(--fg-1) shadow-(--shadow-float-sm)",
+        "border-(--call-caller-line) bg-(--call-caller) shadow-(--shadow-float-sm)",
       className,
     )}
   >
@@ -26,7 +26,7 @@ export const TalkBubble = ({ from, tags, className, children }: Props) => (
         {tags.map((tag) => (
           <span
             key={tag}
-            className="rounded-full bg-(--teal-700) px-2 ring-1 ring-(--paper-0) text-(length:--fs-xs) whitespace-nowrap text-(--paper-0)"
+            className="rounded-full bg-(--call-tag) px-2 ring-1 ring-(--paper-0) text-(length:--fs-xs) whitespace-nowrap text-(--paper-0)"
           >
             {tag}
           </span>

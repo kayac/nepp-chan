@@ -4,15 +4,23 @@ import {
   CIRCLE_IN_CANVAS,
   cameraFor,
   chinOf,
+  frontRimClipPath,
+  newyearCameraFor,
+  newyearChinOf,
   popOutClipPath,
   shapeOf,
 } from "./stageLayout";
 
-const project = (side: number, point: { x: number; y: number }) => {
-  const size = { width: side, height: side };
-  const { x, y, scale } = frameOf(size, cameraFor(size));
+const project = (
+  side: number,
+  point: { x: number; y: number },
+  camera = cameraFor(sizeOf(side)),
+) => {
+  const { x, y, scale } = frameOf(sizeOf(side), camera);
   return { x: x + point.x * scale, y: y + point.y * scale };
 };
+
+const sizeOf = (side: number) => ({ width: side, height: side });
 
 const share = (percent: string) => Number.parseFloat(percent) / 100;
 const circleTop = share(CIRCLE_IN_CANVAS.top);
@@ -42,11 +50,27 @@ describe("cameraFor", () => {
   });
 
   it("大きさが決まる前は、絵を動かさない値を返す", () => {
-    expect(cameraFor({ width: 0, height: 0 })).toEqual({
+    expect(cameraFor(sizeOf(0))).toEqual({
       zoom: 1,
       panX: 0,
       panY: 0,
     });
+  });
+});
+
+describe("newyearCameraFor", () => {
+  const SIDE = 600;
+  const HANDS = [
+    { x: 131, y: 284 },
+    { x: 735, y: 321 },
+  ];
+
+  it("上げた手のひらが、縄の輪から画面の外まではみ出さない", () => {
+    const center = share(CIRCLE_IN_CANVAS.left) + radius;
+    for (const hand of HANDS) {
+      const { x } = project(SIDE, hand, newyearCameraFor(sizeOf(SIDE)));
+      expect(Math.abs(x / SIDE - center) / radius).toBeLessThan(1.036);
+    }
   });
 });
 
@@ -70,6 +94,34 @@ describe("popOutClipPath", () => {
       expect(y).toBeGreaterThan(center.y);
     }
     expect(Math.max(...arc.map(({ y }) => y))).toBeCloseTo(1, 3);
+  });
+});
+
+describe("年賀の縄の輪", () => {
+  it("絵の切り口と手前の縄が、同じ高さから始まる", () => {
+    const heights = [...popOutClipPath(0.15).matchAll(/% ([\d.]+)%/g)].map(
+      ([, y]) => Number(y) / 100,
+    );
+    const clipFrom = Math.min(...heights.slice(2));
+    const ropeFrom = share(frontRimClipPath(0.15).replace("inset(", ""));
+    expect(clipFrom).toBeCloseTo(circleTop + ropeFrom * radius * 2, 3);
+  });
+
+  it("切り口を内側に寄せると、縄の外にはみ出さない", () => {
+    const heights = [...popOutClipPath(0.15, 0.985).matchAll(/% ([\d.]+)%/g)];
+    expect(Math.max(...heights.map(([, y]) => Number(y)))).toBeLessThan(99.6);
+  });
+});
+
+describe("newyearChinOf", () => {
+  it("年賀の構図でも、ふだんと同じ顎の高さを指す", () => {
+    const modelY = (framing: typeof cameraFor, chin: number) => {
+      const { y, scale } = frameOf(sizeOf(600), framing(sizeOf(600)));
+      return ((circleTop + chin * radius * 2) * 600 - y) / scale;
+    };
+    expect(modelY(newyearCameraFor, newyearChinOf(null, "large"))).toBeCloseTo(
+      modelY(cameraFor, chinOf(null, "large")),
+    );
   });
 });
 

@@ -1,0 +1,90 @@
+{
+  "armB_left_fore.webp": {
+    "x": 118,
+    "y": 335
+  },
+  "armB_left_hand.webp": {
+    "x": 131,
+    "y": 284
+  },
+  "armB_left_upper.webp": {
+    "x": 168,
+    "y": 337
+  },
+  "armB_right_fore.webp": {
+    "x": 454,
+    "y": 345
+  },
+  "armB_right_hand.webp": {
+    "x": 651,
+    "y": 306
+  },
+  "armB_right_upper.webp": {
+    "x": 667,
+    "y": 382
+  },
+  "arm_left_seamless.webp": {
+    "x": 232,
+    "y": 453
+  },
+  "arm_right_full.webp": {
+    "x": 384,
+    "y": 456
+  },
+  "beret.webp": {
+    "x": 260,
+    "y": 0
+  },
+  "body_legs.webp": {
+    "x": 235,
+    "y": 516
+  },
+  "both_armB_left_fore.webp": {
+    "x": 133,
+    "y": 341
+  },
+  "both_armB_left_hand.webp": {
+    "x": 129,
+    "y": 295
+  },
+  "both_armB_left_upper.webp": {
+    "x": 168,
+    "y": 339
+  },
+  "both_armB_right_fore.webp": {
+    "x": 454,
+    "y": 356
+  },
+  "both_armB_right_hand.webp": {
+    "x": 643,
+    "y": 321
+  },
+  "both_armB_right_upper.webp": {
+    "x": 665,
+    "y": 387
+  },
+  "bow.webp": {
+    "x": 491,
+    "y": 449
+  },
+  "collar_raised_scarf_collar.webp": {
+    "x": 305,
+    "y": 413
+  },
+  "neck.webp": {
+    "x": 0,
+    "y": 0
+  },
+  "right_body_legs.webp": {
+    "x": 235,
+    "y": 516
+  },
+  "scarf_collar.webp": {
+    "x": 305,
+    "y": 413
+  },
+  "scarf_tail.webp": {
+    "x": 0,
+    "y": 0
+  }
+}

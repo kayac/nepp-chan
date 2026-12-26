@@ -17,7 +17,7 @@ export const CallHeader = ({ state, className }: Props) => {
       <h1 className="font-(family-name:--font-display) text-(length:--fs-3xl) leading-(--lh-tight) font-bold">
         ねっぷちゃん
       </h1>
-      <p role="status" className="text-(length:--fs-md) text-(--teal-100)">
+      <p role="status" className="text-(length:--fs-md) text-(--call-ink-soft)">
         {CALL_VIEWS[state].statusText}
       </p>
       <p
