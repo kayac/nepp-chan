@@ -8,11 +8,13 @@ import { fetchEmotion, fetchSignedUrl } from "../api";
 import type { CallEvents } from "./callLine";
 import { LiveCall } from "./LiveCall";
 
-const { startSession, endSession, useConversation } = vi.hoisted(() => ({
-  startSession: vi.fn(),
-  endSession: vi.fn(),
-  useConversation: vi.fn(),
-}));
+const { startSession, endSession, sendContextualUpdate, useConversation } =
+  vi.hoisted(() => ({
+    startSession: vi.fn(),
+    endSession: vi.fn(),
+    sendContextualUpdate: vi.fn(),
+    useConversation: vi.fn(),
+  }));
 
 vi.mock("@elevenlabs/react", () => ({
   ConversationProvider: ({ children }: { children: React.ReactNode }) =>
@@ -31,7 +33,9 @@ vi.mock("../api", async (importOriginal) => ({
 const events = () => useConversation.mock.calls.at(-1)?.[0] as CallEvents;
 const shown = () => vi.mocked(Live2DCanvas).mock.lastCall?.[0];
 const call = () =>
-  userEvent.click(screen.getByRole("button", { name: "電話をかける" }));
+  userEvent.click(
+    screen.getByRole("button", { name: /電話をかける|今ここで話す/ }),
+  );
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -42,11 +46,13 @@ beforeEach(() => {
   useConversation.mockReturnValue({
     startSession,
     endSession,
+    sendContextualUpdate,
     getOutputByteFrequencyData: () => new Uint8Array(),
   });
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
 });
@@ -59,14 +65,27 @@ describe("LiveCall", () => {
   });
 
   it.each([
-    ["", "usual", "電話をかける"],
-    ["?theme=newyear", "newyear", "今ここで話す"],
-  ])("/talk%s からは、%s の通話としてかける", async (search, theme, name) => {
-    window.history.replaceState(null, "", `/talk${search}`);
-    render(<LiveCall />);
-    await userEvent.click(screen.getByRole("button", { name }));
-    expect(fetchSignedUrl).toHaveBeenCalledExactlyOnceWith(theme);
-  });
+    ["?theme=newyear", "2027-01-07T23:59:59+09:00", ["お正月"]],
+    ["?theme=newyear", "2027-01-08T00:00:00+09:00", []],
+    ["", "2027-01-03T12:00:00+09:00", []],
+  ])(
+    "/talk%s で %s につながった通話に渡す文は %j",
+    async (search, now, contexts) => {
+      window.history.replaceState(null, "", `/talk${search}`);
+      vi.setSystemTime(now);
+      render(<LiveCall />);
+      await call();
+      expect(sendContextualUpdate).not.toHaveBeenCalled();
+      act(() => {
+        events().onConnect();
+        events().onModeChange({ mode: "listening" });
+        events().onMessage({ role: "user", message: "もしもし" });
+      });
+      expect(sendContextualUpdate.mock.calls).toEqual(
+        contexts.map((context) => [expect.stringContaining(context)]),
+      );
+    },
+  );
 
   it("返事の全文を相手のことばと一緒に判定し、分かった気持ちの動きをする", async () => {
     vi.mocked(fetchEmotion).mockResolvedValue("joy");

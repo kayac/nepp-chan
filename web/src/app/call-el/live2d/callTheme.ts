@@ -5,20 +5,28 @@ import {
   NEPPCHAN_NEWYEAR,
 } from "~/lib/live2d/character";
 import { getCurrentSearchParams } from "~/lib/redirect";
+import { newyearContext } from "./newyear/openingContext";
 import { cameraFor, newyearCameraFor } from "./screen/stageLayout";
 
 export interface CallTheme {
   id: string;
   character: Character;
   cameraFor: (size: Size) => Camera;
+  openingContext: () => string | undefined;
 }
 
 export const CALL_THEMES = {
-  usual: { id: "usual", character: NEPPCHAN, cameraFor },
+  usual: {
+    id: "usual",
+    character: NEPPCHAN,
+    cameraFor,
+    openingContext: () => undefined,
+  },
   newyear: {
     id: "newyear",
     character: NEPPCHAN_NEWYEAR,
     cameraFor: newyearCameraFor,
+    openingContext: newyearContext,
   },
 } as const satisfies Record<string, CallTheme>;
 

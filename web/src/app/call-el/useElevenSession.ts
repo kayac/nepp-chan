@@ -13,7 +13,7 @@ type Events = Pick<
   | "onError"
 >;
 
-export const useElevenSession = (events: Events, theme?: string) => {
+export const useElevenSession = (events: Events) => {
   const attempt = useRef(0);
   const live = useRef(0);
 
@@ -23,22 +23,28 @@ export const useElevenSession = (events: Events, theme?: string) => {
       if (live.current === attempt.current) handler?.(...args);
     };
 
-  const { startSession, endSession, status, mode, getOutputByteFrequencyData } =
-    useConversation({
-      onConnect: whileLive(events.onConnect),
-      onModeChange: whileLive(events.onModeChange),
-      onMessage: whileLive(events.onMessage),
-      onInterruption: whileLive(events.onInterruption),
-      onAgentResponseCorrection: whileLive(events.onAgentResponseCorrection),
-      onDisconnect: whileLive(events.onDisconnect),
-      onError: whileLive(events.onError),
-    });
+  const {
+    startSession,
+    endSession,
+    sendContextualUpdate,
+    status,
+    mode,
+    getOutputByteFrequencyData,
+  } = useConversation({
+    onConnect: whileLive(events.onConnect),
+    onModeChange: whileLive(events.onModeChange),
+    onMessage: whileLive(events.onMessage),
+    onInterruption: whileLive(events.onInterruption),
+    onAgentResponseCorrection: whileLive(events.onAgentResponseCorrection),
+    onDisconnect: whileLive(events.onDisconnect),
+    onError: whileLive(events.onError),
+  });
 
   const start = async () => {
     attempt.current++;
     const started = attempt.current;
     try {
-      const signedUrl = await fetchSignedUrl(theme);
+      const signedUrl = await fetchSignedUrl();
       if (started !== attempt.current) return;
       live.current = started;
       startSession({ signedUrl, connectionType: "websocket" });
@@ -55,5 +61,12 @@ export const useElevenSession = (events: Events, theme?: string) => {
     endSession();
   };
 
-  return { status, mode, start, stop, getOutputByteFrequencyData };
+  return {
+    status,
+    mode,
+    start,
+    stop,
+    sendContextualUpdate,
+    getOutputByteFrequencyData,
+  };
 };

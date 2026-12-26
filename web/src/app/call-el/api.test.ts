@@ -31,21 +31,6 @@ describe("fetchSignedUrl", () => {
     await expect(fetchSignedUrl()).resolves.toBe("wss://el/x");
   });
 
-  it.each([
-    ["newyear", { theme: "newyear" }],
-    [undefined, {}],
-  ])("画面のテーマ %s を server に伝える", async (theme, body) => {
-    let sent: unknown;
-    server.use(
-      http.post(SIGNED_URL, async ({ request }) => {
-        sent = await request.json();
-        return HttpResponse.json({ signedUrl: "wss://el/x" });
-      }),
-    );
-    await fetchSignedUrl(theme);
-    expect(sent).toEqual(body);
-  });
-
   it("失敗したら、server の説明で throw する", async () => {
     server.use(
       http.post(SIGNED_URL, () =>
