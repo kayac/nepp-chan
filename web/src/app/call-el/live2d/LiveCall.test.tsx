@@ -65,7 +65,7 @@ describe("LiveCall", () => {
   });
 
   it.each([
-    ["?theme=newyear", "2027-01-07T23:59:59+09:00", ["お正月"]],
+    ["?theme=newyear", "2027-01-07T23:59:59+09:00", ["お正月", "済んだ"]],
     ["?theme=newyear", "2027-01-08T00:00:00+09:00", []],
     ["", "2027-01-03T12:00:00+09:00", []],
   ])(
@@ -76,11 +76,10 @@ describe("LiveCall", () => {
       render(<LiveCall />);
       await call();
       expect(sendContextualUpdate).not.toHaveBeenCalled();
-      act(() => {
-        events().onConnect();
-        events().onModeChange({ mode: "listening" });
-        events().onMessage({ role: "user", message: "もしもし" });
-      });
+      act(() => events().onConnect());
+      act(() => events().onModeChange({ mode: "listening" }));
+      act(() => events().onMessage({ role: "user", message: "もしもし" }));
+      act(() => events().onMessage({ role: "agent", message: "やあ" }));
       expect(sendContextualUpdate.mock.calls).toEqual(
         contexts.map((context) => [expect.stringContaining(context)]),
       );

@@ -8,11 +8,16 @@ import { getCurrentSearchParams } from "~/lib/redirect";
 import { newyearContext } from "./newyear/openingContext";
 import { cameraFor, newyearCameraFor } from "./screen/stageLayout";
 
+export interface OpeningContext {
+  onConnect: string;
+  afterFirstReply: string;
+}
+
 export interface CallTheme {
   id: string;
   character: Character;
   cameraFor: (size: Size) => Camera;
-  openingContext: () => string | undefined;
+  openingContext: () => OpeningContext | undefined;
 }
 
 export const CALL_THEMES = {

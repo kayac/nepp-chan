@@ -11,6 +11,7 @@ vi.mock("../useElevenSession", () => ({ useElevenSession }));
 
 const events = {
   onConnect: vi.fn(),
+  onMessage: vi.fn(),
   onDisconnect: vi.fn(),
 } as unknown as CallEvents;
 const conversation = {
@@ -49,24 +50,65 @@ describe("useElevenLine", () => {
       window.history.replaceState(null, "", "/");
     });
 
-    it("かけ直した通話にも、つながるたびに 1 回ずつ文を渡す", () => {
-      const { onConnect } = setup();
+    const caller = (message: string) => ({ role: "user", message });
+    const neppchan = (message: string) => ({ role: "agent", message });
+    const told = () =>
+      conversation.sendContextualUpdate.mock.calls.map(([text]) =>
+        text.includes("済んだ") ? "済んだ" : "お願い",
+      );
+
+    it("相手のひと言への最初の返事のあとに 1 回だけ、あいさつは済んだと渡す", () => {
+      const { onConnect, onMessage } = setup();
       onConnect();
-      expect(conversation.sendContextualUpdate).toHaveBeenCalledTimes(1);
-      onConnect();
-      expect(conversation.sendContextualUpdate).toHaveBeenCalledTimes(2);
+      onMessage(neppchan("もしもし、ねっぷちゃんだよ"));
+      onMessage(caller("こんにちは"));
+      expect(told()).toEqual(["お願い"]);
+      onMessage(neppchan("あけましておめでとう"));
+      expect(told()).toEqual(["お願い", "済んだ"]);
+      onMessage(caller("役場はいつまで休み？"));
+      onMessage(neppchan("調べてみるね"));
+      expect(told()).toEqual(["お願い", "済んだ"]);
     });
 
-    it("文を渡せなくても、つながった知らせを伝え、通話を切らない", () => {
+    it.each([
+      ["相手の空の文", [caller(" "), neppchan("もしもし")]],
+      ["ねっぷちゃんの空の文", [caller("こんにちは"), neppchan("")]],
+    ])("%sは、ひと言や返事に数えない", (_, messages) => {
+      const { onConnect, onMessage } = setup();
+      onConnect();
+      for (const message of messages) onMessage(message);
+      expect(told()).toEqual(["お願い"]);
+    });
+
+    it("かけ直した通話でも、つながったときと最初の返事のあとに渡し直す", () => {
+      const { onConnect, onMessage } = setup();
+      onConnect();
+      onMessage(caller("こんにちは"));
+      onMessage(neppchan("あけましておめでとう"));
+      onConnect();
+      onMessage(neppchan("もしもし、ねっぷちゃんだよ"));
+      expect(told()).toEqual(["お願い", "済んだ", "お願い"]);
+      onMessage(caller("また来たよ"));
+      onMessage(neppchan("あけましておめでとう"));
+      expect(told()).toEqual(["お願い", "済んだ", "お願い", "済んだ"]);
+    });
+
+    it("文を渡せなくても、つながった知らせと会話を伝え、通話を切らない", () => {
       const reason = new Error("No active conversation");
       const logged = vi.spyOn(console, "error").mockReturnValue();
       conversation.sendContextualUpdate.mockImplementation(() => {
         throw reason;
       });
-      setup().onConnect();
-      expect(logged).toHaveBeenCalledExactlyOnceWith(reason);
+      const talk = [caller("こんにちは"), neppchan("やあ")];
+      const { onConnect, onMessage } = setup();
+      onConnect();
+      for (const message of talk) onMessage(message);
+      expect(logged.mock.calls).toEqual([[reason], [reason]]);
       logged.mockRestore();
       expect(events.onConnect).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(events.onMessage).mock.calls).toEqual(
+        talk.map((message) => [message]),
+      );
       expect(conversation.stop).not.toHaveBeenCalled();
     });
   });

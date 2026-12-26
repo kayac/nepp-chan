@@ -10,12 +10,16 @@ describe("newyearContext", () => {
     ["2027-01-07T23:59:59+09:00", prd],
     ["2027-01-07T23:59:59+09:00", dev],
     ["2026-12-26T12:00:00+09:00", dev],
-  ])("%s の %o では、新年のあいさつを頼む文を返す", (now, environment) => {
-    const context = newyearContext(new Date(now), environment);
-    expect(context).toContain("お正月");
-    expect(context).toContain("あけましておめでとうございます");
-    expect(context).toContain("お話しできるようになった");
-  });
+  ])(
+    "%s の %o では、新年のあいさつを頼む文と、済んだと伝える文を返す",
+    (now, environment) => {
+      const context = newyearContext(new Date(now), environment);
+      expect(context?.onConnect).toContain("お正月");
+      expect(context?.onConnect).toContain("あけましておめでとうございます");
+      expect(context?.onConnect).toContain("お話しできるようになった");
+      expect(context?.afterFirstReply).toContain("済んだ");
+    },
+  );
 
   it.each([
     ["2026-12-31T23:59:59+09:00", prd],
