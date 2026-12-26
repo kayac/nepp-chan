@@ -16,9 +16,21 @@ const GREETING_REQUEST = [
 const GREETING_DONE =
   "新年のあいさつは、もう済んだ。この通話ではくり返さない。ほかの決まりは、はじめに伝えたとおり。";
 
+const GREETING_PHRASES = [
+  /[あ明]けまして.{0,2}おめでと/,
+  /あけおめ/,
+  /新年.{0,2}おめでと/,
+  /(今年|ことし|本年)も.{0,4}よろしく/,
+  /happy new year/i,
+];
+
+export const isNewyearGreeting = (reply: string) =>
+  GREETING_PHRASES.some((phrase) => phrase.test(reply));
+
 const NEWYEAR_CONTEXT = {
   onConnect: GREETING_REQUEST,
-  afterFirstReply: GREETING_DONE,
+  isGreeting: isNewyearGreeting,
+  afterGreeting: GREETING_DONE,
 };
 
 export const newyearContext = (now = new Date(), environment = ENVIRONMENT) => {

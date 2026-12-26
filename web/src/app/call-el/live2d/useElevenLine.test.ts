@@ -57,30 +57,30 @@ describe("useElevenLine", () => {
         text.includes("済んだ") ? "済んだ" : "お願い",
       );
 
-    it("相手のひと言への最初の返事のあとに 1 回だけ、あいさつは済んだと渡す", () => {
+    it("新年のあいさつが入った返事のあとに、1 回だけ、済んだと渡す", () => {
       const { onConnect, onMessage } = setup();
       onConnect();
       onMessage(neppchan("もしもし、ねっぷちゃんだよ"));
       onMessage(caller("こんにちは"));
+      onMessage(neppchan("もしもし、どうしたの？"));
+      expect(told()).toEqual(["お願い"]);
+      onMessage(caller("役場はいつまで休み？"));
+      onMessage(neppchan("あけましておめでとう！調べてみるね"));
+      expect(told()).toEqual(["お願い", "済んだ"]);
+      onMessage(neppchan("あけましておめでとう！1月4日までだよ"));
+      expect(told()).toEqual(["お願い", "済んだ"]);
+    });
+
+    it("相手が新年のあいさつをしても、返事にあいさつが入るまで渡さない", () => {
+      const { onConnect, onMessage } = setup();
+      onConnect();
+      onMessage(caller("あけましておめでとう"));
       expect(told()).toEqual(["お願い"]);
       onMessage(neppchan("あけましておめでとう"));
       expect(told()).toEqual(["お願い", "済んだ"]);
-      onMessage(caller("役場はいつまで休み？"));
-      onMessage(neppchan("調べてみるね"));
-      expect(told()).toEqual(["お願い", "済んだ"]);
     });
 
-    it.each([
-      ["相手の空の文", [caller(" "), neppchan("もしもし")]],
-      ["ねっぷちゃんの空の文", [caller("こんにちは"), neppchan("")]],
-    ])("%sは、ひと言や返事に数えない", (_, messages) => {
-      const { onConnect, onMessage } = setup();
-      onConnect();
-      for (const message of messages) onMessage(message);
-      expect(told()).toEqual(["お願い"]);
-    });
-
-    it("かけ直した通話でも、つながったときと最初の返事のあとに渡し直す", () => {
+    it("かけ直した通話でも、つながったときとあいさつのあとに渡し直す", () => {
       const { onConnect, onMessage } = setup();
       onConnect();
       onMessage(caller("こんにちは"));
@@ -99,7 +99,7 @@ describe("useElevenLine", () => {
       conversation.sendContextualUpdate.mockImplementation(() => {
         throw reason;
       });
-      const talk = [caller("こんにちは"), neppchan("やあ")];
+      const talk = [caller("こんにちは"), neppchan("あけましておめでとう")];
       const { onConnect, onMessage } = setup();
       onConnect();
       for (const message of talk) onMessage(message);

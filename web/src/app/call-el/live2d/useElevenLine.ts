@@ -3,11 +3,8 @@ import { useElevenSession } from "../useElevenSession";
 import type { CallEvents, CallLine } from "./callLine";
 import { currentCallTheme, type OpeningContext } from "./callTheme";
 
-type Message = Parameters<CallEvents["onMessage"]>[0];
-
 export const useElevenLine = (events: CallEvents): CallLine => {
   const context = useRef<OpeningContext>(undefined);
-  const callerHasSpoken = useRef(false);
 
   const tell = (text?: string) => {
     if (!text) return;
@@ -19,19 +16,13 @@ export const useElevenLine = (events: CallEvents): CallLine => {
   };
 
   const tellOnConnect = () => {
-    callerHasSpoken.current = false;
     context.current = currentCallTheme().openingContext();
     tell(context.current?.onConnect);
   };
 
-  const tellAfterFirstReply = ({ role, message }: Message) => {
-    if (!message.trim()) return;
-    if (role === "user") {
-      callerHasSpoken.current = true;
-      return;
-    }
-    if (!callerHasSpoken.current) return;
-    tell(context.current?.afterFirstReply);
+  const tellAfterGreeting: CallEvents["onMessage"] = ({ role, message }) => {
+    if (role !== "agent" || !context.current?.isGreeting(message)) return;
+    tell(context.current.afterGreeting);
     context.current = undefined;
   };
 
@@ -43,7 +34,7 @@ export const useElevenLine = (events: CallEvents): CallLine => {
         events.onConnect();
       },
       onMessage: (event) => {
-        tellAfterFirstReply(event);
+        tellAfterGreeting(event);
         events.onMessage(event);
       },
       onDisconnect: (details) => {

@@ -1,8 +1,38 @@
 import { ENVIRONMENTS } from "@nepp-chan/shared/constants/environments";
 import { describe, expect, it } from "vitest";
-import { newyearContext } from "./openingContext";
+import { isNewyearGreeting, newyearContext } from "./openingContext";
 
 const { dev, prd } = ENVIRONMENTS;
+
+describe("isNewyearGreeting", () => {
+  it.each([
+    "もしもし、こんにちは。 あけましておめでとうございます！今年もよろしくお願いします。",
+    "あけまして、おめでとう！",
+    "新年明けましておめでとうございます",
+    "新年おめでとう！",
+    "今年もよろしくね",
+    "ことしもどうぞよろしく",
+    "本年もよろしくお願いいたします",
+    "あけおめ！",
+    "Happy New Year!",
+  ])("「%s」は、新年のあいさつ", (reply) => {
+    expect(isNewyearGreeting(reply)).toBe(true);
+  });
+
+  it.each([
+    "もしもし、ねっぷちゃんだよ。どうしたの？",
+    "役場のお正月休み、調べてみるね",
+    "今年の予定を調べてみるね",
+    "今年もスキー場が開くよ",
+    "新年会の案内は見つからなかったよ",
+    "年が明けましてから、役場が開くよ",
+    "二十歳を祝う会、おめでとう！",
+    "よいお年をね",
+    "これからもよろしくね",
+  ])("「%s」は、新年のあいさつではない", (reply) => {
+    expect(isNewyearGreeting(reply)).toBe(false);
+  });
+});
 
 describe("newyearContext", () => {
   it.each([
@@ -17,7 +47,7 @@ describe("newyearContext", () => {
       expect(context?.onConnect).toContain("お正月");
       expect(context?.onConnect).toContain("あけましておめでとうございます");
       expect(context?.onConnect).toContain("お話しできるようになった");
-      expect(context?.afterFirstReply).toContain("済んだ");
+      expect(context?.afterGreeting).toContain("済んだ");
     },
   );
 

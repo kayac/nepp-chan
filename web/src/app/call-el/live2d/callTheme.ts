@@ -10,7 +10,8 @@ import { cameraFor, newyearCameraFor } from "./screen/stageLayout";
 
 export interface OpeningContext {
   onConnect: string;
-  afterFirstReply: string;
+  isGreeting: (reply: string) => boolean;
+  afterGreeting: string;
 }
 
 export interface CallTheme {

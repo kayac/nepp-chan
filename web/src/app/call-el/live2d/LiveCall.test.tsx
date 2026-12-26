@@ -79,7 +79,9 @@ describe("LiveCall", () => {
       act(() => events().onConnect());
       act(() => events().onModeChange({ mode: "listening" }));
       act(() => events().onMessage({ role: "user", message: "もしもし" }));
-      act(() => events().onMessage({ role: "agent", message: "やあ" }));
+      act(() =>
+        events().onMessage({ role: "agent", message: "あけましておめでとう" }),
+      );
       expect(sendContextualUpdate.mock.calls).toEqual(
         contexts.map((context) => [expect.stringContaining(context)]),
       );
