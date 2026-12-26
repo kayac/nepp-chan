@@ -46,13 +46,26 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("LiveCall", () => {
   it("開いただけでは、外部を呼ばない", () => {
     render(<LiveCall />);
     expect(fetchSignedUrl).not.toHaveBeenCalled();
     expect(startSession).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["", "usual", "電話をかける"],
+    ["?theme=newyear", "newyear", "今ここで話す"],
+  ])("/talk%s からは、%s の通話としてかける", async (search, theme, name) => {
+    window.history.replaceState(null, "", `/talk${search}`);
+    render(<LiveCall />);
+    await userEvent.click(screen.getByRole("button", { name }));
+    expect(fetchSignedUrl).toHaveBeenCalledExactlyOnceWith(theme);
   });
 
   it("返事の全文を相手のことばと一緒に判定し、分かった気持ちの動きをする", async () => {

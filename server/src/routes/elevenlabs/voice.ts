@@ -10,6 +10,7 @@ import { researchInputSchema } from "~/services/research";
 import { judgeEmotion } from "~/services/voice/elevenlabs/emotion";
 import { handlePostCallEvent } from "~/services/voice/elevenlabs/post-call";
 import { runResearch } from "~/services/voice/elevenlabs/research";
+import { issueSignedUrl } from "~/services/voice/elevenlabs/signed-url";
 import { verifyWebhookSignature } from "~/services/voice/elevenlabs/webhook-signature";
 
 export const elevenlabsVoiceRoutes = new OpenAPIHono<{
@@ -35,6 +36,23 @@ const signedUrlRoute = createRoute({
   summary: "ElevenLabs 会話用の署名付き URL 発行",
   tags: ["ElevenLabs"],
   middleware: [requireAuth] as const,
+  request: {
+    body: {
+      required: false,
+      content: {
+        "application/json": {
+          schema: z.object({
+            theme: z
+              .string()
+              .optional()
+              .describe(
+                "通話の画面のテーマ。newyear は、お正月の間だけお正月用の設定で話す",
+              ),
+          }),
+        },
+      },
+    },
+  },
   responses: {
     200: {
       description: "ブラウザから ElevenLabs Agent に接続するための signed URL",
@@ -52,23 +70,16 @@ const signedUrlRoute = createRoute({
 
 elevenlabsVoiceRoutes.openapi(signedUrlRoute, async (c) => {
   await limitByIp(c, c.env.ELEVENLABS_SIGNED_URL_RATE_LIMITER);
-  const url = new URL(
-    "/v1/convai/conversation/get-signed-url",
-    "https://api.elevenlabs.io",
-  );
-  url.searchParams.set("agent_id", c.env.ELEVENLABS_AGENT_ID);
-  const res = await fetch(url, {
-    headers: { "xi-api-key": c.env.ELEVENLABS_API_KEY },
+  const { theme } = c.req.valid("json");
+  const signedUrl = await issueSignedUrl({
+    env: c.env,
+    theme,
+    now: new Date(),
   });
-  if (!res.ok) {
-    logger.error("[Voice][EL] signed url failed", undefined, {
-      status: res.status,
-      body: await res.text(),
-    });
+  if (!signedUrl) {
     throw new HTTPException(500, { message: "署名付き URL を取得できません" });
   }
-  const { signed_url } = (await res.json()) as { signed_url: string };
-  return c.json({ signedUrl: signed_url }, 200);
+  return c.json({ signedUrl }, 200);
 });
 
 const wordsSchema = z.string().trim().min(1).max(1000).optional();

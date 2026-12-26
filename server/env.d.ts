@@ -13,4 +13,5 @@ interface CloudflareBindings {
   TWILIO_TWIML_APP_SID: string;
   CALL_TOKEN_SECRET: string;
   TYPESAFE_API_KEY: string;
+  ELEVENLABS_NEWYEAR_AGENT_ID?: string;
 }

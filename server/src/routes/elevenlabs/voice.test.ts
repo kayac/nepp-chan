@@ -175,6 +175,31 @@ describe("POST /elevenlabs/voice/signed-url", () => {
     expect(init.headers["xi-api-key"]).toBe("xi-key");
   });
 
+  it.each([
+    ["newyear", "agent_newyear"],
+    ["summer", "agent_1"],
+  ])("theme が %s なら %s の設定で話す", async (theme, agentId) => {
+    vi.mocked(verifyAnonymousToken).mockResolvedValue("anon-resource");
+    const fetchMock = stubSignedUrlFetch();
+    vi.setSystemTime("2027-01-03T12:00:00+09:00");
+    const res = await app.request(
+      `${BASE}/signed-url`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${ANONYMOUS_TOKEN}`,
+        },
+        body: JSON.stringify({ theme }),
+      },
+      { ...env, ELEVENLABS_NEWYEAR_AGENT_ID: "agent_newyear" },
+    );
+    vi.useRealTimers();
+    expect(res.status).toBe(200);
+    const [url] = fetchMock.mock.calls[0];
+    expect(url.searchParams.get("agent_id")).toBe(agentId);
+  });
+
   it("ElevenLabs が失敗したら 500", async () => {
     useAdminAuth();
     vi.stubGlobal(

@@ -13,7 +13,7 @@ type Events = Pick<
   | "onError"
 >;
 
-export const useElevenSession = (events: Events) => {
+export const useElevenSession = (events: Events, theme?: string) => {
   const attempt = useRef(0);
   const live = useRef(0);
 
@@ -38,7 +38,7 @@ export const useElevenSession = (events: Events) => {
     attempt.current++;
     const started = attempt.current;
     try {
-      const signedUrl = await fetchSignedUrl();
+      const signedUrl = await fetchSignedUrl(theme);
       if (started !== attempt.current) return;
       live.current = started;
       startSession({ signedUrl, connectionType: "websocket" });

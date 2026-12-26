@@ -5829,7 +5829,14 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @description 通話の画面のテーマ。newyear は、お正月の間だけお正月用の設定で話す */
+                        theme?: string;
+                    };
+                };
+            };
             responses: {
                 /** @description ブラウザから ElevenLabs Agent に接続するための signed URL */
                 200: {
