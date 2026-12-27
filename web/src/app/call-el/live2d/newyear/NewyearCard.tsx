@@ -1,5 +1,6 @@
 import { PhoneIcon } from "@heroicons/react/24/solid";
 import type { RefObject } from "react";
+import { ART_STYLE, ART_VIEW_BOX } from "./artFrame";
 import { MACHI_NO_AI_URL, PRIVACY_POLICY_URL } from "./links";
 import { MachiNoAiMark } from "./MachiNoAiMark";
 
@@ -15,32 +16,59 @@ export const CardTitle = () => (
   </h1>
 );
 
-export const SheepAndSignature = () => (
+const SheepYearSeal = () => (
+  <svg x="849" y="1084" width="62" height="62" viewBox="0 0 32 32">
+    <g
+      transform="rotate(-8 16 16)"
+      fill="none"
+      stroke="#d33322"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        strokeWidth="1.45"
+        d="M2.2 2.5Q13 1.7 29.6 2.2L29.9 20 29.5 29.4Q22 29.9 2.1 29.7L2.4 12Z"
+      />
+      <path
+        strokeWidth="1.95"
+        d="M8.6 9.1Q16 9.4 23.5 8.8M6.2 14.6L25.8 14M15.8 5.6Q16.3 15 15.8 26M15.6 14.7Q12 21 6.4 24M16.6 14.6Q20.4 21.2 25.7 23.6"
+      />
+    </g>
+  </svg>
+);
+
+export const Signature = () => (
   <svg
     aria-hidden="true"
-    viewBox="0 955 941 274"
-    className="absolute top-[77.58cqw] left-[-1.66cqw] w-[100cqw]"
+    viewBox={ART_VIEW_BOX}
+    style={ART_STYLE}
+    className="absolute overflow-visible"
   >
-    <image
-      href="/newyear/sheep-and-signature.webp"
-      y="955"
-      width="941"
-      height="274"
-    />
-    <text
-      x="564"
-      y="1177"
-      textAnchor="end"
-      transform="rotate(-8 564 1177)"
-      fill="#562f17"
-      fontFamily="Klee, Hiragino Maru Gothic ProN, Zen Maru Gothic, Hiragino Sans, sans-serif"
-      fontSize="36"
-      fontWeight="600"
-      textLength="155"
-      lengthAdjust="spacingAndGlyphs"
-    >
-      AI副村長
-    </text>
+    <g transform="translate(-68 5)">
+      <image
+        href="/newyear/signature.webp"
+        x="569"
+        y="1072"
+        width="358"
+        height="138"
+      />
+      <text
+        x="564"
+        y="1177"
+        textAnchor="end"
+        transform="rotate(-8 564 1177)"
+        fill="#562f17"
+        fontFamily="Klee, Hiragino Maru Gothic ProN, Zen Maru Gothic, Hiragino Sans, sans-serif"
+        fontSize="36"
+        fontWeight="600"
+        letterSpacing="1.5"
+        textLength="155"
+        lengthAdjust="spacingAndGlyphs"
+      >
+        AI副村長
+      </text>
+    </g>
+    <SheepYearSeal />
   </svg>
 );
 
