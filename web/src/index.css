@@ -4,8 +4,16 @@
 
 @theme {
   --animate-call-ring: call-ring 2.4s ease-out infinite;
+  --animate-newyear-appear: newyear-appear 0.42s ease-out;
   --animate-balloon-in: balloon-in 0.3s ease-out;
   --animate-balloon-out: balloon-out 1.2s ease-in forwards;
+
+  @keyframes newyear-appear {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
 
   @keyframes balloon-in {
     from {
@@ -31,4 +39,33 @@
       transform: scale(1.22);
     }
   }
+}
+
+:root {
+  --call-ink: var(--paper-0);
+  --call-ink-soft: var(--teal-100);
+  --call-button: var(--paper-0);
+  --call-button-ink: var(--teal-700);
+  --call-hang-up-ink: var(--paper-0);
+  --call-balloon-line: var(--paper-200);
+  --call-balloon-ink: var(--snow-800);
+  --call-caller: var(--teal-100);
+  --call-caller-line: var(--teal-200);
+  --call-tag: var(--teal-700);
+}
+
+[data-call-theme="newyear"] {
+  --font-display:
+    "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Hiragino Sans", sans-serif;
+  --call-ink: #095963;
+  --call-ink-soft: #095963;
+  --call-button: #007578;
+  --call-button-ink: #ffffff;
+  --call-hang-up-ink: #ffffff;
+  --call-balloon-line: #ede5d6;
+  --call-balloon-ink: #095963;
+  --call-caller: #ffffff;
+  --call-caller-line: #ede5d6;
+  --call-tag: #007578;
+  --paper-0: #ffffff;
 }

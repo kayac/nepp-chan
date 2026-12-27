@@ -1,6 +1,12 @@
 import { readdirSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { type Character, loadParts, NEPPCHAN, partSources } from "./character";
+import {
+  type Character,
+  loadParts,
+  NEPPCHAN,
+  NEPPCHAN_NEWYEAR,
+  partSources,
+} from "./character";
 
 const srcOf = (character: Parameters<typeof partSources>[0], partId: string) =>
   partSources(character).find(({ id }) => id === partId)?.src;
@@ -31,6 +37,38 @@ describe("partSources", () => {
     );
     const loaded = partSources(NEPPCHAN).map(({ src }) => src);
     expect(loaded.toSorted()).toEqual(placed.toSorted());
+  });
+
+  describe("年賀の着物", () => {
+    const { kimono } = NEPPCHAN_NEWYEAR;
+    const loaded = partSources(NEPPCHAN_NEWYEAR);
+
+    it("着替えた部品は年賀の絵、顔や髪はふだんの絵を使う", () => {
+      expect(srcOf(NEPPCHAN_NEWYEAR, "beret")).toBe(
+        "/live2d/neppchan-newyear/beret.webp",
+      );
+      expect(srcOf(NEPPCHAN_NEWYEAR, "face_base")).toBe(
+        "/live2d/neppchan/face_base.webp",
+      );
+      expect(srcOf(NEPPCHAN_NEWYEAR, "bow")).toBe(
+        "/live2d/neppchan-newyear/bow.webp",
+      );
+    });
+
+    it("置いてある年賀の画像を、位置を添えて過不足なく読み込む", () => {
+      const placed = readdirSync(`public${kimono?.basePath}`).map(
+        (file) => `${kimono?.basePath}/${file}`,
+      );
+      const worn = loaded.filter(({ src }) =>
+        src.startsWith(`${kimono?.basePath}/`),
+      );
+      expect(worn.map(({ src }) => src).toSorted()).toEqual(placed.toSorted());
+      expect(worn.every(({ at }) => at)).toBe(true);
+    });
+
+    it("ふだんのねっぷちゃんは、着物の部品を読み込まない", () => {
+      expect(srcOf(NEPPCHAN, "bow")).toBeUndefined();
+    });
   });
 
   describe("切り詰めた画像の位置", () => {

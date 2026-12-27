@@ -23,16 +23,22 @@ export const useElevenSession = (events: Events) => {
       if (live.current === attempt.current) handler?.(...args);
     };
 
-  const { startSession, endSession, status, mode, getOutputByteFrequencyData } =
-    useConversation({
-      onConnect: whileLive(events.onConnect),
-      onModeChange: whileLive(events.onModeChange),
-      onMessage: whileLive(events.onMessage),
-      onInterruption: whileLive(events.onInterruption),
-      onAgentResponseCorrection: whileLive(events.onAgentResponseCorrection),
-      onDisconnect: whileLive(events.onDisconnect),
-      onError: whileLive(events.onError),
-    });
+  const {
+    startSession,
+    endSession,
+    sendContextualUpdate,
+    status,
+    mode,
+    getOutputByteFrequencyData,
+  } = useConversation({
+    onConnect: whileLive(events.onConnect),
+    onModeChange: whileLive(events.onModeChange),
+    onMessage: whileLive(events.onMessage),
+    onInterruption: whileLive(events.onInterruption),
+    onAgentResponseCorrection: whileLive(events.onAgentResponseCorrection),
+    onDisconnect: whileLive(events.onDisconnect),
+    onError: whileLive(events.onError),
+  });
 
   const start = async () => {
     attempt.current++;
@@ -55,5 +61,12 @@ export const useElevenSession = (events: Events) => {
     endSession();
   };
 
-  return { status, mode, start, stop, getOutputByteFrequencyData };
+  return {
+    status,
+    mode,
+    start,
+    stop,
+    sendContextualUpdate,
+    getOutputByteFrequencyData,
+  };
 };

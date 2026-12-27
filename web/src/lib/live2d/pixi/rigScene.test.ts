@@ -1,7 +1,14 @@
 import { type Container, Sprite, type Texture } from "pixi.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRecordingContext } from "~/test/recordingCanvas";
-import { NEPPCHAN, type Part, type Parts, partSources } from "../character";
+import {
+  type Character,
+  NEPPCHAN,
+  NEPPCHAN_NEWYEAR,
+  type Part,
+  type Parts,
+  partSources,
+} from "../character";
 import { FEELINGS } from "../feelings";
 import { BlendedPhysics } from "../motionBlend";
 import { MOTION_BY_ID } from "../rig/motions";
@@ -21,9 +28,11 @@ vi.mock("../rig/neck-seam", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../rig/neck-seam")>()),
   splitNeckArt: () =>
     Object.fromEntries(NECK_PARTS.map((id) => [id, partOf(id)])),
+  cutAway: (part: Part) => part,
 }));
 
-const PART_IDS = partSources(NEPPCHAN).map(({ id }) => id);
+const partIdsOf = (character: Character) =>
+  partSources(character).map(({ id }) => id);
 const DT = 1 / 30;
 const SIZE = { width: 400, height: 600 };
 const CAMERA = { zoom: 1, panX: 0, panY: 0 };
@@ -38,9 +47,11 @@ const partOf = (id: string) => {
   return { image, at: { x: 0, y: 0 } } as unknown as Part;
 };
 
-const createScene = () =>
+const createScene = (character = NEPPCHAN) =>
   new RigScene(
-    Object.fromEntries(PART_IDS.map((id) => [id, partOf(id)])) as Parts,
+    Object.fromEntries(
+      partIdsOf(character).map((id) => [id, partOf(id)]),
+    ) as Parts,
   );
 
 const createState = (activeMotion: string | null, headY = 0) => ({
@@ -116,34 +127,42 @@ describe("頭を向けたとき", () => {
 });
 
 describe("読み込む部品", () => {
-  it("どれも、いずれかの動きか表情で描く", () => {
-    const drawn = [
-      vi.spyOn(Painter.prototype, "drawImage"),
-      vi.spyOn(Painter.prototype, "drawMesh"),
-    ];
-    const scene = createScene();
-    const states = [
-      ...[...Object.keys(FEELINGS), ...MOTION_BY_ID.keys()].map((id) =>
-        createState(id),
-      ),
-      ...EXPRESSIONS.map(({ params, extra }) => ({
-        ...createState(null),
-        params: { ...createDefaultParams(), ...params },
-        extra,
-      })),
-    ];
-    for (const state of states) {
-      const physics = new BlendedPhysics();
-      for (let i = 0; i < 150; i++) {
-        const pose = physics.step(DT, state);
-        if (i % 10 === 0) scene.draw(pose, CAMERA, SIZE, 1);
+  it.each([
+    ["ふだん", NEPPCHAN, []],
+    ["年賀", NEPPCHAN_NEWYEAR, ["neck", "scarf_tail"]],
+  ])(
+    "%sは、消すための透明な絵のほかは、どれもいずれかの動きか表情で描く",
+    (_, character, blank) => {
+      const drawn = [
+        vi.spyOn(Painter.prototype, "drawImage"),
+        vi.spyOn(Painter.prototype, "drawMesh"),
+      ];
+      const scene = createScene(character);
+      const states = [
+        ...[...Object.keys(FEELINGS), ...MOTION_BY_ID.keys()].map((id) =>
+          createState(id),
+        ),
+        ...EXPRESSIONS.map(({ params, extra }) => ({
+          ...createState(null),
+          params: { ...createDefaultParams(), ...params },
+          extra,
+        })),
+      ];
+      for (const state of states) {
+        const physics = new BlendedPhysics();
+        for (let i = 0; i < 150; i++) {
+          const pose = physics.step(DT, state);
+          if (i % 10 === 0) scene.draw(pose, CAMERA, SIZE, 1);
+        }
       }
-    }
-    const shown = new Set(
-      drawn.flatMap(({ mock }) =>
-        mock.calls.map(([texture]) => idOf({ texture })),
-      ),
-    );
-    expect(PART_IDS.filter((id) => !shown.has(id))).toEqual([]);
-  });
+      const shown = new Set(
+        drawn.flatMap(({ mock }) =>
+          mock.calls.map(([texture]) => idOf({ texture })),
+        ),
+      );
+      expect(partIdsOf(character).filter((id) => !shown.has(id))).toEqual(
+        blank,
+      );
+    },
+  );
 });

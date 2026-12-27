@@ -44,6 +44,8 @@ export const CALL_VIEWS: Record<CallState, CallView> = {
   },
 };
 
+export const NEWYEAR_CARD_MOTION: Motion = { id: "newyear_wave" };
+
 export const isBeforeConnection = (state: CallState) =>
   state === "idle" || state === "connecting";
 

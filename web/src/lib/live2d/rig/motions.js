@@ -159,6 +159,26 @@ export const MOTION_LIBRARY = [
     },
   },
   {
+    id: "newyear_wave",
+    label: "年賀のごあいさつ",
+    icon: "🎍",
+    category: "greet",
+    scene: "年賀状で、手を上げたまま待つあいだ",
+    duration: null,
+    evaluate(t, o) {
+      const e = smooth(t / 0.5);
+      o.armRaiseLAdd = 1.0 * e;
+      o.armWaveL = Math.sin(t * 3) * 0.02 * e;
+      o.elbowL = Math.sin(t * 3) * 0.2 * e;
+      o.wristL = Math.sin(t * 3 - 0.7) * 0.2 * e;
+      const gust = 0.5 + 0.35 * Math.sin(t * 1.45);
+      o.windAdd = gust * 0.7;
+      o.headZ = Math.sin(t * 1.1) * 2;
+      o.headX = Math.sin(t * 0.85) * 3;
+      o.tailWagAdd = gust * 0.35;
+    },
+  },
+  {
     id: "nod",
     label: "うなずき（くり返し）",
     icon: "🙂",

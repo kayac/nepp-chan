@@ -83,6 +83,13 @@ const tracePath = (ctx, points) => {
   });
 };
 
+export const cutAway = (part, outline) =>
+  repaint(part, (ctx) => {
+    ctx.globalCompositeOperation = "destination-out";
+    tracePath(ctx, outline);
+    ctx.fill();
+  });
+
 const belowJaw = (offset) => [
   ...GAP_JAW.map(([x, y]) => [x, y + offset]),
   [GAP.to, GAP.bottom],

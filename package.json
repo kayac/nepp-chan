@@ -34,6 +34,7 @@
     "knowledge:upload:dev": "tsx scripts/upload-knowledge.ts --env=dev",
     "knowledge:upload:prd": "tsx scripts/upload-knowledge.ts --env=prd",
     "live2d:trim": "tsx scripts/trim-live2d-parts.ts",
+    "live2d:newyear": "tsx scripts/import-newyear-parts.ts",
     "test": "pnpm --filter @nepp-chan/server test && pnpm --filter @nepp-chan/shared test && pnpm --filter @nepp-chan/web test && pnpm --filter @nepp-chan/widget test",
     "test:cov": "pnpm --filter @nepp-chan/server test:cov && pnpm --filter @nepp-chan/shared test:cov && pnpm --filter @nepp-chan/web test:cov && pnpm --filter @nepp-chan/widget test:cov",
     "shared:test": "pnpm --filter @nepp-chan/shared test",

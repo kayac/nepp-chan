@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Live2DCanvas } from "~/components/live2d/Live2DCanvas";
-import { NEPPCHAN } from "~/lib/live2d/character";
-import { cameraFor } from "../screen/stageLayout";
+import { currentCallTheme } from "../callTheme";
 import { TRIAL_BUTTON } from "../trialStyles";
 import { LOOK_GROUPS } from "./looks";
 
 const wholeBodyCamera = () => ({ zoom: 1, panX: 0, panY: 0 });
 
 export const LookGallery = () => {
+  const { character, cameraFor } = currentCallTheme();
   const [look, setLook] = useState(LOOK_GROUPS[0].looks[0]);
   const [talking, setTalking] = useState(false);
   const [wholeBody, setWholeBody] = useState(false);
@@ -16,7 +16,7 @@ export const LookGallery = () => {
     <main className="flex h-full flex-col">
       <div className="@container-size grid min-h-0 flex-1 items-end justify-items-center bg-linear-to-b from-(--teal-50) to-(--teal-200)">
         <Live2DCanvas
-          character={NEPPCHAN}
+          character={character}
           motion={look.motion}
           expression={look.expression}
           talking={talking}
