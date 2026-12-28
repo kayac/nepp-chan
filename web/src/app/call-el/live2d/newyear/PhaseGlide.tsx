@@ -1,42 +1,61 @@
-import { Component, createRef, type ReactNode, type RefObject } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
-interface Props {
+type Props = {
   phase: string;
   page: RefObject<HTMLElement | null>;
   reducedMotion: boolean;
   children: ReactNode;
-}
+};
 
 const GLIDE = { duration: 570, easing: "cubic-bezier(.22,.72,.19,1)" };
 
-export class PhaseGlide extends Component<Props> {
-  readonly #box = createRef<HTMLDivElement>();
-  #glide?: Animation;
+export const useHeldWhileLeaving = <Value,>(phase: string, value: Value) => {
+  const [held, hold] = useState({ phase, value });
+  const leaving = phase !== held.phase;
+  if (!leaving && value !== held.value) hold({ phase, value });
 
-  getSnapshotBeforeUpdate({ phase }: Props) {
-    if (phase === this.props.phase) return null;
-    return this.#box.current?.getBoundingClientRect() ?? null;
-  }
+  useLayoutEffect(() => {
+    if (leaving) hold({ phase, value });
+  }, [leaving, phase, value]);
 
-  componentDidUpdate(_props: Props, _state: unknown, from: DOMRect | null) {
-    const box = this.#box.current;
-    if (!from || !box) return;
-    this.#glide?.cancel();
-    if (this.props.page.current) this.props.page.current.scrollTop = 0;
-    const to = box.getBoundingClientRect();
-    if (this.props.reducedMotion || !from.width || !to.width) return;
-    const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
-    this.#glide = box.animate(
+  return { leaving, held: held.value };
+};
+
+export const PhaseGlide = ({ phase, page, reducedMotion, children }: Props) => {
+  const box = useRef<HTMLDivElement>(null);
+  const from = useRef<DOMRect>(null);
+  const glide = useRef<Animation>(null);
+  const { leaving, held } = useHeldWhileLeaving(phase, children);
+
+  useLayoutEffect(() => {
+    if (!box.current) return;
+    if (leaving) {
+      from.current = box.current.getBoundingClientRect();
+      return;
+    }
+    if (!from.current) return;
+    const { left, top, width } = from.current;
+    from.current = null;
+    glide.current?.cancel();
+    if (page.current) page.current.scrollTop = 0;
+    const to = box.current.getBoundingClientRect();
+    if (reducedMotion || !width || !to.width) return;
+    const start = `translate(${left - to.left}px, ${top - to.top}px) scale(${width / to.width})`;
+    glide.current = box.current.animate(
       [{ transform: start }, { transform: "none" }],
       GLIDE,
     );
-  }
+  }, [leaving, page, reducedMotion]);
 
-  render() {
-    return (
-      <div ref={this.#box} className="origin-top-left">
-        {this.props.children}
-      </div>
-    );
-  }
-}
+  return (
+    <div ref={box} className="origin-top-left">
+      {held}
+    </div>
+  );
+};

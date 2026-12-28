@@ -2,10 +2,10 @@ import { useMemo } from "react";
 import { ART, ART_STYLE, ART_VIEW_BOX } from "./artFrame";
 import { ribbonStripes, type Side } from "./ribbonStripes";
 
-interface Props {
+type Props = {
   side: Side;
   reach: number;
-}
+};
 
 const MARGIN = 100;
 const PAPER_SPECKS =

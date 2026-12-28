@@ -18,10 +18,10 @@ export const frontArtClipPath = (overflowUntil: number, rim: number) => {
 
 type Span = Pick<DOMRectReadOnly, "left" | "right">;
 
-export interface Reach {
+export type Reach = {
   left: number;
   right: number;
-}
+};
 
 export const reachOf = (frame: Span, page: Span) => {
   const unit = (frame.right - frame.left) / WINDOW.side;

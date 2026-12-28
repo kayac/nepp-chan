@@ -11,7 +11,7 @@ import { newyearChinOf, type ScreenShape } from "../screen/stageLayout";
 import { CardInvitation, CardTitle, Signature } from "./NewyearCard";
 import { NewyearEnding } from "./NewyearEnding";
 import { NewyearPortrait } from "./NewyearPortrait";
-import { PhaseGlide } from "./PhaseGlide";
+import { PhaseGlide, useHeldWhileLeaving } from "./PhaseGlide";
 import { useRibbonReach } from "./useRibbonReach";
 
 interface Props {
@@ -53,17 +53,20 @@ const phaseOf = (state: CallState): Phase => {
   return state === "ended" ? "ending" : "call";
 };
 
-export const NewyearScreen = ({
-  state,
-  shape,
-  gesture,
-  voice,
-  gaze,
-  onCall,
-  onHangUp,
-  onBack,
-  balloons,
-}: Props) => {
+export const NewyearScreen = (props: Props) => {
+  const nextPhase = phaseOf(props.state);
+  const { held } = useHeldWhileLeaving(nextPhase, props);
+  const {
+    state,
+    shape,
+    gesture,
+    voice,
+    gaze,
+    onCall,
+    onHangUp,
+    onBack,
+    balloons,
+  } = held;
   const phase = phaseOf(state);
   const sideways = phase === "call" && shape === "landscape";
   const layout = sideways ? "callSideways" : phase;
@@ -114,7 +117,11 @@ export const NewyearScreen = ({
               PORTRAIT_PLACES[layout],
             )}
           >
-            <PhaseGlide phase={phase} page={page} reducedMotion={reducedMotion}>
+            <PhaseGlide
+              phase={nextPhase}
+              page={page}
+              reducedMotion={reducedMotion}
+            >
               <NewyearPortrait
                 motion={
                   gesture ??
