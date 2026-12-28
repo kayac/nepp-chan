@@ -6,10 +6,11 @@ import type { VoiceSource } from "~/lib/live2d/voiceMouth";
 import {
   CANVAS_BOX,
   CIRCLE_IN_CANVAS,
-  frontRimClipPath,
   newyearCameraFor,
   popOutClipPath,
 } from "../screen/stageLayout";
+import { ART, ART_STYLE, frontArtClipPath, type Reach } from "./artFrame";
+import { RibbonEnd } from "./RibbonEnd";
 
 interface Props {
   motion: Motion;
@@ -17,16 +18,24 @@ interface Props {
   voice: VoiceSource | null;
   gaze: Gaze;
   label: string;
+  reach: Reach;
 }
 
 const OVERFLOW_UNTIL = 0.15;
-const INSIDE_ROPE = 0.985;
+const UNDER_RIBBON = 0.955;
 const CANVAS_STYLE = {
   ...CANVAS_BOX,
-  clipPath: popOutClipPath(OVERFLOW_UNTIL, INSIDE_ROPE),
+  clipPath: popOutClipPath(OVERFLOW_UNTIL, UNDER_RIBBON),
 };
-const FRONT_ROPE_STYLE = { clipPath: frontRimClipPath(OVERFLOW_UNTIL) };
-const ROPE = "absolute inset-0 size-full max-w-none";
+const FRONT_RIBBON_STYLE = {
+  ...ART_STYLE,
+  clipPath: frontArtClipPath(OVERFLOW_UNTIL, UNDER_RIBBON),
+};
+const RIBBON = {
+  ...ART,
+  src: "/newyear/ribbon.svg",
+  className: "absolute h-auto max-w-none",
+};
 
 export const NewyearPortrait = ({
   motion,
@@ -34,10 +43,11 @@ export const NewyearPortrait = ({
   voice,
   gaze,
   label,
+  reach,
 }: Props) => (
-  <div className="pointer-events-none relative aspect-square">
-    <div className="absolute inset-[1%] rounded-full bg-[url(/newyear/village.webp)] bg-size-[102.04%] bg-center" />
-    <img src="/newyear/rope.webp" alt="" className={ROPE} />
+  <div className="relative aspect-square">
+    <div className="absolute inset-[2.2%] rounded-full bg-[url(/newyear/village.webp)] bg-size-[104.6%] bg-center" />
+    <img {...RIBBON} alt="" style={ART_STYLE} />
     <div className="absolute" style={CANVAS_STYLE}>
       <Live2DCanvas
         character={NEPPCHAN_NEWYEAR}
@@ -59,11 +69,8 @@ export const NewyearPortrait = ({
         className="size-full"
       />
     </div>
-    <img
-      src="/newyear/rope.webp"
-      alt=""
-      className={ROPE}
-      style={FRONT_ROPE_STYLE}
-    />
+    <RibbonEnd side="left" reach={reach.left} />
+    <img {...RIBBON} alt="" style={FRONT_RIBBON_STYLE} />
+    <RibbonEnd side="right" reach={reach.right} />
   </div>
 );

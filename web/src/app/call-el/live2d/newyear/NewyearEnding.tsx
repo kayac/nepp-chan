@@ -4,21 +4,6 @@ import { CALL_VIEWS } from "../callState";
 import { MACHI_NO_AI_CONTACT_URL } from "./links";
 import { MachiNoAiMark } from "./MachiNoAiMark";
 
-export const EndingRibbon = () => (
-  <svg
-    aria-hidden="true"
-    viewBox="0 0 400 80"
-    fill="none"
-    stroke="#df482d"
-    strokeWidth="1.65"
-    strokeLinecap="round"
-    className="absolute bottom-[2.67%] left-1/2 w-[100cqw] -translate-x-1/2"
-  >
-    <path d="M8 42C37 23 78 64 77 32C76 16 48 33 72 47Q94 61 139 42" />
-    <path d="M261 42Q306 61 328 47C352 33 324 16 323 32C322 64 363 23 392 42" />
-  </svg>
-);
-
 interface Props {
   section: RefObject<HTMLElement | null>;
   onBack: () => void;
@@ -32,12 +17,12 @@ export const NewyearEnding = ({ section, onBack }: Props) => (
     ref={section}
     tabIndex={-1}
     aria-label="まちのAI"
-    className="flex w-full animate-newyear-appear flex-col items-center text-center outline-none motion-reduce:animate-none"
+    className="flex w-full flex-col items-center text-center outline-none"
   >
     <p role="status" className="sr-only">
       {CALL_VIEWS.ended.statusText}
     </p>
-    <h1 className="mt-[calc(var(--gap)+.016*var(--portrait))] flex items-center gap-[.32em] text-[length:clamp(28px,8.2cqw,36px)] leading-[1.3] font-bold tracking-[.045em] text-[#1f6f55]">
+    <h1 className="mt-[calc(var(--gap)+.104*var(--portrait))] flex items-center gap-[.32em] text-[length:clamp(28px,8.2cqw,36px)] leading-[1.3] font-bold tracking-[.045em] text-[#1f6f55]">
       <MachiNoAiMark className="h-auto w-[1.55em]" />
       まちのAI
     </h1>

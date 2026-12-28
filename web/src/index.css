@@ -5,6 +5,7 @@
 @theme {
   --animate-call-ring: call-ring 2.4s ease-out infinite;
   --animate-newyear-appear: newyear-appear 0.42s ease-out;
+  --animate-newyear-appear-late: newyear-appear 0.42s ease-out 0.24s backwards;
   --animate-balloon-in: balloon-in 0.3s ease-out;
   --animate-balloon-out: balloon-out 1.2s ease-in forwards;
 
@@ -58,7 +59,7 @@
   --font-display:
     "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Hiragino Sans", sans-serif;
   --call-ink: #095963;
-  --call-ink-soft: #095963;
+  --call-ink-soft: #416663;
   --call-button: #007578;
   --call-button-ink: #ffffff;
   --call-hang-up-ink: #ffffff;
@@ -67,5 +68,6 @@
   --call-caller: #ffffff;
   --call-caller-line: #ede5d6;
   --call-tag: #007578;
+  --danger: #d73325;
   --paper-0: #ffffff;
 }

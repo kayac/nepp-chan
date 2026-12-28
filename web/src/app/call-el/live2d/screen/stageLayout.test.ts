@@ -65,7 +65,7 @@ describe("newyearCameraFor", () => {
     { x: 735, y: 321 },
   ];
 
-  it("上げた手のひらが、縄の輪から画面の外まではみ出さない", () => {
+  it("上げた手のひらが、丸窓のふちから画面の外まではみ出さない", () => {
     const center = share(CIRCLE_IN_CANVAS.left) + radius;
     for (const hand of HANDS) {
       const { x } = project(SIDE, hand, newyearCameraFor(sizeOf(SIDE)));
@@ -97,17 +97,17 @@ describe("popOutClipPath", () => {
   });
 });
 
-describe("年賀の縄の輪", () => {
-  it("絵の切り口と手前の縄が、同じ高さから始まる", () => {
+describe("丸のふちの重ね方", () => {
+  it("絵の切り口と手前のふちが、同じ高さから始まる", () => {
     const heights = [...popOutClipPath(0.15).matchAll(/% ([\d.]+)%/g)].map(
       ([, y]) => Number(y) / 100,
     );
     const clipFrom = Math.min(...heights.slice(2));
-    const ropeFrom = share(frontRimClipPath(0.15).replace("inset(", ""));
-    expect(clipFrom).toBeCloseTo(circleTop + ropeFrom * radius * 2, 3);
+    const rimFrom = share(frontRimClipPath(0.15).replace("inset(", ""));
+    expect(clipFrom).toBeCloseTo(circleTop + rimFrom * radius * 2, 3);
   });
 
-  it("切り口を内側に寄せると、縄の外にはみ出さない", () => {
+  it("切り口を内側に寄せると、ふちの外にはみ出さない", () => {
     const heights = [...popOutClipPath(0.15, 0.985).matchAll(/% ([\d.]+)%/g)];
     expect(Math.max(...heights.map(([, y]) => Number(y)))).toBeLessThan(99.6);
   });

@@ -71,6 +71,20 @@ describe("年賀版の通話中", () => {
     expect(screen.getByRole("status")).toHaveTextContent("聞いています");
     expect(screen.getByRole("button", { name: "切る" })).toBeInTheDocument();
   });
+
+  it("丸窓の動き始めは、年賀状が残っているうちに測る", async () => {
+    const cardWhenMeasured: boolean[] = [];
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      () => {
+        cardWhenMeasured.push(
+          screen.queryByText("プライバシーポリシー") !== null,
+        );
+        return new DOMRect();
+      },
+    );
+    await press("今ここで話す");
+    expect(cardWhenMeasured).toEqual([true, false]);
+  });
 });
 
 describe("年賀版の通話終了", () => {
