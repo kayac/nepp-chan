@@ -1,5 +1,9 @@
 # Changelog
 
+## [v1.0.17](https://github.com/kayac/nepp-chan/compare/v1.0.16...v1.0.17) - 2026-12-28
+
+- feat(web): 年賀版の丸窓を紅白の紐にする by @vesperworks in https://github.com/kayac/nepp-chan/pull/1690
+
 ## [v1.0.16](https://github.com/kayac/nepp-chan/compare/v1.0.15...v1.0.16) - 2026-12-27
 
 - feat(server): ElevenLabs 通話の返事の間合いを短くする by @owk-owk130 in https://github.com/kayac/nepp-chan/pull/1686
